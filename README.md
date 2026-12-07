@@ -134,6 +134,7 @@ make check     # Ruff + formato + ty + pytest
 make test      # solo pruebas
 make pdf       # regenera el documento técnico M2 en PDF
 make docx      # regenera el documento técnico M2 en Word
+make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
@@ -164,13 +165,16 @@ EmoScope/
 | Documento | Contenido |
 |---|---|
 | [`docs/M2_EmoScope_Documento_Tecnico.pdf`](./docs/M2_EmoScope_Documento_Tecnico.pdf) | Entrega M2: 7 capítulos, Gantt/CPM, riesgos y referencias |
-| [`docs/M2_EmoScope_Documento_Tecnico.docx`](./docs/M2_EmoScope_Documento_Tecnico.docx) | Misma entrega en Word, con índice y estilos editables |
+| [`docs/M2_EmoScope_Documento_Tecnico.docx`](./docs/M2_EmoScope_Documento_Tecnico.docx) | Misma entrega en Word, con portada institucional UAO, índice y estilos editables |
 | [`docs/MODEL_CARD.md`](./docs/MODEL_CARD.md) | Modelos, métricas, licencia, sesgos y hardware |
 | [`docs/CRONOGRAMA.md`](./docs/CRONOGRAMA.md) | Sprints, Gantt y ruta crítica |
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
 | [`CONSTITUTION.md`](./CONSTITUTION.md) | Decisiones, convenciones y gobernanza |
+
+El Word y el PDF usan la **portada institucional UAO** (logo, paleta vino/rojo y crema)
+y el cuerpo en Arial 11 pt con interlineado 1,5 y referencias APA 7.
 
 ## Equipo
 

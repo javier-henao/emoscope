@@ -9,12 +9,12 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
 
-BRAND = "#0B4F4A"
-ACCENT = "#A63A17"
-INK = "#14211F"
-MUTED = "#4C5F5B"
-LINE = "#C9D6D1"
-SOFT = "#F4F6F3"
+BRAND = "#8A1428"
+ACCENT = "#FF051E"
+INK = "#2B2320"
+MUTED = "#6E5A55"
+LINE = "#E4CFC5"
+SOFT = "#FBF5EC"
 WHITE = "#FFFFFF"
 
 
@@ -145,7 +145,7 @@ def gantt() -> None:
     draw.text((34, 30), "EmoScope · plan de 6 sprints", font=f_title, fill=INK)
     draw.text(
         (34, 78),
-        "Ruta crítica en naranja · 12 tickets · 50 puntos · 200 horas",
+        "Ruta crítica en rojo · 12 tickets · 50 puntos · 200 horas",
         font=font(REGULAR, 22),
         fill=MUTED,
     )
@@ -160,19 +160,19 @@ def gantt() -> None:
     for index, (label, start, end, critical) in enumerate(tasks):
         y = top + index * row_h
         if index % 2 == 0:
-            draw.rectangle((left, y, right, y + row_h), fill="#FAFBFA")
+            draw.rectangle((left, y, right, y + row_h), fill="#FBF5EC")
         draw.text((34, y + 15), label, font=f_label, fill=INK)
         x1 = left + start * week_w + 4
         x2 = left + end * week_w - 4
-        color = ACCENT if critical else "#7FA8A1"
+        color = ACCENT if critical else "#D2A79B"
         draw.rounded_rectangle((x1, y + 14, x2, y + 42), radius=8, fill=color)
-        draw.line((left, y + row_h, right, y + row_h), fill="#EDF2F0", width=1)
+        draw.line((left, y + row_h, right, y + row_h), fill="#F0E2D9", width=1)
 
     legend_y = top + len(tasks) * row_h + 24
     draw.rounded_rectangle((left, legend_y, left + 30, legend_y + 20), radius=5, fill=ACCENT)
     draw.text((left + 40, legend_y - 2), "Tarea crítica (holgura 0)", font=f_legend, fill=INK)
     draw.rounded_rectangle(
-        (left + 310, legend_y, left + 340, legend_y + 20), radius=5, fill="#7FA8A1"
+        (left + 310, legend_y, left + 340, legend_y + 20), radius=5, fill="#D2A79B"
     )
     draw.text((left + 350, legend_y - 2), "Tarea con holgura", font=f_legend, fill=INK)
     draw.text((left + 565, legend_y - 2), "Fuente: docs/CRONOGRAMA.md", font=f_legend, fill=MUTED)

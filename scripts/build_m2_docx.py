@@ -12,8 +12,9 @@ from pathlib import Path
 
 from docx import Document
 from docx.document import Document as DocumentType
+from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.table import WD_ALIGN_VERTICAL, WD_ROW_HEIGHT_RULE, WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import (
     WD_ALIGN_PARAGRAPH,
     WD_LINE_SPACING,
@@ -27,18 +28,19 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "M2_EmoScope_Documento_Tecnico.md"
 OUT = ROOT / "docs" / "M2_EmoScope_Documento_Tecnico.docx"
+COVER = ROOT / "docs" / "figures" / "cover_uao.png"
 
-BRAND = RGBColor(0x0B, 0x4F, 0x4A)
-ACCENT = RGBColor(0xA6, 0x3A, 0x17)
-INK = RGBColor(0x14, 0x21, 0x1F)
-MUTED = RGBColor(0x4C, 0x5F, 0x5B)
+BRAND = RGBColor(0x8A, 0x14, 0x28)
+ACCENT = RGBColor(0xFF, 0x05, 0x1E)
+INK = RGBColor(0x2B, 0x23, 0x20)
+MUTED = RGBColor(0x6E, 0x5A, 0x55)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-BRAND_HEX = "0B4F4A"
-ACCENT_HEX = "A63A17"
-LINE_HEX = "C9D6D1"
-SOFT_HEX = "F4F6F3"
-PALE_HEX = "EAF1EE"
+BRAND_HEX = "8A1428"
+ACCENT_HEX = "FF051E"
+LINE_HEX = "E4CFC5"
+SOFT_HEX = "FBF5EC"
+PALE_HEX = "F3E4D8"
 
 CONTENT_WIDTH_CM = 16.0
 
@@ -325,10 +327,12 @@ def configure_section(section) -> None:
     section.right_margin = Cm(2.5)
     section.header_distance = Cm(1.25)
     section.footer_distance = Cm(1.25)
-    section.different_first_page_header_footer = True
+    section.different_first_page_header_footer = False
 
 
 def configure_header_footer(section) -> None:
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
     header = section.header
     paragraph = header.paragraphs[0]
     paragraph.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
@@ -353,100 +357,29 @@ def configure_header_footer(section) -> None:
 
 
 def add_cover(document: DocumentType) -> None:
-    block = document.add_table(rows=1, cols=1)
-    block.alignment = WD_TABLE_ALIGNMENT.CENTER
-    block.autofit = False
-    remove_table_borders(block)
-    block.columns[0].width = Cm(16)
-    cell = block.cell(0, 0)
-    cell.width = Cm(16)
-    set_cell_shading(cell, BRAND_HEX)
-    set_cell_margins(cell, 500, 500, 450, 450)
-    block.rows[0].height = Cm(9.8)
-    block.rows[0].height_rule = WD_ROW_HEIGHT_RULE.EXACTLY
+    """Inserta la portada UAO a página completa y abre la sección de cuerpo."""
+    section = document.sections[0]
+    section.page_width = Cm(21)
+    section.page_height = Cm(29.7)
+    section.left_margin = Cm(0)
+    section.right_margin = Cm(0)
+    section.top_margin = Cm(0)
+    section.bottom_margin = Cm(0)
+    section.header_distance = Cm(0)
+    section.footer_distance = Cm(0)
+    section.different_first_page_header_footer = False
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
+    for story in (section.header, section.footer):
+        for header_paragraph in story.paragraphs:
+            header_paragraph.text = ""
 
-    label = cell.paragraphs[0]
-    label.paragraph_format.space_after = Pt(3)
-    add_inline(label, "UNIVERSIDAD AUTÓNOMA DE OCCIDENTE", bold=True, size=9, color=WHITE)
-    course = cell.add_paragraph()
-    course.paragraph_format.space_after = Pt(28)
-    add_inline(
-        course,
-        "Desarrollo de Proyectos de Inteligencia Artificial · Módulo 2",
-        bold=True,
-        size=9,
-        color=WHITE,
-    )
-    title = cell.add_paragraph()
-    title.paragraph_format.space_after = Pt(8)
-    add_inline(
-        title, "EmoScope: el termómetro emocional de tus clientes", bold=True, size=24, color=WHITE
-    )
-    subtitle = cell.add_paragraph()
-    subtitle.paragraph_format.space_after = Pt(30)
-    add_inline(subtitle, "Documento técnico del proyecto de IA-ML", size=13, color=WHITE)
-    footer = cell.add_paragraph()
-    add_inline(
-        footer,
-        "Definición, alcance, arquitectura, cronograma, estimación y riesgos",
-        size=9,
-        color=WHITE,
-    )
-
-    document.add_paragraph().paragraph_format.space_after = Pt(12)
-    info = document.add_table(rows=6, cols=2)
-    info.alignment = WD_TABLE_ALIGNMENT.CENTER
-    info.autofit = False
-    remove_table_borders(info)
-    info.columns[0].width = Cm(3.2)
-    info.columns[1].width = Cm(12.8)
-    rows = [
-        ("Equipo", "Daniela Olave · Jorge Enrique Gutiérrez Ramírez · Javier Henao Hernández"),
-        ("Docente", "Jan Polanco Velasco"),
-        ("Curso", "Desarrollo de Proyectos de Inteligencia Artificial · 2026-6B"),
-        ("Entrega", "Módulo 2 · 35 % de la nota final · Documento técnico"),
-        ("Fecha", "7 de diciembre de 2026"),
-        ("Versión", "1.0"),
-    ]
-    for index, (label_text, value) in enumerate(rows):
-        row = info.rows[index]
-        row.cells[0].width = Cm(3.2)
-        row.cells[1].width = Cm(12.8)
-        for cell, text, bold in (
-            (row.cells[0], label_text, True),
-            (row.cells[1], value, False),
-        ):
-            set_cell_margins(cell, 45, 45, 0, 60)
-            paragraph = cell.paragraphs[0]
-            paragraph.paragraph_format.space_after = Pt(2)
-            paragraph.paragraph_format.line_spacing = 1.0
-            add_inline(paragraph, text, bold=bold, size=10)
-        if index < len(rows) - 1:
-            add_paragraph_border(row.cells[0].paragraphs[0], "bottom", LINE_HEX, 4, 3)
-            add_paragraph_border(row.cells[1].paragraphs[0], "bottom", LINE_HEX, 4, 3)
-
-    document.add_paragraph().paragraph_format.space_after = Pt(10)
-    note = document.add_table(rows=1, cols=1)
-    note.alignment = WD_TABLE_ALIGNMENT.CENTER
-    note.autofit = False
-    remove_table_borders(note)
-    note.columns[0].width = Cm(16)
-    cell = note.cell(0, 0)
-    cell.width = Cm(16)
-    set_cell_shading(cell, SOFT_HEX)
-    set_cell_margins(cell, 100, 100, 160, 160)
-    paragraph = cell.paragraphs[0]
+    paragraph = document.add_paragraph()
+    paragraph.paragraph_format.space_before = Pt(0)
     paragraph.paragraph_format.space_after = Pt(0)
-    paragraph.paragraph_format.line_spacing = 1.15
-    add_inline(
-        paragraph,
-        "Documento académico. El modelo se consume preentrenado y su licencia es "
-        "no comercial/investigación; no se usa en producción comercial.",
-        size=9.5,
-    )
-    add_paragraph_border(paragraph, "left", ACCENT_HEX, 24, 6)
-
-    document.add_page_break()
+    paragraph.paragraph_format.line_spacing = 1.0
+    run = paragraph.add_run()
+    run.add_picture(str(COVER), width=Cm(21), height=Cm(29.6))
 
 
 def add_toc_page(document: DocumentType) -> None:
@@ -494,7 +427,7 @@ def add_table(document: DocumentType, rows: list[list[str]]) -> None:
             cell.vertical_alignment = WD_ALIGN_VERTICAL.TOP
             set_cell_margins(cell)
             if row_index % 2 == 0:
-                set_cell_shading(cell, "FAFBFA")
+                set_cell_shading(cell, SOFT_HEX)
             paragraph = cell.paragraphs[0]
             paragraph.paragraph_format.line_spacing = 1.0
             paragraph.paragraph_format.space_after = Pt(0)
@@ -631,15 +564,16 @@ def parse_document(document: DocumentType, text: str) -> None:
 
 def build() -> None:
     document = Document()
-    configure_section(document.sections[0])
     configure_styles(document)
-    configure_header_footer(document.sections[0])
     document.core_properties.title = "EmoScope · Documento técnico M2"
     document.core_properties.author = "Javier Henao"
     document.core_properties.subject = "Definición del proyecto de IA-ML · Módulo 2"
     document.core_properties.comments = "Documento académico; modelos no comerciales."
 
     add_cover(document)
+    body = document.add_section(WD_SECTION.NEW_PAGE)
+    configure_section(body)
+    configure_header_footer(body)
     add_toc_page(document)
     parse_document(document, SOURCE.read_text(encoding="utf-8"))
 

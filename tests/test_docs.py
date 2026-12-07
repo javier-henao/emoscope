@@ -82,7 +82,7 @@ class TestTechnicalDocument:
         pypdf = pytest.importorskip("pypdf")
         reader = pypdf.PdfReader(str(DOCS / "M2_EmoScope_Documento_Tecnico.pdf"))
         cover = reader.pages[0].extract_text() or ""
-        assert "UNIVERSIDAD AUTÓNOMA DE OCCIDENTE" in cover
+        assert "Universidad Autónoma de Occidente" in cover
         assert "EmoScope" in cover
         assert "7 de diciembre de 2026" in cover
 

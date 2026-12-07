@@ -35,12 +35,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "M2_EmoScope_Documento_Tecnico.md"
 OUT = ROOT / "docs" / "M2_EmoScope_Documento_Tecnico.pdf"
 
-INK = colors.HexColor("#14211F")
-MUTED = colors.HexColor("#4C5F5B")
-BRAND = colors.HexColor("#0B4F4A")
-ACCENT = colors.HexColor("#A63A17")
-LINE = colors.HexColor("#D3DCD8")
-SOFT = colors.HexColor("#F4F6F3")
+INK = colors.HexColor("#2B2320")
+MUTED = colors.HexColor("#6E5A55")
+BRAND = colors.HexColor("#8A1428")
+ACCENT = colors.HexColor("#FF051E")
+LINE = colors.HexColor("#E4CFC5")
+SOFT = colors.HexColor("#FBF5EC")
 WHITE = colors.white
 
 styles = getSampleStyleSheet()
@@ -172,6 +172,63 @@ S = {
         leading=12,
         textColor=WHITE,
     ),
+    "CoverLabelDark": ParagraphStyle(
+        "CoverLabelDark",
+        parent=styles["BodyText"],
+        fontName="Helvetica-Bold",
+        fontSize=8.5,
+        leading=11,
+        textColor=ACCENT,
+    ),
+    "CoverTitleDark": ParagraphStyle(
+        "CoverTitleDark",
+        parent=styles["BodyText"],
+        fontName="Helvetica-Bold",
+        fontSize=20,
+        leading=23,
+        textColor=BRAND,
+        spaceAfter=4,
+    ),
+    "CoverSubDark": ParagraphStyle(
+        "CoverSubDark",
+        parent=styles["BodyText"],
+        fontName="Helvetica-Bold",
+        fontSize=12,
+        leading=15,
+        textColor=BRAND,
+    ),
+    "CoverMetaDark": ParagraphStyle(
+        "CoverMetaDark",
+        parent=styles["BodyText"],
+        fontName="Helvetica",
+        fontSize=9,
+        leading=12,
+        textColor=MUTED,
+    ),
+    "CoverInfo": ParagraphStyle(
+        "CoverInfo",
+        parent=styles["BodyText"],
+        fontName="Helvetica",
+        fontSize=9,
+        leading=11,
+        textColor=INK,
+    ),
+    "CoverNote": ParagraphStyle(
+        "CoverNote",
+        parent=styles["BodyText"],
+        fontName="Helvetica",
+        fontSize=9,
+        leading=12,
+        textColor=MUTED,
+    ),
+    "CoverAbstract": ParagraphStyle(
+        "CoverAbstract",
+        parent=styles["BodyText"],
+        fontName="Helvetica",
+        fontSize=9.5,
+        leading=13,
+        textColor=MUTED,
+    ),
     "TOCTitle": ParagraphStyle(
         "TOCTitle",
         parent=styles["Heading1"],
@@ -241,66 +298,51 @@ def table_flowable(rows: list[list[str]]) -> Table | None:
     ]
     for index in range(1, len(data)):
         if index % 2 == 0:
-            commands.append(("BACKGROUND", (0, index), (-1, index), colors.HexColor("#FAFBFA")))
+            commands.append(("BACKGROUND", (0, index), (-1, index), colors.HexColor("#FBF5EC")))
     table.setStyle(TableStyle(commands))
     return table
 
 
 def cover() -> list:
-    block = Table(
-        [
-            [Paragraph("UNIVERSIDAD AUTÓNOMA DE OCCIDENTE", S["CoverLabel"])],
-            [
-                Paragraph(
-                    "Desarrollo de Proyectos de Inteligencia Artificial · Módulo 2", S["CoverLabel"]
-                )
-            ],
-            [Spacer(1, 10 * mm)],
-            [Paragraph("EmoScope: el termómetro emocional de tus clientes", S["CoverTitle"])],
-            [Paragraph("Documento técnico del proyecto de IA-ML", S["CoverSubtitle"])],
-            [Spacer(1, 8 * mm)],
-            [
-                Paragraph(
-                    "Definición, alcance, arquitectura, cronograma, estimación y riesgos",
-                    S["CoverMeta"],
-                )
-            ],
-        ],
-        colWidths=[160 * mm],
+    banner = RLImage(
+        str(ROOT / "docs" / "figures" / "uao_banner.png"),
+        width=160 * mm,
+        height=90 * mm,
     )
-    block.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), BRAND),
-                ("LEFTPADDING", (0, 0), (-1, -1), 12 * mm),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 12 * mm),
-                ("TOPPADDING", (0, 0), (-1, -1), 6 * mm),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6 * mm),
-            ]
-        )
+    banner.hAlign = "CENTER"
+    label = Paragraph("DOCUMENTO TÉCNICO · MÓDULO 2", S["CoverLabelDark"])
+    title = Paragraph("EmoScope: el termómetro emocional de tus clientes", S["CoverTitleDark"])
+    subtitle = Paragraph("Documento técnico del proyecto de IA-ML", S["CoverSubDark"])
+    program = Paragraph(
+        "Desarrollo de Proyectos de Inteligencia Artificial · 2026-6B", S["CoverMetaDark"]
     )
     info = Table(
         [
             [
-                Paragraph("<b>Equipo</b>", S["Body"]),
+                Paragraph("<b>Equipo</b>", S["CoverInfo"]),
                 Paragraph(
                     "Daniela Olave · Jorge Enrique Gutiérrez Ramírez · Javier Henao Hernández",
-                    S["Body"],
+                    S["CoverInfo"],
                 ),
             ],
-            [Paragraph("<b>Docente</b>", S["Body"]), Paragraph("Jan Polanco Velasco", S["Body"])],
             [
-                Paragraph("<b>Curso</b>", S["Body"]),
+                Paragraph("<b>Docente</b>", S["CoverInfo"]),
+                Paragraph("Jan Polanco Velasco", S["CoverInfo"]),
+            ],
+            [
+                Paragraph("<b>Facultad</b>", S["CoverInfo"]),
                 Paragraph(
-                    "Desarrollo de Proyectos de Inteligencia Artificial · 2026-6B", S["Body"]
+                    "Facultad de Ingeniería · Universidad Autónoma de Occidente", S["CoverInfo"]
                 ),
             ],
             [
-                Paragraph("<b>Entrega</b>", S["Body"]),
-                Paragraph("Módulo 2 · 35 % de la nota final · Documento técnico", S["Body"]),
+                Paragraph("<b>Fecha</b>", S["CoverInfo"]),
+                Paragraph("Cali, Colombia · 7 de diciembre de 2026", S["CoverInfo"]),
             ],
-            [Paragraph("<b>Fecha</b>", S["Body"]), Paragraph("7 de diciembre de 2026", S["Body"])],
-            [Paragraph("<b>Versión</b>", S["Body"]), Paragraph("1.0", S["Body"])],
+            [
+                Paragraph("<b>Entrega</b>", S["CoverInfo"]),
+                Paragraph("Módulo 2 · Documento técnico · Versión 1.0", S["CoverInfo"]),
+            ],
         ],
         colWidths=[30 * mm, 130 * mm],
         hAlign="LEFT",
@@ -311,9 +353,9 @@ def cover() -> list:
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 0),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("LINEBELOW", (0, 0), (-1, -2), 0.4, LINE),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE),
             ]
         )
     )
@@ -323,7 +365,7 @@ def cover() -> list:
                 Paragraph(
                     "Documento académico. El modelo se consume preentrenado y su licencia es "
                     "no comercial/investigación; no se usa en producción comercial.",
-                    S["Body"],
+                    S["CoverNote"],
                 )
             ]
         ],
@@ -337,17 +379,29 @@ def cover() -> list:
                 ("LINEBEFORE", (0, 0), (0, -1), 4, ACCENT),
                 ("LEFTPADDING", (0, 0), (-1, -1), 9),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 9),
-                ("TOPPADDING", (0, 0), (-1, -1), 7),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
             ]
         )
     )
     return [
-        Spacer(1, 10 * mm),
-        block,
-        Spacer(1, 9 * mm),
+        Spacer(1, 2 * mm),
+        banner,
+        Spacer(1, 4 * mm),
+        label,
+        title,
+        subtitle,
+        program,
+        Spacer(1, 4 * mm),
         info,
-        Spacer(1, 9 * mm),
+        Spacer(1, 3 * mm),
+        Paragraph(
+            "Una aplicación mobile-first que clasifica sentimiento y emoción de comentarios "
+            "en español y prioriza las quejas urgentes para revisión humana, sin entrenar "
+            "modelos desde cero.",
+            S["CoverAbstract"],
+        ),
+        Spacer(1, 3 * mm),
         note,
         PageBreak(),
     ]

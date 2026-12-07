@@ -228,7 +228,7 @@ Los errores de validación devuelven 400 con un mensaje legible; los errores de 
 
 ![Figura 2. Gantt de los 12 tickets en seis sprints](figures/gantt.png)
 
-**Figura 2.** Gantt de los 12 tickets. Las barras naranjas son las tareas con holgura cero (ruta crítica); las verdes tienen holgura y pueden solaparse. La correspondencia con los sprints está en la Tabla 9.
+**Figura 2.** Gantt de los 12 tickets. Las barras rojas son las tareas con holgura cero (ruta crítica); las rosadas tienen holgura y pueden solaparse. La correspondencia con los sprints está en la Tabla 9.
 
 **Tabla 9. Gantt por semanas**
 

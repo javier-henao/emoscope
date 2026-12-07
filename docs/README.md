@@ -5,14 +5,14 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | Documento | Contenido |
 |---|---|
 | [`M2_EmoScope_Documento_Tecnico.pdf`](./M2_EmoScope_Documento_Tecnico.pdf) | Entrega M2: portada, índice, 7 capítulos, figuras/tablas, Gantt/CPM y referencias. |
-| [`M2_EmoScope_Documento_Tecnico.docx`](./M2_EmoScope_Documento_Tecnico.docx) | Versión Word editable con índice, estilos y tablas. |
+| [`M2_EmoScope_Documento_Tecnico.docx`](./M2_EmoScope_Documento_Tecnico.docx) | Versión Word editable con portada institucional UAO, índice, estilos y tablas. |
 | [`M2_EmoScope_Documento_Tecnico.md`](./M2_EmoScope_Documento_Tecnico.md) | Fuente editable del PDF. |
 | [`MODEL_CARD.md`](./MODEL_CARD.md) | Modelos, métricas, licencia, sesgos, hardware y versiones. |
 | [`CRONOGRAMA.md`](./CRONOGRAMA.md) | Sprints, Gantt y ruta crítica (CPM). |
 | [`BACKLOG_12_TICKETS.md`](./BACKLOG_12_TICKETS.md) | 12 tickets, criterios de aceptación, Fibonacci/horas y trazabilidad. |
 | [`KANBAN.csv`](./KANBAN.csv) | Tablero importable (Backlog, To do, In progress, Done). |
 | [`BENCHMARK.md`](./BENCHMARK.md) | Protocolo de latencia y lote; resultados pendientes de ES-03. |
-| [`figures/`](./figures) | Pipeline y Gantt usados en el PDF. |
+| [`figures/`](./figures) | Pipeline, Gantt, banner UAO y portada institucional usados en el PDF/Word. |
 
 ## Regenerar el PDF
 
@@ -26,6 +26,10 @@ se regeneran con `scripts/build_figures.py`. No se edita el PDF a mano.
 La versión Word se genera con `scripts/build_m2_docx.py` (`make docx`). Word
 actualiza el índice y los campos al abrir el archivo; si se regenera, hay que
 guardar una vez en Word para fijar el índice.
+
+La portada institucional UAO se genera con `scripts/build_uao_cover.py`
+(`make uao-cover`) a partir de `figures/uao_banner.png`. Usa la paleta oficial
+(vino `#8A1428`, rojo `#FF051E`, crema `#FBF5EC`) y el logo UAO.
 
 ## Reglas
 
