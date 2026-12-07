@@ -54,6 +54,7 @@ make format    # Ruff (formato)
 make test      # pytest
 make run       # app en http://127.0.0.1:8000 (modo demo)
 make pdf       # regenera el documento técnico M2
+make docx      # regenera la versión Word del documento M2
 ```
 
 > ⚠️ **Regla dura:** toda gestión de dependencias y entornos pasa por `uv`. Está

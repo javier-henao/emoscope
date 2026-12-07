@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test check run pdf build clean
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test check run pdf docx build clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -43,6 +43,9 @@ run: ## Levanta la app en http://127.0.0.1:8000
 
 pdf: ## Regenera el documento técnico M2 en PDF
 	uv run python scripts/build_m2_pdf.py
+
+docx: ## Regenera el documento técnico M2 en Word (.docx)
+	uv run python scripts/build_m2_docx.py
 
 build: ## Construye el paquete (sdist + wheel)
 	uv build

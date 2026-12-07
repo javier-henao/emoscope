@@ -132,7 +132,8 @@ curl -s http://127.0.0.1:8000/api/analyze \
 ```bash
 make check     # Ruff + formato + ty + pytest
 make test      # solo pruebas
-make pdf       # regenera el documento técnico M2
+make pdf       # regenera el documento técnico M2 en PDF
+make docx      # regenera el documento técnico M2 en Word
 make build     # sdist + wheel
 ```
 
@@ -163,6 +164,7 @@ EmoScope/
 | Documento | Contenido |
 |---|---|
 | [`docs/M2_EmoScope_Documento_Tecnico.pdf`](./docs/M2_EmoScope_Documento_Tecnico.pdf) | Entrega M2: 7 capítulos, Gantt/CPM, riesgos y referencias |
+| [`docs/M2_EmoScope_Documento_Tecnico.docx`](./docs/M2_EmoScope_Documento_Tecnico.docx) | Misma entrega en Word, con índice y estilos editables |
 | [`docs/MODEL_CARD.md`](./docs/MODEL_CARD.md) | Modelos, métricas, licencia, sesgos y hardware |
 | [`docs/CRONOGRAMA.md`](./docs/CRONOGRAMA.md) | Sprints, Gantt y ruta crítica |
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |

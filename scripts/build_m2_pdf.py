@@ -204,7 +204,17 @@ def table_flowable(rows: list[list[str]]) -> Table | None:
         data.append([Paragraph(inline(cell), S["Table"]) for cell in padded[:cols]])
     width = 160 * mm
     if header[0] == "Tarea" and "Dur. (d)" in header:
-        widths = [30 * mm, 15 * mm, 40 * mm, 14 * mm, 14 * mm, 14 * mm, 19 * mm, 14 * mm]
+        widths = [
+            28 * mm,
+            14 * mm,
+            36 * mm,
+            13 * mm,
+            13 * mm,
+            13 * mm,
+            13 * mm,
+            16 * mm,
+            14 * mm,
+        ]
     elif header[0] == "Riesgo":
         widths = [43 * mm, 13 * mm, 16 * mm, 56 * mm, 17 * mm, 15 * mm]
     elif header[0] == "ID" and cols == 6:
