@@ -1,0 +1,232 @@
+# CONSTITUTION — EmoScope
+
+> **Verdad central del proyecto.** Este documento define el propósito, el alcance,
+> el stack, la estructura, las convenciones y el flujo de trabajo de EmoScope. Si
+> algo aquí contradice al código, el código manda **y este archivo se actualiza en
+> el mismo commit**.
+
+> ⚠️ **Directiva de mantenimiento:** todo cambio significativo (funcionalidad,
+> arquitectura, dependencia, modelo o proceso) se refleja aquí antes de fusionar
+> el Pull Request.
+
+---
+
+## 0. Identidad
+
+| Campo | Valor |
+|---|---|
+| **Nombre** | EmoScope |
+| **Descripción** | Análisis de sentimiento y emoción para priorizar comentarios de clientes en español. |
+| **Repositorio** | `https://github.com/javier-henao/emoscope` (publicación pendiente) |
+| **Equipo** | Javier Henao (PO/lead), Daniela Olave (Scrum Master/UX), Jorge Gutiérrez (ML/Data). |
+| **Licencia del código** | MIT |
+| **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
+| **Rama principal** | `main` |
+| **Estado** | MVP local funcional; documento M2 y 299 pruebas. |
+
+## 1. Propósito y no-propósito
+
+### Propósito
+
+Convertir comentarios de clientes en una señal operativa: sentimiento, emoción y
+una prioridad explícita para que un agente revise primero las quejas urgentes.
+EmoScope es una herramienta de **triaje asistido**, no un oráculo.
+
+### No-propósito
+
+- No reemplaza la decisión de una persona ni responde automáticamente al cliente.
+- No entrena ni ajusta modelos en el MVP: consume pesos preentrenados.
+- No genera texto libre ni usa un LLM generativo.
+- No diagnostica condiciones clínicas, legales o financieras.
+- No es un producto comercial mientras la licencia de los pesos no lo permita.
+
+## 2. Alcance
+
+### Dentro del alcance (MVP)
+
+- Analizar un comentario individual y un lote CSV `id,text` (máximo 500 filas).
+- Clasificar sentimiento (`POS`/`NEU`/`NEG`) y emoción (6 Ekman + `others`).
+- Aplicar la regla de urgencia y mostrar su motivo.
+- Enmascarar correos, teléfonos y documentos antes de persistir.
+- Guardar historial SQLite, filtrar urgentes y calcular estadísticas.
+- UI mobile-first con Jinja2, modo claro/oscuro, foco visible y teclado.
+- API JSON, Docker, CI y suite de 200+ pruebas.
+
+### Fuera del alcance (por ahora)
+
+- Fine-tuning o entrenamiento propio (posible M4, sujeto a datos y licencia).
+- Autenticación, multiusuario, multi-tenant y alta disponibilidad.
+- Integraciones en vivo con redes sociales o CRM.
+- Idiomas distintos al español.
+- Despliegue comercial mientras la licencia sea no comercial.
+- gRPC y microservicios: se evalúan en M3 si el curso lo exige.
+
+## 3. Stack técnico
+
+| Categoría | Tecnología |
+|---|---|
+| Lenguaje | Python 3.13+ |
+| Entornos y dependencias | [`uv`](https://docs.astral.sh/uv/) + `uv.lock` |
+| Build backend | `uv_build` (src-layout) |
+| Paquete | `emoscope` |
+| Web | FastAPI + Jinja2 + Uvicorn |
+| UI | HTML/CSS mobile-first; JavaScript no obligatorio |
+| Inferencia | pysentimiento/RoBERTuito (extra `ml`) o léxico `demo` |
+| Persistencia | SQLite tras la interfaz `AnalysisRepository` |
+| Tipado | [`ty`](https://github.com/astral-sh/ty) |
+| Pruebas | pytest + pytest-cov |
+| Lint / formato | Ruff |
+| Hooks | pre-commit |
+| CI | GitHub Actions |
+| Contenedores | Docker + docker-compose |
+
+> ⚠️ **Regla dura:** toda gestión de dependencias y entornos pasa por `uv`. Está
+> prohibido `pip` y `requirements.txt`.
+
+## 4. Estructura del repositorio
+
+```text
+EmoScope/
+├── src/emoscope/
+│   ├── api.py            # rutas HTTP, esquemas Pydantic, templates
+│   ├── service.py        # orquestación: inferencia → urgencia → PII → historial
+│   ├── inference.py      # protocolo TextAnalyzer, DemoAnalyzer, TransformersAnalyzer
+│   ├── urgent.py         # regla de urgencia y motivo
+│   ├── privacy.py        # enmascarado de PII
+│   ├── csv_ingest.py     # validación de CSV y límites
+│   ├── repository.py     # SQLite, estadísticas y retención
+│   ├── model_card.py     # metadatos y licencia de los modelos
+│   ├── domain.py         # Analysis, Emotion, Sentiment, Urgency
+│   ├── config.py         # Settings con prefijo EMOSCOPE_
+│   └── __main__.py       # entrada local
+├── templates/            # base.html, index.html
+├── static/app.css        # mobile-first, dark mode, focus-visible
+├── tests/                # 299 pruebas AAA
+├── docs/                 # Model Card, cronograma, backlog, Kanban, PDF M2
+├── scripts/              # figuras y generación del PDF
+├── .github/              # CI, PR/issue templates, labels, Dependabot
+├── Dockerfile            # usuario no-root + healthcheck
+├── docker-compose.yml    # app + volumen SQLite
+├── CONSTITUTION.md       # este archivo
+├── Makefile              # install, run, check, pdf
+└── pyproject.toml        # metadatos, dependencias y configuración
+```
+
+## 5. Convenciones de código
+
+- **Estilo:** PEP 8 + PEP 257, impuesto por Ruff (`line-length = 100`, comillas dobles).
+- **Tipado:** anotaciones en funciones y firmas públicas; `from __future__ import annotations`.
+- **Nomenclatura:** `snake_case` (funciones/variables), `PascalCase` (clases),
+  `UPPER_CASE` (constantes).
+- **Docstrings:** en módulos, clases y funciones públicas.
+- **Pruebas:** pytest con patrón **AAA**; un caso por comportamiento; nombres en
+  español claros; datos sintéticos.
+- **Idioma:** UI, documentación y commits en español; identificadores en inglés.
+- **Invariantes del dominio:**
+  - `Analysis` es inmutable (`frozen=True`) y valida id, texto, scores y `urgent`.
+  - Los scores siempre están en `[0, 1]`; un booleano no es un score válido.
+  - La urgencia es determinista y explicable: nunca se infiere “porque sí”.
+  - El texto persistido se enmascara salvo que `EMOSCOPE_REDACT_PII=false`.
+  - El repositorio no guarda CSV ni archivos originales.
+- **Prohibido:** lógica de negocio en templates, acceso a SQLite desde la API,
+  secretos o datos reales en Git, y descargar modelos durante las pruebas.
+
+## 6. Calidad y automatización
+
+| Herramienta | Rol | Comando |
+|---|---|---|
+| `uv` | Entornos y dependencias | `uv sync` |
+| Ruff | Lint + formato | `make lint` / `make format` |
+| `ty` | Tipos | `make typecheck` |
+| pytest | Pruebas | `make test` |
+| pre-commit | Hooks | `make pre-commit` |
+| GitHub Actions | CI | `.github/workflows/ci.yml` |
+
+- `make check` debe estar en verde antes de cada commit relevante.
+- `filterwarnings = ["error"]`: las advertencias se corrigen, no se silencian.
+- No se usa `--no-verify` salvo causa documentada.
+- La CI debe estar en verde antes de fusionar un PR.
+- Toda dependencia nueva entra con `uv add`/`uv add --dev`; `uv.lock` se versiona.
+
+## 7. Repositorio y Git
+
+- **Remoto previsto:** `git@github.com:javier-henao/emoscope.git`.
+- **Rama principal:** `main`; protección pendiente al publicar.
+- **Ramas:** `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`.
+- **Integración:** Pull Request con la plantilla, revisión de otro integrante y CI verde.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/).
+- **Identidad:** se resuelve con `includeIf` para la carpeta de proyectos personales;
+  la configuración local no se versiona.
+
+## 8. Flujo diario
+
+```bash
+git status
+make check
+git add -A
+git commit -m "tipo: mensaje descriptivo"
+git push
+```
+
+Para una funcionalidad nueva: rama corta → prueba que falla → implementación →
+`make check` → PR → revisión → merge. Para el PDF: editar el Markdown fuente,
+`make pdf`, revisar páginas y confirmar que el PDF cambió en el mismo commit.
+
+## 9. Decisiones técnicas
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-12-07 | `uv` como gestor único | Reproducibilidad; prohibido `pip`/`requirements.txt` |
+| 2026-12-07 | Ruff + ty + pre-commit | Calidad automatizada y tipos verificables |
+| 2026-12-07 | Conventional Commits | Historial legible y automatizable |
+| 2026-12-07 | FastAPI + Jinja2 en vez de Streamlit | Requisito mobile-first y control de accesibilidad |
+| 2026-12-07 | SQLite con repositorio | Cero infraestructura en el MVP; migrable a PostgreSQL |
+| 2026-12-07 | Dos modelos pysentimiento | Español, CPU y clasificación; sin generación de texto |
+| 2026-12-07 | Modo `demo` determinista | CI y pruebas sin descargar ~870 MB ni consumir RAM |
+| 2026-12-07 | Uso académico/no comercial | La licencia de los pesos y TASS 2020 no permite venta |
+| 2026-12-07 | Sin fine-tuning en el MVP | Evita datos, cómputo y riesgos éticos no aprobados |
+| 2026-12-07 | 1 punto Fibonacci = 4 h | Backlog de 50 puntos = 200 h verificables |
+
+## 10. Riesgos y gobernanza
+
+- **Licencia:** si el docente o la empresa exigen MIT/Apache, se cambia de modelo
+  antes de implementar; no se relaja la licencia.
+- **Sesgo de dominio:** los modelos se entrenaron con tuits, no con PQRS; se evalúa
+  en una muestra de clientes y se reportan errores.
+- **Falsos negativos urgentes:** la regla prioriza recall; siempre hay revisión humana.
+- **PII:** se enmascara antes de guardar; no se suben CSV reales.
+- **Retención:** 90 días por defecto; borrado manual disponible.
+- **Reproducibilidad:** commits de modelos y `uv.lock` fijados; `model_version` en
+  cada análisis.
+- **Auditoría:** Model Card versionada, PR con evidencia y decisión registrada aquí.
+
+## 11. Roadmap
+
+| Hito | Criterio |
+|---|---|
+| M2 | Documento de 7 capítulos, 12 tickets, Gantt/CPM y repo estándar |
+| MVP local | UI, CSV, urgencia, historial y Docker con `make check` verde |
+| Release candidato | 200+ pruebas, benchmark en CPU y CI verde |
+| M3 | Servicio de IA, despliegue y integración |
+| M4 | Monitoreo, deriva, calibración y fine-tuning opcional con datos aprobados |
+
+## 12. Configuración local (no versionar)
+
+Dentro de la carpeta de proyectos personales, `~/.gitconfig` puede incluir:
+
+```ini
+[includeIf "gitdir:~/Desktop/Repositorios/personal/"]
+    path = ~/.gitconfig-personal
+```
+
+`~/.gitconfig-personal`:
+
+```ini
+[user]
+    name = <Tu Nombre>
+    email = <tu-correo>
+[core]
+    sshCommand = ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes
+```
+
+> Ajusta la ruta y tus datos. Nunca versiones correos, claves ni tokens.

@@ -1,0 +1,30 @@
+services:
+  emoscope:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: emoscope:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      EMOSCOPE_MODEL_MODE: demo
+      EMOSCOPE_DATABASE_PATH: /app/data/emoscope.sqlite3
+      EMOSCOPE_RETENTION_DAYS: "90"
+    volumes:
+      - emoscope-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  emoscope-data:

@@ -1,0 +1,13 @@
+id,title,column,points,hours,owner,depends_on,acceptance
+ES-01,Estandarizar repositorio,Done,3,12,Javier,,uv sync y make check verdes; CONSTITUTION/CI/PR template/labels
+ES-02,Model Card y licencia,Done,2,8,Jorge,ES-01,Ficha con datos/métricas/sesgos/hardware/licencia y aviso académico
+ES-03,Adaptador de inferencia,In progress,5,20,Jorge,ES-02,Dos modos; etiquetas y scores correctos; benchmark p95
+ES-04,API y contrato web,In progress,5,20,Javier,ES-01,/health /api/analyze /api/batch /api/stats con validación
+ES-05,Regla de urgencia,To do,3,12,Jorge,ES-03,Umbral documentado; motivo; recall/precisión en muestra
+ES-06,Ingesta CSV,To do,3,12,Daniela,ES-04,Valida id/text; UTF-8; duplicados; límites; PII
+ES-07,Historial SQLite,To do,3,12,Jorge,ES-04,Guardar/listar/filtrar/stats/retención
+ES-08,UI mobile-first,To do,5,20,Daniela,"ES-04,ES-06",320/375/768/1440; teclado; foco; contraste
+ES-09,200+ pruebas,To do,8,32,Todos,"ES-03,ES-04,ES-05,ES-06,ES-07",200+ AAA; integración; make check verde
+ES-10,Docker y CI,To do,5,20,Javier,ES-04,Dockerfile; compose; healthcheck; Actions
+ES-11,PDF 7 capítulos,To do,5,20,Daniela/Javier,"ES-02,ES-08","Portada, índice, 7 capítulos, Gantt/CPM, 12 tickets, referencias"
+ES-12,Kanban y evidencias,To do,3,12,Daniela,"ES-09,ES-10",12 tarjetas; AC; enlaces; demo; revisión

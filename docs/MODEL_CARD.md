@@ -1,0 +1,90 @@
+# Model Card — EmoScope
+
+**Versión del documento:** 1.0 · **Fecha:** 7 de diciembre de 2026
+**Uso previsto:** académico, educativo y de investigación. **No comercial.**
+
+## 1. Modelos
+
+| Campo | Emoción | Sentimiento |
+|---|---|---|
+| Modelo | `pysentimiento/robertuito-emotion-analysis` | `pysentimiento/robertuito-sentiment-analysis` |
+| Tarea | 6 emociones Ekman + `others` | `POS` / `NEU` / `NEG` |
+| Idioma | Español | Español |
+| Base | RoBERTuito (RoBERTa de tuits) | RoBERTuito |
+| Datos | TASS 2020 Task 2 (~5.000 tuits) | TASS 2020 (~5.000 tuits) |
+| Métrica reportada | Macro F1 **0.560** | Macro F1 **0.705** |
+| Pesos | 435 MB | 435 MB |
+| Versión fijada | `bcd6835f4d1ab1a061bd7437c9d762623c8437ad` | `a2cc0f67ebd705c55191e25a05ba23d885fcc09b` |
+| Licencia | No declarada en el Model Card; `pysentimiento` es no comercial/investigación | Igual |
+| Hardware | CPU; ~2 GB RAM para los dos modelos | CPU; mismo runtime |
+
+## 2. Uso previsto
+
+- Priorizar comentarios de clientes en español para revisión humana.
+- Clasificar sentimiento y emoción en un tablero interno.
+- Apoyar la decisión “qué comentario atender primero”.
+- Actividad académica del Módulo 2 del curso de IA.
+
+## 3. Fuera de alcance
+
+- Diagnóstico clínico, legal o financiero.
+- Decisiones automáticas sin revisión humana.
+- Producción comercial: la licencia de los pesos no lo permite sin autorización.
+- Idiomas distintos al español.
+- Entrenamiento o fine-tuning en el MVP (queda como trabajo futuro/M4, condicionado a datos, licencia y ética).
+
+## 4. Licencia y restricciones
+
+El archivo [`LICENSE.md` de pysentimiento](https://github.com/pysentimiento/pysentimiento/blob/master/LICENSE.md) indica:
+
+> “pysentimiento is an open-source library for **non-commercial use and scientific research purposes only**.”
+
+Los modelos fueron entrenados con **TASS 2020**, cuya licencia es un
+**Research/Non Commercial License Agreement**: uso interno, no comercial, solo
+investigación, no transferible y con firma para acceder al dataset
+([licencia TASS](http://tass.sepln.org/tass_data/download.php)).
+
+**Decisión del proyecto:** uso académico/no comercial, con atribución y sin
+despliegue comercial. Si el docente o una empresa exigen una licencia permisiva
+tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
+
+## 5. Datos y evaluación
+
+- Entrenamiento: TASS 2020, tuits en español; no son reseñas de clientes.
+- Evaluación del modelo original: macro F1 0.560 (emoción) y 0.705 (sentimiento).
+- Evaluación del proyecto: muestra etiquetada de 200–300 comentarios de clientes,
+  con dos anotadores y acuerdo entre anotadores; reportar macro F1, recall/precisión
+  de urgencia y matriz de confusión.
+- No se usarán comentarios reales en el repositorio; solo datos sintéticos o anonimizados.
+
+## 6. Sesgos y limitaciones
+
+- Dominio: tuits, no reseñas de clientes; sarcasmo, ironía y lenguaje corporativo.
+- Dialectos y registros de español limitados.
+- Clases desbalanceadas; la emoción `others` puede absorber casos ambiguos.
+- Un falso negativo en una queja urgente es costoso: la regla de urgencia debe
+  tener alta recall y revisión humana.
+- El modelo no explica sus decisiones; el sistema no debe presentar la probabilidad
+  como certeza.
+
+## 7. Hardware y rendimiento
+
+- Dos pesos de ~435 MB = ~870 MB; el runtime de PyTorch/Transformers suma RAM.
+- Mínimo recomendado: **2 vCPU, 4 GB RAM, 2 GB de disco**.
+- Objetivo: latencia p95 <= 1,5 s por comentario en CPU; lote de 500 <= 60 s.
+- El benchmark se ejecuta en el ticket ES-03 y se registra en `docs/benchmark.md`.
+
+## 8. Reproducibilidad
+
+- Fijar los commits de los modelos y el `uv.lock`.
+- Modo `demo` por defecto para pruebas/CI; modo `transformers` con `uv sync --extra ml`.
+- No descargar modelos en cada request: cargar una vez y cachear.
+- Registrar versión del modelo en cada análisis (`model_version`).
+
+## 9. Referencias
+
+- Pérez et al. (2021). *pysentimiento: A Python Toolkit for Sentiment Analysis and SocialNLP tasks*. arXiv:2106.09462.
+- Pérez et al. (2022). *RoBERTuito: a pre-trained language model for social media text in Spanish*. LREC 2022.
+- Plaza del Arco et al. (2020). *EmoEvent: A multilingual emotion corpus based on different events*. LREC 2020.
+- Hugging Face: [emotion](https://huggingface.co/pysentimiento/robertuito-emotion-analysis), [sentiment](https://huggingface.co/pysentimiento/robertuito-sentiment-analysis).
+- TASS 2020: [licencia y datos](http://tass.sepln.org/tass_data/download.php).

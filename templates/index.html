@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · convierte comentarios en prioridades{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Convierte comentarios en prioridades.</h1>
+    <p class="lead">
+      Detecta sentimiento y emoción en español, y marca primero los comentarios
+      que necesitan atención humana. Sin entrenar un modelo y sin enviar datos a
+      un servicio externo.
+    </p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="stat__num">{{ stats.total }}</span><span>Análisis</span></div>
+    <div class="stat"><span class="stat__num">{{ stats.urgent }}</span><span>Urgentes</span></div>
+  </div>
+</section>
+
+{% if error %}
+  <p class="alert alert--error" role="alert">{{ error }}</p>
+{% endif %}
+
+<div class="grid">
+  <section class="panel" aria-labelledby="form-title">
+    <h2 id="form-title">Analizar un comentario</h2>
+    <form method="post" action="/analyze" class="form">
+      <label for="text">Comentario del cliente</label>
+      <textarea id="text" name="text" rows="5" maxlength="2000" required
+        placeholder="Ejemplo: Llevo 40 minutos en la fila y nadie atiende la caja."></textarea>
+      <p class="help">Máximo 2.000 caracteres. Los correos, teléfonos y cédulas se enmascaran antes de guardar.</p>
+      <button class="btn" type="submit">Analizar comentario</button>
+    </form>
+
+    <details class="batch">
+      <summary>Cargar un CSV de comentarios</summary>
+      <form method="post" action="/batch" enctype="multipart/form-data" class="form">
+        <label for="file">Archivo CSV con columnas <code>id,text</code></label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+        <p class="help">Máximo {{ 500 }} filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
+        <button class="btn btn--secondary" type="submit">Procesar lote</button>
+      </form>
+    </details>
+  </section>
+
+  <aside class="stack">
+    {% if result %}
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title">Resultado</h2>
+        <p class="result__text">“{{ result.text }}”</p>
+        <dl class="result__grid">
+          <div><dt>Sentimiento</dt><dd>{{ result.sentiment_label }}</dd></div>
+          <div><dt>Emoción</dt><dd>{{ result.emotion_label }}</dd></div>
+          <div><dt>Prioridad</dt><dd>{% if result.urgent %}Urgente{% else %}Normal{% endif %}</dd></div>
+        </dl>
+        <div class="score">
+          <span>Sentimiento {{ result.sentiment_percent }}%</span>
+          <div class="bar"><span style="width: {{ result.sentiment_percent }}%"></span></div>
+        </div>
+        <div class="score">
+          <span>Emoción {{ result.emotion_percent }}%</span>
+          <div class="bar"><span style="width: {{ result.emotion_percent }}%"></span></div>
+        </div>
+        <p class="help">{{ result.urgency_reason }}</p>
+        <p class="help">Modelo: <code>{{ result.model_version }}</code></p>
+      </section>
+    {% endif %}
+
+    {% if batch %}
+      <section class="panel" aria-labelledby="batch-title">
+        <h2 id="batch-title">Lote procesado</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Sentimiento</th><th>Emoción</th><th>Urgente</th></tr></thead>
+            <tbody>
+              {% for item in batch %}
+                <tr>
+                  <td>{{ item.id }}</td>
+                  <td>{{ item.sentiment_label }}</td>
+                  <td>{{ item.emotion_label }}</td>
+                  <td>{% if item.urgent %}Sí{% else %}No{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="recent-title">
+      <h2 id="recent-title">Últimos análisis</h2>
+      {% if recent %}
+        <ul class="recent">
+          {% for item in recent %}
+            <li>
+              <span class="recent__text">{{ item.text|truncate(72) }}</span>
+              <span class="badge {% if item.urgent %}badge--urgent{% endif %}">{{ item.emotion_label }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="help">Todavía no hay análisis. Empieza con un comentario.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+<section class="panel model" aria-labelledby="model-title">
+  <h2 id="model-title">Modelo y licencia</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Modelo</th><th>Tarea</th><th>Métrica</th><th>Licencia</th></tr></thead>
+      <tbody>
+        {% for card in model_cards %}
+          <tr>
+            <td><code>{{ card.model_id }}</code></td>
+            <td>{{ card.task }}</td>
+            <td>{% for name, value in card.metrics.items() %}{{ name }} {{ "%.3f"|format(value) }}{% endfor %}</td>
+            <td>{{ card.license_summary }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="help">{{ license_notice }}</p>
+</section>
+{% endblock %}
