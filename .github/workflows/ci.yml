@@ -37,3 +37,25 @@ jobs:
 
       - name: Pruebas
         run: uv run pytest
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -t emoscope:ci .
+
+      - name: Smoke test del contenedor
+        run: |
+          docker run -d --name emoscope-ci -p 8000:8000 emoscope:ci
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs emoscope-ci
+          exit 1
