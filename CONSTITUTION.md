@@ -18,7 +18,8 @@
 | **Nombre** | EmoScope |
 | **Descripción** | Análisis de sentimiento y emoción para priorizar comentarios de clientes en español. |
 | **Repositorio** | `https://github.com/javier-henao/emoscope` (publicación pendiente) |
-| **Equipo** | Javier Henao (PO/lead), Daniela Olave (Scrum Master/UX), Jorge Gutiérrez (ML/Data). |
+| **Equipo** | Daniela Olave Alarcón (Scrum Master/UX), Jorge Enrique Gutiérrez Ramírez (ML/Data), Javier Henao Hernández (PO/lead). |
+| **Autoría del código** | Daniela Olave Alarcón, Jorge Enrique Gutiérrez Ramírez y Javier Henao Hernández. |
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |

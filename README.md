@@ -215,5 +215,4 @@ Curso: *Desarrollo de Proyectos de Inteligencia Artificial* · Módulo 2 · UAO,
 
 ## Licencia
 
-Código bajo [MIT](./LICENSE). Los pesos de los modelos **no** son MIT: su uso es
-académico, de investigación y no comercial. Ver [`docs/MODEL_CARD.md`](./docs/MODEL_CARD.md).
+Código bajo [MIT](./LICENSE) © 2026 **Daniela Olave Alarcón**, **Jorge Enrique Gutiérrez Ramírez** y **Javier Henao Hernández**. Los pesos de los modelos **no** son MIT: su uso es académico, de investigación y no comercial. Ver [`docs/MODEL_CARD.md`](./docs/MODEL_CARD.md).

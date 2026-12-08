@@ -59,7 +59,7 @@ Si no se consigue la muestra, el proyecto sigue siendo una definición académic
 
 El toolkit pysentimiento (Pérez et al., 2021) y el modelo RoBERTuito (Pérez et al., 2022) se distribuyen con la nota **“open-source library for non-commercial use and scientific research purposes only”**. Los modelos se entrenaron con TASS 2020 y EmoEvent (Plaza del Arco et al., 2020); la licencia TASS es **Research/Non Commercial License Agreement**: uso interno, no comercial, solo investigación, no transferible y con firma para el dataset.
 
-**Decisión:** el proyecto es académico/no comercial. No se despliega en una empresa sin autorización. Si el docente exige MIT/Apache, se cambia de modelo antes de implementar.
+**Decisión:** el proyecto es académico/no comercial. No se despliega en una empresa sin autorización. Si el docente exige MIT/Apache, se cambia de modelo antes de implementar. El código se distribuye bajo MIT © 2026 Daniela Olave Alarcón, Jorge Enrique Gutiérrez Ramírez y Javier Henao Hernández.
 
 ## 1.4 Usuarios y relación con el curso
 

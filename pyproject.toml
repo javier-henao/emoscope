@@ -8,7 +8,9 @@ license-files = ["LICENSE"]
 requires-python = ">=3.13"
 keywords = ["sentiment", "emotion", "spanish", "fastapi", "nlp"]
 authors = [
-    { name = "Javier Henao", email = "javier.henao@outlook.com" },
+    { name = "Daniela Olave Alarcón" },
+    { name = "Jorge Enrique Gutiérrez Ramírez" },
+    { name = "Javier Henao Hernández", email = "javier.henao@outlook.com" },
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

@@ -44,6 +44,8 @@ Los modelos fueron entrenados con **TASS 2020**, cuya licencia es un
 investigación, no transferible y con firma para acceder al dataset
 ([licencia TASS](http://tass.sepln.org/tass_data/download.php)).
 
+**Copyright del código:** © 2026 Daniela Olave Alarcón, Jorge Enrique Gutiérrez Ramírez y Javier Henao Hernández (MIT).
+
 **Decisión del proyecto:** uso académico/no comercial, con atribución y sin
 despliegue comercial. Si el docente o una empresa exigen una licencia permisiva
 tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
