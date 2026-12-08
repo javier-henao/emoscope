@@ -43,6 +43,9 @@ jobs:
           uv run python scripts/export_openapi.py
           git diff --exit-code docs/openapi.json
 
+      - name: Comandos documentados
+        run: uv run python scripts/check_commands_doc.py
+
   docker:
     name: Docker
     runs-on: ubuntu-latest
