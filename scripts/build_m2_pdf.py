@@ -337,7 +337,7 @@ def cover() -> list:
             ],
             [
                 Paragraph("<b>Fecha</b>", S["CoverInfo"]),
-                Paragraph("Cali, Colombia · 7 de diciembre de 2026", S["CoverInfo"]),
+                Paragraph("Cali, Colombia · 15 de diciembre de 2026", S["CoverInfo"]),
             ],
             [
                 Paragraph("<b>Entrega</b>", S["CoverInfo"]),
@@ -427,7 +427,7 @@ def on_page(canvas, doc):
     canvas.drawString(25 * mm, A4[1] - 15 * mm, "EmoScope · Documento técnico M2")
     canvas.drawRightString(A4[0] - 25 * mm, A4[1] - 15 * mm, "UAO · 2026")
     canvas.line(25 * mm, 17 * mm, A4[0] - 25 * mm, 17 * mm)
-    canvas.drawString(25 * mm, 12 * mm, "Documento técnico M2 · 7 de diciembre de 2026")
+    canvas.drawString(25 * mm, 12 * mm, "Documento técnico M2 · 15 de diciembre de 2026")
     canvas.drawRightString(A4[0] - 25 * mm, 12 * mm, f"Página {doc.page}")
     canvas.restoreState()
 

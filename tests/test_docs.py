@@ -84,7 +84,7 @@ class TestTechnicalDocument:
         cover = reader.pages[0].extract_text() or ""
         assert "Universidad Autónoma de Occidente" in cover
         assert "EmoScope" in cover
-        assert "7 de diciembre de 2026" in cover
+        assert "15 de diciembre de 2026" in cover
 
     @pytest.mark.parametrize(
         "topic",

@@ -125,34 +125,34 @@ def gantt() -> None:
         ("ES-12 Kanban y evidencias", 3.0, 5.0, False),
     ]
     weeks = [
-        "S1\n7-13 dic",
-        "S2\n14-20 dic",
-        "S3\n21-27 dic",
-        "S4\n28 dic-3 ene",
-        "S5\n4-10 ene",
-        "S6\n11-17 ene",
+        "S1\n23-26\nnov",
+        "S2\n27-30\nnov",
+        "S3\n1-4\ndic",
+        "S4\n5-8\ndic",
+        "S5\n9-12\ndic",
+        "S6\n13-15\ndic",
     ]
 
     left, right = 420, 1470
-    top, row_h = 152, 56
+    top, row_h = 166, 54
     chart_w = right - left
     week_w = chart_w / 6
     f_title = font(BOLD, 36)
     f_label = font(REGULAR, 24)
-    f_head = font(BOLD, 21)
+    f_head = font(BOLD, 18)
     f_legend = font(REGULAR, 20)
 
     draw.text((34, 30), "EmoScope · plan de 6 sprints", font=f_title, fill=INK)
     draw.text(
         (34, 78),
-        "Ruta crítica en rojo · 12 tickets · 50 puntos · 200 horas",
+        "23 nov - 15 dic · ruta crítica en rojo · 50 puntos · 200 horas",
         font=font(REGULAR, 22),
         fill=MUTED,
     )
 
     for index, label in enumerate(weeks):
         x = left + index * week_w
-        centered(draw, (x, 106, x + week_w, 148), label, f_head, MUTED if index % 2 else INK)
+        centered(draw, (x, 100, x + week_w, 158), label, f_head, MUTED if index % 2 else INK)
         if index:
             draw.line((x, top - 6, x, top + len(tasks) * row_h), fill=LINE, width=1)
 

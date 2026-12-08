@@ -216,13 +216,12 @@ Los errores de validación devuelven 400 con un mensaje legible; los errores de 
 
 | Sprint | Fechas | Objetivo | Entregable |
 |---|---|---|---|
-| 0 | 23 nov - 6 dic | Definición M2 | Documento, Model Card, cronograma |
-| 1 | 7 - 13 dic | Fundación | Repo estándar, Model Card, API base |
-| 2 | 14 - 20 dic | Inferencia y datos | Adaptador, urgencia, CSV, historial |
-| 3 | 21 - 27 dic | UI y contenedores | UI mobile-first, Docker/CI |
-| 4 | 28 dic - 3 ene | Calidad | 200+ pruebas, benchmark, revisión |
-| 5 | 4 - 10 ene | Evidencia | PDF, Kanban, demo |
-| 6 | 11 - 17 ene | Buffer | Correcciones y sustentación |
+| 1 | 23 - 26 nov | Fundación y definición | Repo estándar, Model Card, API base, documento M2 |
+| 2 | 27 - 30 nov | Inferencia y datos | Adaptador, urgencia, CSV, historial |
+| 3 | 1 - 4 dic | UI y contenedores | UI mobile-first, Docker/CI |
+| 4 | 5 - 8 dic | Calidad | 200+ pruebas, benchmark, revisión |
+| 5 | 9 - 12 dic | Evidencia | PDF/Word, Kanban, demo |
+| 6 | 13 - 15 dic | Buffer | Correcciones, release y sustentación |
 
 ## 4.2 Gantt
 
@@ -230,10 +229,11 @@ Los errores de validación devuelven 400 con un mensaje legible; los errores de 
 
 **Figura 2.** Gantt de los 12 tickets. Las barras rojas son las tareas con holgura cero (ruta crítica); las rosadas tienen holgura y pueden solaparse. La correspondencia con los sprints está en la Tabla 9.
 
-**Tabla 9. Gantt por semanas**
+**Tabla 9. Gantt por sprints**
 
 | Tarea | S1 | S2 | S3 | S4 | S5 | S6 |
 |---|---|---|---|---|---|---|
+| Fechas | 23-26 nov | 27-30 nov | 1-4 dic | 5-8 dic | 9-12 dic | 13-15 dic |
 | ES-01 Repo estándar | X | | | | | |
 | ES-02 Model Card/licencia | X | | | | | |
 | ES-03 Adaptador | X | X | | | | |
@@ -249,7 +249,7 @@ Los errores de validación devuelven 400 con un mensaje legible; los errores de 
 
 ## 4.3 Ruta crítica
 
-Duraciones: 1 punto = 0,5 día. El camino crítico es **ES-01 -> ES-02 -> ES-03 -> ES-05 -> ES-09 -> ES-11** (13 días).
+Duraciones: 1 punto = 0,5 día. El camino crítico es **ES-01 -> ES-02 -> ES-03 -> ES-05 -> ES-09 -> ES-11** (13 días). Con inicio el 23 de noviembre, cierra alrededor del 6 de diciembre; el buffer llega hasta el 15 de diciembre.
 
 **Tabla 10. CPM**
 
@@ -270,12 +270,12 @@ Duraciones: 1 punto = 0,5 día. El camino crítico es **ES-01 -> ES-02 -> ES-03 
 
 ## 4.4 Supuestos y capacidad
 
-- Tres personas, ~11 h/semana cada una durante seis semanas.
+- Tres personas, dedicación intensiva de ~29 h/semana durante 23 días (23 nov – 15 dic): ~287 h teóricas para un backlog de 200 h.
 - Acceso a una muestra anonimizada de comentarios y a entrevistas en el sprint 1.
 - Hardware de desarrollo: 2 vCPU/4 GB RAM; el benchmark se ejecuta en ese entorno.
 - Los modelos se descargan una vez y se cachean; no se entrenan.
 - Si la muestra o las entrevistas se retrasan, la métrica de negocio se marca como no verificada y se reduce el alcance, no se inventa.
-- El M2 se entrega antes de la implementación; el cronograma puede ajustarse a las fechas del docente. El plan no elimina la incertidumbre esencial del software (Brooks, 1987): por eso hay sprints cortos, revisión y buffer.
+- El M2 se entrega al cierre del Sprint 6 (15 dic); definición y MVP se ejecutan en los mismos seis sprints. El plan no elimina la incertidumbre esencial del software (Brooks, 1987): por eso hay sprints cortos, revisión y buffer.
 
 # 5. Historias, AC y estimación
 
@@ -298,11 +298,11 @@ Duraciones: 1 punto = 0,5 día. El camino crítico es **ES-01 -> ES-02 -> ES-03 
 | ES-11 | PDF 7 capítulos | Portada, índice, 7 capítulos, Gantt/CPM, 12 tickets y referencias | 5 / 20 | Daniela/Javier | ES-02, ES-08 |
 | ES-12 | Kanban y evidencias | 12 tarjetas, AC, puntos/horas, enlaces y revisión | 3 / 12 | Daniela | ES-09, ES-10 |
 
-Total: **50 puntos = 200 horas**. Con tres personas y seis semanas es exigente pero viable; en dos semanas no.
+Total: **50 puntos = 200 horas**. Con tres personas y 23 días (23 nov – 15 dic) es exigente pero viable; el backlog exige dedicación intensiva de cierre.
 
 ## 5.2 Kanban y Definition of Done
 
-El proceso sigue Scrum (Schwaber & Sutherland, 2020) con sprints de una semana y estos roles:
+El proceso sigue Scrum (Schwaber & Sutherland, 2020) con sprints cortos de 3-4 días y estos roles:
 
 - **Product Owner:** Javier Henao. Prioriza el backlog, define el alcance y acepta los incrementos.
 - **Scrum Master:** Daniela Olave. Facilita ceremonias, elimina bloqueos y protege el WIP.

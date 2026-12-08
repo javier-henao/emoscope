@@ -101,7 +101,7 @@ def build() -> None:
         ("EQUIPO", "Daniela Olave · Jorge Enrique Gutiérrez Ramírez · Javier Henao Hernández"),
         ("DOCENTE", "Jan Polanco Velasco"),
         ("FACULTAD", "Facultad de Ingeniería · Universidad Autónoma de Occidente"),
-        ("FECHA", "Cali, Colombia · 7 de diciembre de 2026"),
+        ("FECHA", "Cali, Colombia · 15 de diciembre de 2026"),
         ("VERSIÓN", "1.0"),
     ]
     for index, (heading, detail) in enumerate(rows):

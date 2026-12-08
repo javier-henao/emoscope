@@ -344,7 +344,7 @@ def configure_header_footer(section) -> None:
     footer = section.footer
     paragraph = footer.paragraphs[0]
     paragraph.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
-    add_inline(paragraph, "Documento técnico M2 · 7 de diciembre de 2026", size=7.5, color=MUTED)
+    add_inline(paragraph, "Documento técnico M2 · 15 de diciembre de 2026", size=7.5, color=MUTED)
     paragraph.add_run("\t")
     add_inline(paragraph, "Página ", size=7.5, color=MUTED)
     add_field(paragraph, " PAGE ", "1")

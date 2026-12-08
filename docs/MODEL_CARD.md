@@ -1,6 +1,6 @@
 # Model Card — EmoScope
 
-**Versión del documento:** 1.0 · **Fecha:** 7 de diciembre de 2026
+**Versión del documento:** 1.0 · **Fecha:** 15 de diciembre de 2026
 **Uso previsto:** académico, educativo y de investigación. **No comercial.**
 
 ## 1. Modelos
