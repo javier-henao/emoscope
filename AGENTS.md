@@ -14,7 +14,20 @@ Plataforma de análisis de sentimiento y emoción para priorizar comentarios de 
 
 ---
 
-## Flujo Diario (commit + push)
+## Reglas de trabajo
+
+- **Contrato primero:** la API se define en `src/emoscope/api/contracts.py` y se
+  publica en `docs/openapi.json`; la UI no importa el modelo.
+- **Una carga:** el modelo se carga en el `lifespan`; no lo cargues dentro de
+  una ruta ni en la UI.
+- **Errores:** entrada inválida -> 422/400; archivo grande -> 413; modelo
+  caído -> 503. Una entrada inválida nunca debe producir 500.
+- **Privacidad:** el texto se enmascara antes de persistir; no uses datos reales
+  en pruebas ni commits.
+- **Evidencia:** `make check` y `make audit` antes de cerrar un cambio.
+- **Remoto:** todavía no hay repositorio GitHub; no ejecutes `git push`.
+
+## Flujo Diario (commit + push cuando exista remoto)
 
 ```bash
 # 1. Ver cambios
@@ -48,11 +61,15 @@ git push
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 299 pruebas
+make check     # lint + formato + tipos + 319 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
-make run       # app en http://127.0.0.1:8000 (modo demo)
+make run       # API en http://127.0.0.1:8000 (modo demo)
+make frontend  # UI Streamlit en http://127.0.0.1:8501
+make contract  # regenera docs/openapi.json
+make audit     # auditoría de estructura, contrato y pruebas
+make guardian  # revisión GGA de archivos staged
 make pdf       # regenera el documento técnico M2
 make docx      # regenera la versión Word del documento M2
 ```
@@ -84,8 +101,12 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 299 pruebas con `pytest` (patrón AAA).
-- `docs/` — Model Card, cronograma, backlog, Kanban, benchmark y PDF M2.
+- `tests/` — 319 pruebas con `pytest` (patrón AAA).
+- `src/emoscope/api/` — paquete de contrato, rutas, errores y app factory.
+- `frontend/` — cliente Streamlit que solo consume HTTP.
+- `specs/` — especificaciones Spec Kit de la feature.
+- `docs/` — Model Card, cronograma, backlog, Kanban, benchmark, contrato y PDF/Word M2.
+- `.gga` — configuración de Guardian Angel; `AGENTS.md` es el archivo de reglas.
 - `templates/` y `static/` — UI mobile-first (Jinja2 + CSS, sin JS obligatorio).
 - `CONSTITUTION.md` — fuente única de verdad.
 - **Licencia:** código MIT; pesos de `pysentimiento` solo académicos/no comerciales.

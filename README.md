@@ -11,7 +11,7 @@ que necesitan atención humana primero.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-d7ff64.svg)](https://github.com/astral-sh/ruff)
-[![Tests](https://img.shields.io/badge/tests-299-brightgreen.svg)](./tests)
+[![Tests](https://img.shields.io/badge/tests-319-brightgreen.svg)](./tests)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](./LICENSE)
 [![Model use: academic](https://img.shields.io/badge/model%20use-academic%20%2F%20non--commercial-A63A17.svg)](./docs/MODEL_CARD.md)
 
@@ -44,8 +44,10 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 |---|---|
 | Repositorio estándar (`uv`, Ruff, ty, pre-commit, CI) | ✅ |
 | Dominio, urgencia, privacidad, CSV, SQLite | ✅ |
-| API JSON + UI mobile-first | ✅ |
+| Contrato OpenAPI v1 + API JSON | ✅ |
+| UI mobile-first (Jinja) + cliente Streamlit | ✅ |
 | Suite de pruebas (200+ requeridas) | ✅ |
+| Auditoría (`make audit`) y Spec Kit | ✅ |
 | Model Card, licencia, cronograma, backlog y Kanban | ✅ |
 | Documento técnico M2 en PDF | ✅ |
 | Docker / Compose | ✅ |
@@ -57,8 +59,8 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 |---|---|
 | Lenguaje | Python 3.13 |
 | Entorno y dependencias | [`uv`](https://docs.astral.sh/uv/) + `uv.lock` |
-| Web | FastAPI + Jinja2 + Uvicorn |
-| UI | HTML/CSS mobile-first, modo claro/oscuro |
+| Web | FastAPI + Jinja2 + Uvicorn (contrato v1) |
+| UI | HTML/CSS mobile-first + Streamlit opcional (extra `frontend`) |
 | Inferencia | `pysentimiento`/RoBERTuito (extra `ml`) o léxico determinista `demo` |
 | Persistencia | SQLite con repositorio intercambiable |
 | Calidad | Ruff, ty, pytest, pre-commit, GitHub Actions |
@@ -68,13 +70,20 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 
 Requisitos: Python 3.13+, [uv](https://docs.astral.sh/uv/getting-started/installation/) y Git.
 
-```bash
-git clone git@github.com:javier-henao/emoscope.git
-cd emoscope
+Repositorio local en `~/Desktop/EmoScope`; todavía no tiene remoto en GitHub.
 
+```bash
+cd ~/Desktop/EmoScope
 uv sync
 make dev          # instala hooks de pre-commit
-make run          # http://127.0.0.1:8000
+make run          # API en http://127.0.0.1:8000
+```
+
+Para la UI desacoplada, en otra terminal:
+
+```bash
+uv sync --extra frontend
+make frontend     # Streamlit en http://127.0.0.1:8501
 ```
 
 El modo por defecto es `demo`: no descarga pesos, es determinista y sirve para
@@ -99,21 +108,26 @@ El volumen `emoscope-data` conserva el historial SQLite entre reinicios.
 
 ## API
 
+La fuente es [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) y
+[`docs/openapi.json`](./docs/openapi.json). Swagger está en `/docs`.
+
 | Método | Ruta | Uso |
 |---|---|---|
 | `GET` | `/` | Formulario y tablero mobile-first |
 | `POST` | `/analyze` | Analizar un comentario (HTML) |
 | `POST` | `/batch` | Analizar CSV `id,text` (HTML) |
-| `GET` | `/health` | Estado, modo y modelos |
-| `POST` | `/api/analyze` | Análisis JSON |
-| `POST` | `/api/batch` | Lote CSV JSON |
-| `GET` | `/api/stats` | Totales por emoción/sentimiento |
-| `GET` | `/api/analyses?limit=20` | Historial reciente (1-100) |
+| `POST` | `/api/v1/predict` | Predicción individual (contrato v1) |
+| `POST` | `/api/v1/predict/batch` | Lote CSV (contrato v1) |
+| `GET` | `/api/v1/health` | Estado, versión y modelo cargado |
+| `GET` | `/api/v1/stats` | Totales por emoción/sentimiento |
+| `GET` | `/api/v1/analyses?limit=20` | Historial reciente (1-100) |
+| `GET` | `/docs` | Swagger UI |
+| — | `/api/analyze`, `/api/batch`, `/health` | Alias legados (deprecados) |
 
 ```bash
-curl -s http://127.0.0.1:8000/api/analyze \
+curl -s http://127.0.0.1:8000/api/v1/predict \
   -H 'Content-Type: application/json' \
-  -d '{"text":"Pésimo servicio, llevo 40 minutos esperando"}'
+  -d '{"text":"Pésimo servicio, llevo 40 minutos esperando","id":"ticket-1"}'
 ```
 
 ```json
@@ -131,15 +145,19 @@ curl -s http://127.0.0.1:8000/api/analyze \
 
 ```bash
 make check     # Ruff + formato + ty + pytest
+make audit     # estructura + contrato + 200+ pruebas
+make contract  # regenera docs/openapi.json
 make test      # solo pruebas
+make test-cov  # pruebas con cobertura
+make frontend  # Streamlit en 8501
 make pdf       # regenera el documento técnico M2 en PDF
 make docx      # regenera el documento técnico M2 en Word
 make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
-- **299 pruebas** organizadas por módulo (dominio, configuración, Model Card,
-  urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, web y docs).
+- **319 pruebas** organizadas por módulo (dominio, configuración, Model Card,
+  urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, contrato, web y docs).
 - `filterwarnings = ["error"]`: una advertencia rompe la suite.
 - CI ejecuta pre-commit, `ty check` y `pytest` en cada push/PR.
 - Datos de prueba sintéticos; nunca comentarios reales en Git.
@@ -148,16 +166,20 @@ make build     # sdist + wheel
 
 ```text
 EmoScope/
-├── src/emoscope/          # api, service, inference, urgent, privacy, csv, repository
+├── src/emoscope/          # dominio, service, inference, api/ (contrato, rutas, app)
+├── frontend/              # Streamlit que consume solo HTTP
 ├── templates/             # base.html + index.html (Jinja2)
-├── static/app.css         # mobile-first, dark mode, focus-visible
-├── tests/                 # 299 pruebas AAA
-├── docs/                  # Model Card, cronograma, backlog, Kanban, PDF M2
-├── scripts/               # generación de figuras y PDF
+├── static/app.css         # mesa de triage mobile-first, dark mode, focus-visible
+├── tests/                 # 319 pruebas AAA
+├── specs/                 # especificación Spec Kit de la feature
+├── docs/                  # Model Card, cronograma, contrato, auditoría, PDF/Word M2
+├── scripts/               # figuras, OpenAPI, auditoría y documentos
+├── .gga                   # reglas de Guardian Angel
+├── .engram/               # identidad local del proyecto para Engram
 ├── Dockerfile             # imagen no-root con healthcheck
 ├── docker-compose.yml     # app + volumen SQLite
 ├── CONSTITUTION.md        # verdad central del proyecto
-└── Makefile               # install, run, check, pdf
+└── Makefile               # install, run, check, audit, contract, pdf
 ```
 
 ## Documentación
@@ -171,6 +193,11 @@ EmoScope/
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
+| [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
+| [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
+| [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |
+| [`docs/HERRAMIENTAS.md`](./docs/HERRAMIENTAS.md) | Engram, Spec Kit, GGA y Gentle-AI |
+| [`specs/001-api-contract-frontend/spec.md`](./specs/001-api-contract-frontend/spec.md) | Especificación de la feature |
 | [`CONSTITUTION.md`](./CONSTITUTION.md) | Decisiones, convenciones y gobernanza |
 
 El Word y el PDF usan la **portada institucional UAO** (logo, paleta vino/rojo y crema)

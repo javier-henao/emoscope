@@ -159,3 +159,38 @@ def test_get_analyzer_transformers_present(monkeypatch, settings):
     settings = settings.model_copy(update={"model_mode": "transformers"})
     monkeypatch.setattr("emoscope.inference.importlib.util.find_spec", lambda name: object())
     assert isinstance(get_analyzer(settings), TransformersAnalyzer)
+
+
+def test_transformers_predict_unloaded_raises(settings):
+    analyzer = TransformersAnalyzer(settings)
+    with pytest.raises(AnalyzerUnavailable, match="no está cargado"):
+        analyzer.predict("Hola")
+
+
+def test_transformers_load_wraps_pipeline_error(monkeypatch, settings):
+    import sys
+    import types
+
+    fake = types.ModuleType("transformers")
+
+    def boom(*args, **kwargs):
+        raise OSError("sin red")
+
+    fake.pipeline = boom
+    monkeypatch.setitem(sys.modules, "transformers", fake)
+    monkeypatch.setattr("emoscope.inference.importlib.util.find_spec", lambda name: object())
+    analyzer = TransformersAnalyzer(settings)
+    with pytest.raises(AnalyzerUnavailable, match="No se pudieron cargar"):
+        analyzer.load()
+
+
+def test_transformers_predict_wraps_inference_error(settings):
+    analyzer = TransformersAnalyzer(settings)
+
+    def boom(text):
+        raise OSError("runtime")
+
+    analyzer._emotion_pipeline = boom
+    analyzer._sentiment_pipeline = boom
+    with pytest.raises(AnalyzerUnavailable, match="Fallo de inferencia"):
+        analyzer.predict("Hola")

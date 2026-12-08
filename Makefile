@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test check run pdf docx uao-cover build clean
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit contract run frontend guardian guardian-install engram pdf docx uao-cover build clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -36,10 +36,31 @@ typecheck: ## Verifica los tipos con ty (Astral)
 test: ## Ejecuta las pruebas
 	uv run pytest
 
+test-cov: ## Ejecuta las pruebas con cobertura
+	uv run pytest --cov=emoscope --cov-report=term-missing
+
 check: lint format-check typecheck test ## Verificación completa (lint + formato + tipos + pruebas)
 
-run: ## Levanta la app en http://127.0.0.1:8000
+audit: check contract ## Auditoría del estándar, contrato y pruebas
+	uv run python scripts/audit_repo.py
+
+contract: ## Regenera el contrato OpenAPI en docs/openapi.json
+	uv run python scripts/export_openapi.py
+
+run: ## Levanta la API en http://127.0.0.1:8000
 	uv run uvicorn emoscope.api:app --reload --host 127.0.0.1 --port 8000
+
+frontend: ## Levanta Streamlit en http://127.0.0.1:8501
+	uv run --extra frontend streamlit run frontend/streamlit_app.py --server.port 8501
+
+guardian: ## Ejecuta Gentleman Guardian Angel sobre los archivos staged
+	GGA_PROVIDER=opencode gga run
+
+guardian-install: ## Instala el hook de GGA (requiere abrir una sesión de agente)
+	gga install
+
+engram: ## Verifica el estado de Engram
+	engram doctor
 
 pdf: ## Regenera el documento técnico M2 en PDF
 	uv run python scripts/build_m2_pdf.py

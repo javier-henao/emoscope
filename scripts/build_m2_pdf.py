@@ -455,7 +455,7 @@ def parse_markdown(text: str) -> list:
             joined = " ".join(part.strip() for part in paragraph).strip()
             if joined:
                 if joined.startswith("**Tabla") or joined.startswith("**Figura"):
-                    if joined.startswith("**Tabla 9"):
+                    if joined.startswith("**Tabla 9") or joined.startswith("**Tabla 10"):
                         story.append(CondPageBreak(60 * mm))
                     story.append(Paragraph(inline(joined), S["Caption"]))
                 else:
@@ -465,7 +465,7 @@ def parse_markdown(text: str) -> list:
     def flush_table() -> None:
         nonlocal table_rows
         if table_rows:
-            # Remove the Markdown separator row (|---|---|)
+            # Elimina la fila separadora de Markdown (|---|---|)
             rows = table_rows
             if len(rows) >= 2 and all(re.fullmatch(r":?-{3,}:?", c.strip()) for c in rows[1]):
                 rows = [rows[0], *rows[2:]]

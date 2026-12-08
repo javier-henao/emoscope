@@ -1,6 +1,6 @@
 [project]
 name = "emoscope"
-version = "0.1.0"
+version = "0.2.0"
 description = "Plataforma de análisis de sentimiento y emoción para priorizar comentarios de clientes en español."
 readme = "README.md"
 license = "MIT"
@@ -30,6 +30,10 @@ ml = [
     "pysentimiento>=0.7",
     "torch>=2.4",
     "transformers>=4.44",
+]
+frontend = [
+    "httpx>=0.27",
+    "streamlit>=1.40",
 ]
 
 [project.urls]

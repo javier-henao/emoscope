@@ -22,7 +22,7 @@
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |
-| **Estado** | MVP local funcional; documento M2 y 299 pruebas. |
+| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, documento M2 y 319 pruebas. |
 
 ## 1. Propósito y no-propósito
 
@@ -69,8 +69,8 @@ EmoScope es una herramienta de **triaje asistido**, no un oráculo.
 | Entornos y dependencias | [`uv`](https://docs.astral.sh/uv/) + `uv.lock` |
 | Build backend | `uv_build` (src-layout) |
 | Paquete | `emoscope` |
-| Web | FastAPI + Jinja2 + Uvicorn |
-| UI | HTML/CSS mobile-first; JavaScript no obligatorio |
+| Web | FastAPI + Jinja2 + Uvicorn (contrato v1) |
+| UI | HTML/CSS mobile-first; Streamlit opcional (extra `frontend`) |
 | Inferencia | pysentimiento/RoBERTuito (extra `ml`) o léxico `demo` |
 | Persistencia | SQLite tras la interfaz `AnalysisRepository` |
 | Tipado | [`ty`](https://github.com/astral-sh/ty) |
@@ -88,7 +88,11 @@ EmoScope es una herramienta de **triaje asistido**, no un oráculo.
 ```text
 EmoScope/
 ├── src/emoscope/
-│   ├── api.py            # rutas HTTP, esquemas Pydantic, templates
+│   ├── api/              # paquete: app, contratos, errores y rutas
+│   │   ├── app.py        # factory, lifespan, middleware, handlers
+│   │   ├── contracts.py  # Pydantic/OpenAPI
+│   │   ├── errors.py     # errores HTTP estables
+│   │   └── routes.py     # UI + API v1 + alias legados
 │   ├── service.py        # orquestación: inferencia → urgencia → PII → historial
 │   ├── inference.py      # protocolo TextAnalyzer, DemoAnalyzer, TransformersAnalyzer
 │   ├── urgent.py         # regla de urgencia y motivo
@@ -99,11 +103,15 @@ EmoScope/
 │   ├── domain.py         # Analysis, Emotion, Sentiment, Urgency
 │   ├── config.py         # Settings con prefijo EMOSCOPE_
 │   └── __main__.py       # entrada local
+├── frontend/             # Streamlit que consume solo HTTP
 ├── templates/            # base.html, index.html
-├── static/app.css        # mobile-first, dark mode, focus-visible
-├── tests/                # 299 pruebas AAA
-├── docs/                 # Model Card, cronograma, backlog, Kanban, PDF M2
-├── scripts/              # figuras y generación del PDF
+├── static/app.css        # mesa de triage mobile-first, dark mode, focus-visible
+├── tests/                # 319 pruebas AAA
+├── specs/                # especificaciones Spec Kit
+├── docs/                 # Model Card, contrato, auditoría, PDF/Word M2
+├── scripts/              # figuras, OpenAPI, auditoría y documentos
+├── .gga                  # reglas de Guardian Angel
+├── .engram/              # identidad local para Engram
 ├── .github/              # CI, PR/issue templates, labels, Dependabot
 ├── Dockerfile            # usuario no-root + healthcheck
 ├── docker-compose.yml    # app + volumen SQLite
@@ -147,6 +155,9 @@ EmoScope/
 - No se usa `--no-verify` salvo causa documentada.
 - La CI debe estar en verde antes de fusionar un PR.
 - Toda dependencia nueva entra con `uv add`/`uv add --dev`; `uv.lock` se versiona.
+- El contrato vive en `src/emoscope/api/contracts.py`; se exporta con `make contract` a `docs/openapi.json`.
+- `make audit` verifica estructura, rutas del contrato y 200+ pruebas.
+- Engram conserva decisiones; Spec Kit documenta la feature; GGA revisa archivos staged.
 
 ## 7. Repositorio y Git
 
@@ -180,6 +191,11 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 | 2026-12-07 | Ruff + ty + pre-commit | Calidad automatizada y tipos verificables |
 | 2026-12-07 | Conventional Commits | Historial legible y automatizable |
 | 2026-12-07 | FastAPI + Jinja2 en vez de Streamlit | Requisito mobile-first y control de accesibilidad |
+| 2026-12-08 | Contrato v1 en paquete `api/` con Pydantic/OpenAPI | La UI y los clientes dependen del contrato, no del modelo |
+| 2026-12-08 | Carga única en `lifespan` y health degradado | Evita cargar pesos por request y permite 503 controlado |
+| 2026-12-08 | Streamlit opcional como cliente HTTP | Demuestra desacople UI/servicio sin perder la UI mobile-first |
+| 2026-12-08 | Engram + Spec Kit + GGA | Memoria, especificación y revisión verificables |
+| 2026-12-08 | Sin remoto GitHub todavía | El usuario pidió no crear repositorio aún |
 | 2026-12-07 | SQLite con repositorio | Cero infraestructura en el MVP; migrable a PostgreSQL |
 | 2026-12-07 | Dos modelos pysentimiento | Español, CPU y clasificación; sin generación de texto |
 | 2026-12-07 | Modo `demo` determinista | CI y pruebas sin descargar ~870 MB ni consumir RAM |
@@ -191,6 +207,10 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 
 - **Licencia:** si el docente o la empresa exigen MIT/Apache, se cambia de modelo
   antes de implementar; no se relaja la licencia.
+- **Modelo no disponible:** `/health` queda degradado y `/predict` responde 503;
+  la UI muestra un aviso, no una pantalla en blanco.
+- **Contrato desincronizado:** `make contract` regenera OpenAPI y `make audit`
+  falla si faltan rutas.
 - **Sesgo de dominio:** los modelos se entrenaron con tuits, no con PQRS; se evalúa
   en una muestra de clientes y se reportan errores.
 - **Falsos negativos urgentes:** la regla prioriza recall; siempre hay revisión humana.

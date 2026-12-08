@@ -38,6 +38,11 @@ jobs:
       - name: Pruebas
         run: uv run pytest
 
+      - name: Contrato OpenAPI sincronizado
+        run: |
+          uv run python scripts/export_openapi.py
+          git diff --exit-code docs/openapi.json
+
   docker:
     name: Docker
     runs-on: ubuntu-latest

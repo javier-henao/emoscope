@@ -44,6 +44,8 @@ class RawPrediction:
 class TextAnalyzer(Protocol):
     model_version: str
 
+    def load(self) -> None: ...
+
     def predict(self, text: str) -> RawPrediction: ...
 
 
@@ -86,6 +88,9 @@ class DemoAnalyzer:
         "no me gust",
         "no funciona",
     )
+
+    def load(self) -> None:
+        """El modo demo no descarga nada."""
 
     def predict(self, text: str) -> RawPrediction:
         if not isinstance(text, str) or not text.strip():
@@ -139,39 +144,52 @@ class TransformersAnalyzer:
             raise AnalyzerUnavailable("Instala el extra de inferencia con `uv sync --extra ml`.")
         try:
             from transformers import pipeline
-        except ImportError as exc:  # pragma: no cover - depende del entorno
-            raise AnalyzerUnavailable("Transformers no está disponible.") from exc
-        self._emotion_pipeline = pipeline(
-            "text-classification",
-            model=self.settings.emotion_model_id,
-            tokenizer=self.settings.emotion_model_id,
-            device=-1,
-        )
-        self._sentiment_pipeline = pipeline(
-            "text-classification",
-            model=self.settings.sentiment_model_id,
-            tokenizer=self.settings.sentiment_model_id,
-            device=-1,
-        )
+
+            self._emotion_pipeline = pipeline(
+                "text-classification",
+                model=self.settings.emotion_model_id,
+                tokenizer=self.settings.emotion_model_id,
+                device=-1,
+            )
+            self._sentiment_pipeline = pipeline(
+                "text-classification",
+                model=self.settings.sentiment_model_id,
+                tokenizer=self.settings.sentiment_model_id,
+                device=-1,
+            )
+        except AnalyzerUnavailable:
+            raise
+        except Exception as exc:  # pragma: no cover - depende de pesos/red
+            raise AnalyzerUnavailable(f"No se pudieron cargar los modelos: {exc}") from exc
+
+    def load(self) -> None:
+        """Carga los dos pipelines una sola vez."""
+        if self._emotion_pipeline is None or self._sentiment_pipeline is None:
+            self._load()
 
     def predict(self, text: str) -> RawPrediction:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("El texto es obligatorio")
-        if self._emotion_pipeline is None or self._sentiment_pipeline is None:
-            self._load()
         emotion_pipeline = self._emotion_pipeline
         sentiment_pipeline = self._sentiment_pipeline
-        if emotion_pipeline is None or sentiment_pipeline is None:  # pragma: no cover
-            raise AnalyzerUnavailable("Los pipelines no se cargaron.")
-        emotion_raw = self._first(emotion_pipeline(text))
-        sentiment_raw = self._first(sentiment_pipeline(text))
-        return RawPrediction(
-            sentiment=self._map_sentiment(sentiment_raw["label"]),
-            sentiment_score=float(sentiment_raw["score"]),
-            emotion=self._map_emotion(emotion_raw["label"]),
-            emotion_score=float(emotion_raw["score"]),
-            model_version=self.model_version,
-        )
+        if emotion_pipeline is None or sentiment_pipeline is None:
+            raise AnalyzerUnavailable(
+                "El modelo no está cargado. Revisa `/health` y el arranque del servicio."
+            )
+        try:
+            emotion_raw = self._first(emotion_pipeline(text))
+            sentiment_raw = self._first(sentiment_pipeline(text))
+            return RawPrediction(
+                sentiment=self._map_sentiment(sentiment_raw["label"]),
+                sentiment_score=float(sentiment_raw["score"]),
+                emotion=self._map_emotion(emotion_raw["label"]),
+                emotion_score=float(emotion_raw["score"]),
+                model_version=self.model_version,
+            )
+        except AnalyzerUnavailable:
+            raise
+        except Exception as exc:  # pragma: no cover - depende de pesos/red
+            raise AnalyzerUnavailable(f"Fallo de inferencia: {exc}") from exc
 
     @staticmethod
     def _first(result):

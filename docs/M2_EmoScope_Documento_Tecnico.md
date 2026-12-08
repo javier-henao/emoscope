@@ -144,15 +144,15 @@ La decisión no es “el modelo más grande”, sino el que resuelve la tarea en
 |---|---|
 | Lenguaje | Python 3.13 |
 | Entorno | uv, pyproject.toml, uv.lock |
-| Web | FastAPI + Jinja2 server-side |
-| UI | HTML/CSS mobile-first; sin JS obligatorio |
+| Web | FastAPI + Jinja2 server-side (contrato v1) |
+| UI | HTML/CSS mobile-first + Streamlit opcional como cliente HTTP |
 | Inferencia | pysentimiento/RoBERTuito (modo transformers) o léxico demo |
 | Persistencia | SQLite (MVP), interfaz de repositorio para migrar a PostgreSQL |
 | Calidad | Ruff, ty, pytest, pre-commit, GitHub Actions |
 | Contenedores | Docker + docker-compose |
 | Despliegue | Local o servidor de prueba; Railway opcional en M3 |
 
-No se usa Streamlit para la entrega porque el requisito es mobile-first; se conserva la posibilidad de una demo interna. La app es un monolito modular con interfaces claras, no tres microservicios gRPC en el MVP; gRPC queda como evolución de M3 si el curso lo exige.
+La UI principal sigue siendo server-side y mobile-first; se añade un cliente Streamlit opcional que consume el mismo contrato HTTP para la demo de clase y no importa el modelo. La app es un monolito modular con interfaces claras, no tres microservicios gRPC en el MVP; gRPC queda como evolución de M3 si el curso lo exige.
 
 ## 3.3 Arquitectura
 
@@ -160,7 +160,7 @@ No se usa Streamlit para la entrega porque el requisito es mobile-first; se cons
 
 | Componente | Responsabilidad | No hace |
 |---|---|---|
-| `api.py` | Rutas HTTP, validación, templates | Inferencia directa |
+| `api/` | Contratos Pydantic, rutas v1, errores, app factory y templates | Inferencia directa |
 | `service.py` | Orquesta análisis, urgencia, privacidad e historial | Renderizar HTML |
 | `inference.py` | Adaptador demo/transformers | Acceso a base de datos |
 | `urgent.py` | Regla de urgencia explícita | Descargar modelos |
@@ -168,6 +168,7 @@ No se usa Streamlit para la entrega porque el requisito es mobile-first; se cons
 | `privacy.py` | Enmascarar PII | Decidir urgencia |
 | `repository.py` | Persistir y consultar SQLite | Inferencia |
 | `templates/` y `static/` | UI mobile-first accesible | Lógica de negocio |
+| `frontend/streamlit_app.py` | Cliente HTTP para demo | Cargar modelos o persistir |
 
 Flujo: formulario/CSV -> validación -> adaptador de inferencia -> regla de urgencia -> redacción de PII -> repositorio -> resultado HTML/JSON. La Figura 1 (sección 3.5) resume el recorrido completo.
 
@@ -178,13 +179,15 @@ Flujo: formulario/CSV -> validación -> adaptador de inferencia -> regla de urge
 | GET | `/` | Formulario y tablero | HTML |
 | POST | `/analyze` | Analizar un comentario | HTML con resultado |
 | POST | `/batch` | Analizar CSV | HTML con lote |
-| GET | `/health` | Estado y modo | JSON |
-| POST | `/api/analyze` | Análisis JSON | JSON |
-| POST | `/api/batch` | Lote CSV | JSON |
-| GET | `/api/stats` | Estadísticas | JSON |
-| GET | `/api/analyses` | Historial | JSON |
+| POST | `/api/v1/predict` | Predicción individual | JSON v1 |
+| POST | `/api/v1/predict/batch` | Lote CSV | JSON v1 |
+| GET | `/api/v1/health` | Estado, versión y modelo cargado | JSON v1 |
+| GET | `/api/v1/stats` | Estadísticas | JSON v1 |
+| GET | `/api/v1/analyses` | Historial | JSON v1 |
+| GET | `/docs` | Swagger UI | HTML |
+| — | `/api/analyze`, `/api/batch`, `/health` | Alias legados | JSON |
 
-Los errores de validación devuelven 400 con un mensaje legible; los errores de esquema devuelven 422. El texto se limita a 2.000 caracteres y el lote a 500 filas.
+Los errores de entrada devuelven 422 (400 en alias legados); un archivo mayor a 10 MB devuelve 413; un modelo no disponible devuelve 503. Una entrada inválida nunca devuelve 500. El texto se limita a 2.000 caracteres y el lote a 500 filas. El contrato se versiona en `v1` y se exporta a `docs/openapi.json` con `make contract`.
 
 ## 3.5 Flujo completo
 
@@ -370,7 +373,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 ## 7.1 Repositorio y evidencias
 
 - Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
-- Comandos: `uv sync`, `make check`, `make run`, `make pdf`. Pruebas: **299** (`pytest --collect-only`).
+- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **319** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.
 

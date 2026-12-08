@@ -2,26 +2,47 @@
 {% block title %}EmoScope · convierte comentarios en prioridades{% endblock %}
 {% block content %}
 <section class="hero">
-  <div>
+  <div class="hero__copy">
+    <p class="eyebrow">Servicio de IA para equipos de experiencia</p>
     <h1>Convierte comentarios en prioridades.</h1>
     <p class="lead">
       Detecta sentimiento y emoción en español, y marca primero los comentarios
       que necesitan atención humana. Sin entrenar un modelo y sin enviar datos a
       un servicio externo.
     </p>
+    <p class="hero__meta">
+      <span>Texto en español</span>
+      <span>Modelo preentrenado</span>
+      <span>Revisión humana</span>
+    </p>
   </div>
-  <div class="stats">
-    <div class="stat"><span class="stat__num">{{ stats.total }}</span><span>Análisis</span></div>
-    <div class="stat"><span class="stat__num">{{ stats.urgent }}</span><span>Urgentes</span></div>
-  </div>
+  <aside class="signal" aria-label="Resumen de la mesa de triage">
+    <p class="signal__label">Señal acumulada</p>
+    <div class="signal__row">
+      <strong>{{ stats.total }}</strong>
+      <span>análisis registrados</span>
+    </div>
+    <div class="signal__row signal__row--alert">
+      <strong>{{ stats.urgent }}</strong>
+      <span>urgentes para revisar</span>
+    </div>
+    <p class="signal__note">La prioridad es una recomendación; la decisión final es del equipo.</p>
+  </aside>
 </section>
+
+<ol class="flow" aria-label="Flujo de trabajo">
+  <li><span>01</span><strong>Entra</strong><p>Un comentario o un CSV con identificadores.</p></li>
+  <li><span>02</span><strong>Señal</strong><p>Sentimiento, emoción y confianza del modelo.</p></li>
+  <li><span>03</span><strong>Prioridad</strong><p>Regla explícita y motivo para revisar primero.</p></li>
+</ol>
 
 {% if error %}
   <p class="alert alert--error" role="alert">{{ error }}</p>
 {% endif %}
 
 <div class="grid">
-  <section class="panel" aria-labelledby="form-title">
+  <section class="panel panel--intake" id="analizar" aria-labelledby="form-title">
+    <p class="kicker">01 / Entrada</p>
     <h2 id="form-title">Analizar un comentario</h2>
     <form method="post" action="/analyze" class="form">
       <label for="text">Comentario del cliente</label>
@@ -36,7 +57,7 @@
       <form method="post" action="/batch" enctype="multipart/form-data" class="form">
         <label for="file">Archivo CSV con columnas <code>id,text</code></label>
         <input id="file" name="file" type="file" accept=".csv,text/csv" required>
-        <p class="help">Máximo {{ 500 }} filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
+        <p class="help">Máximo 500 filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
         <button class="btn btn--secondary" type="submit">Procesar lote</button>
       </form>
     </details>
@@ -44,7 +65,8 @@
 
   <aside class="stack">
     {% if result %}
-      <section class="panel result" aria-labelledby="result-title">
+      <section class="panel result" id="result" aria-labelledby="result-title" aria-live="polite">
+        <p class="kicker">02 / Señal</p>
         <h2 id="result-title">Resultado</h2>
         <p class="result__text">“{{ result.text }}”</p>
         <dl class="result__grid">
@@ -67,6 +89,7 @@
 
     {% if batch %}
       <section class="panel" aria-labelledby="batch-title">
+        <p class="kicker">Lote</p>
         <h2 id="batch-title">Lote procesado</h2>
         <div class="table-wrap">
           <table>
@@ -86,7 +109,8 @@
       </section>
     {% endif %}
 
-    <section class="panel" aria-labelledby="recent-title">
+    <section class="panel" id="historial" aria-labelledby="recent-title">
+      <p class="kicker">03 / Historial</p>
       <h2 id="recent-title">Últimos análisis</h2>
       {% if recent %}
         <ul class="recent">
@@ -105,6 +129,7 @@
 </div>
 
 <section class="panel model" aria-labelledby="model-title">
+  <p class="kicker">Ficha técnica</p>
   <h2 id="model-title">Modelo y licencia</h2>
   <div class="table-wrap">
     <table>

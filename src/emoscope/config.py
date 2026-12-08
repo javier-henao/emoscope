@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     max_text_length: int = Field(default=2000, ge=1, le=10000)
     max_batch_rows: int = Field(default=500, ge=1, le=5000)
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     database_path: str = "data/emoscope.sqlite3"
     redact_pii: bool = True
     retention_days: int = Field(default=90, ge=1, le=3650)

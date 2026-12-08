@@ -12,6 +12,10 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`BACKLOG_12_TICKETS.md`](./BACKLOG_12_TICKETS.md) | 12 tickets, criterios de aceptación, Fibonacci/horas y trazabilidad. |
 | [`KANBAN.csv`](./KANBAN.csv) | Tablero importable (Backlog, To do, In progress, Done). |
 | [`BENCHMARK.md`](./BENCHMARK.md) | Protocolo de latencia y lote; resultados pendientes de ES-03. |
+| [`CONTRATO_API.md`](./CONTRATO_API.md) | Contrato HTTP v1, errores, ejemplos y arquitectura. |
+| [`openapi.json`](./openapi.json) | Esquema OpenAPI generado con `make contract`. |
+| [`AUDITORIA.md`](./AUDITORIA.md) | Auditoría del estándar, contrato, UI y herramientas. |
+| [`HERRAMIENTAS.md`](./HERRAMIENTAS.md) | Engram, Spec Kit, Guardian Angel y Gentle-AI. |
 | [`figures/`](./figures) | Pipeline, Gantt, banner UAO y portada institucional usados en el PDF/Word. |
 
 ## Regenerar el PDF
