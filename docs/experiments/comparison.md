@@ -3,8 +3,8 @@
 | run | urgent_recall | urgent_precision | urgent_f1 | sentiment_macro_f1 | emotion_macro_f1 | latency_p95_ms |
 |---|---|---|---|---|---|---|
 | baseline-070 | 0.2941 | 1.0 | 0.4545 | 0.9497 | 0.9107 | 0.01 |
-| sensible-055 | 0.8235 | 0.8235 | 0.8235 | 0.9497 | 0.9107 | 0.008 |
-| conservadora-085 | 0.0 | 0.0 | 0.0 | 0.9497 | 0.9107 | 0.009 |
+| sensible-055 | 0.8235 | 0.8235 | 0.8235 | 0.9497 | 0.9107 | 0.012 |
+| conservadora-085 | 0.0 | 0.0 | 0.0 | 0.9497 | 0.9107 | 0.014 |
 
 **Candidato:** `sensible-055`
 

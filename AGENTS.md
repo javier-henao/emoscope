@@ -25,6 +25,8 @@ Plataforma de análisis de sentimiento y emoción para priorizar comentarios de 
 - **Privacidad:** el texto se enmascara antes de persistir; no uses datos reales
   en pruebas ni commits.
 - **Evidencia:** `make check` y `make audit` antes de cerrar un cambio.
+- **Comandos vivos:** si cambia un target, script, extra, endpoint o variable de entorno,
+  actualiza `docs/COMANDOS.md` en el mismo commit; `make commands` lo verifica.
 - **Remoto:** todavía no hay repositorio GitHub; no ejecutes `git push`.
 
 ## Flujo Diario (commit + push cuando exista remoto)

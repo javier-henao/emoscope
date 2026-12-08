@@ -161,7 +161,9 @@ EmoScope/
 - La CI debe estar en verde antes de fusionar un PR.
 - Toda dependencia nueva entra con `uv add`/`uv add --dev`; `uv.lock` se versiona.
 - El contrato vive en `src/emoscope/api/contracts.py`; se exporta con `make contract` a `docs/openapi.json`.
-- `make audit` verifica estructura, rutas del contrato y 200+ pruebas.
+- `make audit` verifica estructura, rutas del contrato, 200+ pruebas y que
+  `docs/COMANDOS.md` cubra targets, scripts, extras, endpoints y variables de entorno.
+- Todo cambio de comando, script, extra, endpoint o variable actualiza `docs/COMANDOS.md`.
 - Engram conserva decisiones; Spec Kit documenta la feature; GGA revisa archivos staged.
 
 ## 7. Repositorio y Git
@@ -181,7 +183,7 @@ git status
 make check
 git add -A
 git commit -m "tipo: mensaje descriptivo"
-git push
+# git push  # solo cuando exista remoto y el equipo lo autorice
 ```
 
 Para una funcionalidad nueva: rama corta → prueba que falla → implementación →

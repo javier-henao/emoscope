@@ -11,12 +11,13 @@ Usa un prefijo de [Conventional Commits](https://www.conventionalcommits.org/) e
 
 | Prefijo | Cuándo usarlo | Ejemplo |
 |---------|---------------|---------|
-| `feat:` | Nueva funcionalidad | `feat: add hybrid retriever` |
-| `fix:` | Corrección de bug | `fix: handle empty metadata` |
-| `docs:` | Documentación | `docs: document architecture in CONSTITUTION` |
-| `refactor:` | Refactorización sin cambio de comportamiento | `refactor: split pipeline into services` |
-| `test:` | Adición o corrección de pruebas | `test: cover edge cases` |
-| `chore:` | Mantenimiento o configuración | `chore: update uv lock` |
+| `feat:` | Nueva funcionalidad | `feat: agregar historial de experimentos` |
+| `fix:` | Corrección de bug | `fix: manejar texto vacío` |
+| `docs:` | Documentación | `docs: actualizar contrato y comandos` |
+| `refactor:` | Refactorización sin cambio de comportamiento | `refactor: separar rutas y contratos` |
+| `style:` | Formato o linting sin cambio de lógica | `style: aplicar formato UAO` |
+| `test:` | Adición o corrección de pruebas | `test: cubrir errores 413 y 503` |
+| `chore:` | Mantenimiento o configuración | `chore: actualizar uv.lock` |
 
 > El título debe ser descriptivo, en imperativo y en una sola línea.
 
@@ -67,13 +68,14 @@ Usa un prefijo de [Conventional Commits](https://www.conventionalcommits.org/) e
 Consulta **[`CONSTITUTION.md`](../CONSTITUTION.md)** para los estándares detallados.
 
 - [ ] **Tipado y docstrings** correctos en el código nuevo/modificado.
-- [ ] **Pruebas** ejecutadas y en verde (`make check`).
+- [ ] **Pruebas y auditoría** ejecutadas (`make check` y `make audit`).
 - [ ] **Lint y formato** sin errores (`make lint` / `make format`).
 - [ ] **`uv.lock` actualizado** si cambió cualquier dependencia.
 - [ ] **Sin secretos ni credenciales** versionados (`.env`, tokens, llaves).
 - [ ] **Datos y artefactos pesados** fuera de Git (respetan `.gitignore`).
 - [ ] **`CONSTITUTION.md` actualizado** si hubo cambio arquitectónico, tecnológico o de proceso.
 - [ ] **README / documentación** actualizados si aplica.
+- [ ] **`docs/COMANDOS.md` actualizado** si cambió un target, script, extra, endpoint o variable de entorno (`make commands`).
 - [ ] **PR acotado**: un solo propósito, revisable y con historia limpia.
 
 ---

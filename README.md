@@ -119,12 +119,14 @@ La fuente es [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) y
 | `POST` | `/analyze` | Analizar un comentario (HTML) |
 | `POST` | `/batch` | Analizar CSV `id,text` (HTML) |
 | `POST` | `/api/v1/predict` | Predicción individual (contrato v1) |
+| `POST` | `/predict` | Alias de predicción |
 | `POST` | `/api/v1/predict/batch` | Lote CSV (contrato v1) |
 | `GET` | `/api/v1/health` | Estado, versión y modelo cargado |
 | `GET` | `/api/v1/stats` | Totales por emoción/sentimiento |
 | `GET` | `/api/v1/analyses?limit=20` | Historial reciente (1-100) |
+| `GET` | `/api/v1/experiments` | Evidencia de runs MLflow |
 | `GET` | `/docs` | Swagger UI |
-| — | `/api/analyze`, `/api/batch`, `/health` | Alias legados (deprecados) |
+| — | `/api/analyze`, `/api/batch`, `/health`, `/api/stats`, `/api/analyses` | Alias legados (deprecados) |
 
 ```bash
 curl -s http://127.0.0.1:8000/api/v1/predict \
@@ -213,6 +215,7 @@ EmoScope/
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
+| [`docs/COMANDOS.md`](./docs/COMANDOS.md) | Comandos vivos para todo el proyecto |
 | [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
 | [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
 | [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |

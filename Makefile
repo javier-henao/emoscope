@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit contract run frontend mlflow experiments guardian guardian-install engram pdf docx uao-cover build clean
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract run frontend mlflow experiments guardian guardian-install engram pdf docx uao-cover build clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -41,8 +41,12 @@ test-cov: ## Ejecuta las pruebas con cobertura
 
 check: lint format-check typecheck test ## Verificación completa (lint + formato + tipos + pruebas)
 
-audit: check contract ## Auditoría del estándar, contrato y pruebas
+audit: check contract ## Auditoría del estándar, contrato, pruebas y comandos
 	uv run python scripts/audit_repo.py
+	uv run python scripts/check_commands_doc.py
+
+commands: ## Verifica que docs/COMANDOS.md esté sincronizado
+	uv run python scripts/check_commands_doc.py
 
 contract: ## Regenera el contrato OpenAPI en docs/openapi.json
 	uv run python scripts/export_openapi.py
