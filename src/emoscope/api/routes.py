@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +12,10 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from emoscope.api.contracts import (
+    CandidateDecision,
     ErrorResponse,
+    ExperimentRun,
+    ExperimentsResponse,
     HealthResponse,
     PredictionResponse,
     PredictRequest,
@@ -294,6 +299,42 @@ def _health(request: Request) -> HealthResponse:
         models=[card.model_id for card in MODEL_CARDS],
         commercial_use=any(card.commercial_use for card in MODEL_CARDS),
     )
+
+
+@router.get(
+    "/api/v1/experiments",
+    response_model=ExperimentsResponse,
+    tags=["experiments"],
+    summary="Evidencia local de los runs MLflow",
+)
+def experiments() -> ExperimentsResponse:
+    """Devuelve la comparación y el candidato para la UI."""
+    directory = BASE_DIR / "docs" / "experiments"
+    comparison = directory / "comparison.csv"
+    candidate_path = directory / "candidate.json"
+    if not comparison.is_file():
+        raise ApiError(404, "Todavía no hay experimentos registrados.", "experiments_not_found")
+    with comparison.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    runs = [
+        ExperimentRun(
+            run=row["run"],
+            emotion_threshold=float(row["emotion_threshold"]),
+            sentiment_threshold=float(row["sentiment_threshold"]),
+            urgent_recall=float(row["urgent_recall"]),
+            urgent_precision=float(row["urgent_precision"]),
+            urgent_f1=float(row["urgent_f1"]),
+            sentiment_macro_f1=float(row["sentiment_macro_f1"]),
+            emotion_macro_f1=float(row["emotion_macro_f1"]),
+            latency_p95_ms=float(row["latency_p95_ms"]),
+            run_id=row.get("run_id"),
+        )
+        for row in rows
+    ]
+    candidate = None
+    if candidate_path.is_file():
+        candidate = CandidateDecision.model_validate(json.loads(candidate_path.read_text()))
+    return ExperimentsResponse(runs=runs, candidate=candidate)
 
 
 @router.get("/health", response_model=HealthResponse, tags=["observability"])

@@ -61,7 +61,7 @@ git push
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 319 pruebas
+make check     # lint + formato + tipos + 329 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
@@ -69,6 +69,8 @@ make run       # API en http://127.0.0.1:8000 (modo demo)
 make frontend  # UI Streamlit en http://127.0.0.1:8501
 make contract  # regenera docs/openapi.json
 make audit     # auditoría de estructura, contrato y pruebas
+make mlflow    # MLflow UI en http://127.0.0.1:5050
+make experiments # 3 runs MLflow + Model Registry
 make guardian  # revisión GGA de archivos staged
 make pdf       # regenera el documento técnico M2
 make docx      # regenera la versión Word del documento M2
@@ -101,10 +103,13 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 319 pruebas con `pytest` (patrón AAA).
+- `tests/` — 329 pruebas con `pytest` (patrón AAA).
 - `src/emoscope/api/` — paquete de contrato, rutas, errores y app factory.
 - `frontend/` — cliente Streamlit que solo consume HTTP.
 - `specs/` — especificaciones Spec Kit de la feature.
+- `data/evaluation/` — muestra sintética etiquetada para MLflow.
+- `docs/experiments/` — comparación versionada de los tres runs.
+- `src/emoscope/evaluation.py` — métricas, subgrupos y latencia sin sklearn.
 - `docs/` — Model Card, cronograma, backlog, Kanban, benchmark, contrato y PDF/Word M2.
 - `.gga` — configuración de Guardian Angel; `AGENTS.md` es el archivo de reglas.
 - `templates/` y `static/` — UI mobile-first (Jinja2 + CSS, sin JS obligatorio).

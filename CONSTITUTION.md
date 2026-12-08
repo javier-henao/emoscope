@@ -23,7 +23,7 @@
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |
-| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, documento M2 y 319 pruebas. |
+| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 329 pruebas. |
 
 ## 1. Propósito y no-propósito
 
@@ -96,6 +96,8 @@ EmoScope/
 │   │   └── routes.py     # UI + API v1 + alias legados
 │   ├── service.py        # orquestación: inferencia → urgencia → PII → historial
 │   ├── inference.py      # protocolo TextAnalyzer, DemoAnalyzer, TransformersAnalyzer
+│   ├── evaluation.py     # métricas, subgrupos y latencia
+│   ├── mlflow_model.py   # pyfunc registrable en MLflow
 │   ├── urgent.py         # regla de urgencia y motivo
 │   ├── privacy.py        # enmascarado de PII
 │   ├── csv_ingest.py     # validación de CSV y límites
@@ -107,9 +109,11 @@ EmoScope/
 ├── frontend/             # Streamlit que consume solo HTTP
 ├── templates/            # base.html, index.html
 ├── static/app.css        # mesa de triage mobile-first, dark mode, focus-visible
-├── tests/                # 319 pruebas AAA
+├── tests/                # 329 pruebas AAA
 ├── specs/                # especificaciones Spec Kit
-├── docs/                 # Model Card, contrato, auditoría, PDF/Word M2
+├── data/evaluation/      # muestra sintética etiquetada (60 filas)
+├── docs/                 # Model Card, contrato, auditoría, MLflow, PDF/Word M2
+├── docs/experiments/     # comparación de runs, matrices y candidato
 ├── scripts/              # figuras, OpenAPI, auditoría y documentos
 ├── .gga                  # reglas de Guardian Angel
 ├── .engram/              # identidad local para Engram
@@ -197,6 +201,8 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 | 2026-12-08 | Streamlit opcional como cliente HTTP | Demuestra desacople UI/servicio sin perder la UI mobile-first |
 | 2026-12-08 | Engram + Spec Kit + GGA | Memoria, especificación y revisión verificables |
 | 2026-12-08 | Sin remoto GitHub todavía | El usuario pidió no crear repositorio aún |
+| 2026-12-08 | MLflow con 3 runs y Model Registry | Evidencia reproducible de experimentos y candidato |
+| 2026-12-08 | Candidato `sensible-055` con alias `candidate` | Mejor F1 urgente; no cumple recall 0,85 y no se promueve |
 | 2026-12-07 | SQLite con repositorio | Cero infraestructura en el MVP; migrable a PostgreSQL |
 | 2026-12-07 | Dos modelos pysentimiento | Español, CPU y clasificación; sin generación de texto |
 | 2026-12-07 | Modo `demo` determinista | CI y pruebas sin descargar ~870 MB ni consumir RAM |
@@ -212,6 +218,10 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
   la UI muestra un aviso, no una pantalla en blanco.
 - **Contrato desincronizado:** `make contract` regenera OpenAPI y `make audit`
   falla si faltan rutas.
+- **Candidato MLflow no cumple recall:** sensible-055 tiene recall 0,824 < 0,85;
+  se queda en alias `candidate`, no en `production`.
+- **Muestra sintética:** 60 filas no representan PQRS reales; el siguiente run
+  debe usar `TransformersAnalyzer` y datos etiquetados aprobados.
 - **Sesgo de dominio:** los modelos se entrenaron con tuits, no con PQRS; se evalúa
   en una muestra de clientes y se reportan errores.
 - **Falsos negativos urgentes:** la regla prioriza recall; siempre hay revisión humana.

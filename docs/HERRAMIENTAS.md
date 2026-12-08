@@ -13,6 +13,7 @@ cómo se montaron y cómo se reproducen.
 | Guardian Angel (`gga`) | 2.10.1 | Configurado en `.gga` | Revisión AI de archivos staged |
 | Gentle-AI | 5.2.0 | Instalado, sin agentes configurados | Entorno de agentes y RDD/ODD |
 | FastAPI | 0.115+ | En uso | Contrato HTTP `/api/v1` |
+| MLflow | 3.18 | 3 runs + registry local | Experimentos, artefactos y candidato |
 
 ## Engram
 
@@ -88,6 +89,18 @@ sobrescribir la configuración de OpenCode que el usuario ya usa. Si se desea:
 ```bash
 gentle-ai install   # interactivo: elige agentes/componentes
 ```
+
+## MLflow
+
+```bash
+uv sync --extra experiments
+make mlflow       # terminal 1: UI en :5050
+make experiments  # terminal 2: 3 runs + Model Registry
+```
+
+La guía completa y el candidato están en [`MLFLOW.md`](./MLFLOW.md). El backend
+local vive en `mlruns/` y no se versiona; los resultados comparables se exportan a
+`docs/experiments/`.
 
 ## Contrato y auditoría
 

@@ -480,6 +480,28 @@
         }
       }
     },
+    "/api/v1/experiments": {
+      "get": {
+        "tags": [
+          "experiments"
+        ],
+        "summary": "Evidencia local de los runs MLflow",
+        "description": "Devuelve la comparación y el candidato para la UI.",
+        "operationId": "experiments_api_v1_experiments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -557,6 +579,62 @@
         ],
         "title": "Body_predict_batch_v1_api_v1_predict_batch_post"
       },
+      "CandidateDecision": {
+        "properties": {
+          "run_name": {
+            "type": "string",
+            "title": "Run Name"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Thresholds"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "meets_urgent_recall": {
+            "type": "boolean",
+            "title": "Meets Urgent Recall"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_name",
+          "run_id",
+          "thresholds",
+          "metrics",
+          "meets_urgent_recall",
+          "justification"
+        ],
+        "title": "CandidateDecision",
+        "description": "Candidato elegido y su justificación."
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -581,6 +659,98 @@
         ],
         "title": "ErrorResponse",
         "description": "Forma documentada de los errores de la API."
+      },
+      "ExperimentRun": {
+        "properties": {
+          "run": {
+            "type": "string",
+            "title": "Run"
+          },
+          "emotion_threshold": {
+            "type": "number",
+            "title": "Emotion Threshold"
+          },
+          "sentiment_threshold": {
+            "type": "number",
+            "title": "Sentiment Threshold"
+          },
+          "urgent_recall": {
+            "type": "number",
+            "title": "Urgent Recall"
+          },
+          "urgent_precision": {
+            "type": "number",
+            "title": "Urgent Precision"
+          },
+          "urgent_f1": {
+            "type": "number",
+            "title": "Urgent F1"
+          },
+          "sentiment_macro_f1": {
+            "type": "number",
+            "title": "Sentiment Macro F1"
+          },
+          "emotion_macro_f1": {
+            "type": "number",
+            "title": "Emotion Macro F1"
+          },
+          "latency_p95_ms": {
+            "type": "number",
+            "title": "Latency P95 Ms"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "emotion_threshold",
+          "sentiment_threshold",
+          "urgent_recall",
+          "urgent_precision",
+          "urgent_f1",
+          "sentiment_macro_f1",
+          "emotion_macro_f1",
+          "latency_p95_ms"
+        ],
+        "title": "ExperimentRun",
+        "description": "Un run comparable del experimento MLflow."
+      },
+      "ExperimentsResponse": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidateDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "title": "ExperimentsResponse",
+        "description": "Evidencia de experimentos expuesta a la UI por HTTP."
       },
       "HTTPValidationError": {
         "properties": {

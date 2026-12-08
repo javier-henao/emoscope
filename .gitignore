@@ -50,8 +50,13 @@ node_modules/
 # Índice de tgrep
 .tgrep/
 
-# Datos locales de la app
-data/
+# Datos locales de la app (la muestra de evaluación sí se versiona)
+data/*
+!data/evaluation/
+!data/evaluation/**
+
+# MLflow local
+mlruns/
 
 # Temporales de Word
 ~$*.docx

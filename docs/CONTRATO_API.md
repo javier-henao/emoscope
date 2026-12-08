@@ -35,6 +35,7 @@ flowchart LR
 | `GET` | `/api/v1/health` | Salud, versión y modelo | **v1** |
 | `GET` | `/api/v1/stats` | Agregados | **v1** |
 | `GET` | `/api/v1/analyses?limit=20` | Historial | **v1** |
+| `GET` | `/api/v1/experiments` | Evidencia de runs MLflow | **v1** |
 | `POST` | `/api/analyze` | Alias legado | Deprecado |
 | `POST` | `/api/batch` | Alias legado | Deprecado |
 | `GET` | `/health`, `/api/stats`, `/api/analyses` | Compatibilidad | Deprecado |
@@ -89,7 +90,22 @@ El CSV debe tener encabezados `id,text` (orden indistinto), UTF-8 y máximo
 **500 filas**. El archivo no se guarda; se procesan sus filas y se devuelve una
 lista de predicciones.
 
-## 5. Salud y errores
+## 5. Evidencia de experimentos
+
+`GET /api/v1/experiments` devuelve los tres runs de `docs/experiments/comparison.csv`
+y el candidato de `candidate.json`. La UI Streamlit consume este endpoint; no lee
+archivos del servidor ni importa MLflow.
+
+```json
+{
+  "runs": [
+    {"run": "baseline-070", "urgent_recall": 0.2941, "candidate": false}
+  ],
+  "candidate": {"run_name": "sensible-055", "meets_urgent_recall": false}
+}
+```
+
+## 6. Salud y errores
 
 ```http
 GET /api/v1/health
@@ -121,14 +137,14 @@ de servicio devuelve 422 con `code="invalid_input"`; en los alias legados, un
 texto con espacios puede devolver 400 para no romper clientes antiguos. El
 cliente recibe un mensaje que explica qué corregir.
 
-## 6. Versionado
+## 7. Versionado
 
 - Un cambio incompatible en campos, tipos o límites incrementa `v1` a `v2`.
 - Los alias legados se mantienen mientras la UI antigua los use; se eliminan en
   una versión mayor.
 - `make contract` regenera `docs/openapi.json` y el CI verifica que exista.
 
-## 7. Cliente Streamlit
+## 8. Cliente Streamlit
 
 `frontend/streamlit_app.py` consume exclusivamente `/api/v1/*`. Si la API está
 caída, muestra un mensaje claro y no una pantalla en blanco:

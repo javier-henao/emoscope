@@ -92,15 +92,15 @@
         <p class="kicker">Lote</p>
         <h2 id="batch-title">Lote procesado</h2>
         <div class="table-wrap">
-          <table>
+          <table class="responsive-table">
             <thead><tr><th>ID</th><th>Sentimiento</th><th>Emoción</th><th>Urgente</th></tr></thead>
             <tbody>
               {% for item in batch %}
                 <tr>
-                  <td>{{ item.id }}</td>
-                  <td>{{ item.sentiment_label }}</td>
-                  <td>{{ item.emotion_label }}</td>
-                  <td>{% if item.urgent %}Sí{% else %}No{% endif %}</td>
+                  <td data-label="ID">{{ item.id }}</td>
+                  <td data-label="Sentimiento">{{ item.sentiment_label }}</td>
+                  <td data-label="Emoción">{{ item.emotion_label }}</td>
+                  <td data-label="Urgente">{% if item.urgent %}Sí{% else %}No{% endif %}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -132,15 +132,15 @@
   <p class="kicker">Ficha técnica</p>
   <h2 id="model-title">Modelo y licencia</h2>
   <div class="table-wrap">
-    <table>
+    <table class="responsive-table">
       <thead><tr><th>Modelo</th><th>Tarea</th><th>Métrica</th><th>Licencia</th></tr></thead>
       <tbody>
         {% for card in model_cards %}
           <tr>
-            <td><code>{{ card.model_id }}</code></td>
-            <td>{{ card.task }}</td>
-            <td>{% for name, value in card.metrics.items() %}{{ name }} {{ "%.3f"|format(value) }}{% endfor %}</td>
-            <td>{{ card.license_summary }}</td>
+            <td data-label="Modelo"><code>{{ card.model_id }}</code></td>
+            <td data-label="Tarea">{{ card.task }}</td>
+            <td data-label="Métrica">{% for name, value in card.metrics.items() %}{{ name }} {{ "%.3f"|format(value) }}{% endfor %}</td>
+            <td data-label="Licencia">{{ card.license_summary }}</td>
           </tr>
         {% endfor %}
       </tbody>

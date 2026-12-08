@@ -1,0 +1,11 @@
+{
+  "samples": 60.0,
+  "sentiment_macro_f1": 0.9497,
+  "sentiment_accuracy": 0.95,
+  "emotion_macro_f1": 0.9107,
+  "urgent_recall": 0.2941,
+  "urgent_precision": 1.0,
+  "urgent_f1": 0.4545,
+  "latency_p50_ms": 0.007,
+  "latency_p95_ms": 0.01
+}

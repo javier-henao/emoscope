@@ -62,7 +62,7 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 
 ## 4. Pruebas y evidencia
 
-- **319 pruebas** en verde (`make check`).
+- **329 pruebas** en verde (`make check`).
 - 15 pruebas nuevas de contrato/lifespan en `tests/test_contract.py`.
 - `make audit` verifica estructura, rutas OpenAPI y 200+ pruebas.
 - `make contract` regenera el JSON sin edición manual.
@@ -80,7 +80,22 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 - **Gentle-AI 5.2.0:** instalado; `gentle-ai doctor` reporta 5 OK y 2 avisos
   porque no se ejecutó `gentle-ai install` para no sobrescribir OpenCode.
 
-## 6. Pendientes conscientes
+## 6. MLflow y evaluación
+
+- MLflow 3.18 instalado en el extra `experiments`.
+- Experimento `emoscope-urgency-v1` con **3 runs comparables** sobre 60 comentarios sintéticos.
+- Parámetros, métricas, predicciones, matrices de confusión, subgrupos y dataset registrados.
+- Candidato `sensible-055` registrado como `emoscope-analyzer` versión 1, alias `candidate`.
+- `predictions.csv` guarda el texto después de `redact_pii`; no se versionan correos, teléfonos ni cédulas.
+- La UI lee `/api/v1/experiments`; no accede al sistema de archivos ni importa MLflow.
+- El candidato tiene recall urgente 0,824 y no cumple el objetivo 0,85; se queda en
+  `candidate`, no en `production`.
+- Subgrupos: canal `app` y clientes nuevos tienen recall 0,667, frente a 1,000 en
+  `web`/recurrentes. El promedio global no es suficiente.
+- Salidas versionadas en `docs/experiments/`; el backend local `mlruns/` no se versiona.
+- Detalle: [`MLFLOW.md`](./MLFLOW.md).
+
+## 7. Pendientes conscientes
 
 - Benchmark real de Transformers (protocolo en `docs/BENCHMARK.md`).
 - Muestra etiquetada de una empresa real; la línea base sigue siendo hipótesis.

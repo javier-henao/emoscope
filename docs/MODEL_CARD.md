@@ -54,10 +54,27 @@ tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
 
 - Entrenamiento: TASS 2020, tuits en español; no son reseñas de clientes.
 - Evaluación del modelo original: macro F1 0.560 (emoción) y 0.705 (sentimiento).
-- Evaluación del proyecto: muestra etiquetada de 200–300 comentarios de clientes,
-  con dos anotadores y acuerdo entre anotadores; reportar macro F1, recall/precisión
-  de urgencia y matriz de confusión.
+- Evaluación del proyecto: **60 comentarios sintéticos etiquetados** en
+  `data/evaluation/comments_labeled.csv`, registrados en MLflow con tres políticas
+  de urgencia. La muestra real de 200–300 comentarios sigue pendiente.
 - No se usarán comentarios reales en el repositorio; solo datos sintéticos o anonimizados.
+
+### 5.1 Evaluación local en MLflow
+
+| Run | Umbral | Recall urgente | Precisión urgente | F1 urgente | F1 sentimiento | F1 emoción |
+|---|---|---:|---:|---:|---:|---:|
+| baseline-070 | 0,70 | 0,294 | 1,000 | 0,455 | 0,950 | 0,911 |
+| **sensible-055** | **0,55** | **0,824** | **0,824** | **0,824** | 0,950 | 0,911 |
+| conservadora-085 | 0,85 | 0,000 | 0,000 | 0,000 | 0,950 | 0,911 |
+
+**Candidato:** `sensible-055`, registrado como `emoscope-analyzer` versión 1 con
+alias `candidate`. **No se promueve a producción**: el recall urgente 0,824 no
+alcanza el objetivo 0,85. El detalle, las matrices de confusión y los subgrupos
+están en [`docs/MLFLOW.md`](./MLFLOW.md) y [`docs/experiments/`](./experiments/).
+
+Estas métricas **no son comparables** con el macro F1 0,560/0,705 del modelo
+RoBERTuito: provienen del léxico demo sobre una muestra sintética. Sirven para
+probar el proceso de experimentación, no para afirmar calidad del modelo real.
 
 ## 6. Sesgos y limitaciones
 
@@ -68,6 +85,11 @@ tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
   tener alta recall y revisión humana.
 - El modelo no explica sus decisiones; el sistema no debe presentar la probabilidad
   como certeza.
+- El recall urgente del candidato demo es 0,824 < 0,85; el canal `app` y los
+  clientes nuevos tienen menor recall (0,667).
+- La muestra de evaluación es sintética y pequeña (60 casos); no representa la
+  distribución real de PQRS.
+- El modelo real no se ha evaluado todavía en este proyecto.
 
 ## 7. Hardware y rendimiento
 
@@ -83,7 +105,13 @@ tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
 - No descargar modelos en cada request: cargar una vez y cachear.
 - Registrar versión del modelo en cada análisis (`model_version`).
 
-## 9. Referencias
+## 9. Contacto y responsabilidad
+
+- **Equipo:** Daniela Olave Alarcón, Jorge Enrique Gutiérrez Ramírez y Javier Henao Hernández.
+- **Curso:** Desarrollo de Proyectos de Inteligencia Artificial · UAO 2026-6B.
+- **Uso:** académico/no comercial; revisión humana obligatoria.
+
+## 10. Referencias
 
 - Pérez et al. (2021). *pysentimiento: A Python Toolkit for Sentiment Analysis and SocialNLP tasks*. arXiv:2106.09462.
 - Pérez et al. (2022). *RoBERTuito: a pre-trained language model for social media text in Spanish*. LREC 2022.

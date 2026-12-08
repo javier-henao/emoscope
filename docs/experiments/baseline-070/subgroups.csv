@@ -1,0 +1,6 @@
+dimension,group,samples,urgent_recall,urgent_precision,urgent_f1,sentiment_macro_f1
+channel,app,20,0.3333,1.0,0.5,0.8968
+channel,tienda,19,0.2,1.0,0.3333,0.9475
+channel,web,21,0.3333,1.0,0.5,1.0
+customer_type,nuevo,30,0.3333,1.0,0.5,0.8977
+customer_type,recurrente,30,0.25,1.0,0.4,1.0

@@ -20,7 +20,7 @@ st.set_page_config(
     page_title="EmoScope · mesa de triage",
     page_icon="◉",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 CSS = """
@@ -36,6 +36,7 @@ CSS = """
   --soft: #e9dfd2;
 }
 .stApp { background: var(--paper); color: var(--ink); }
+#MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; }
 section[data-testid="stSidebar"] { background: #191512; }
 section[data-testid="stSidebar"] * { color: #f3ebdf !important; }
 h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; letter-spacing: -0.025em; }
@@ -56,6 +57,26 @@ h1 { font-size: clamp(2.3rem, 5vw, 4.5rem) !important; line-height: 0.98 !import
 .es-bar { height: .5rem; background: var(--soft); border: 1px solid var(--line); margin: .2rem 0 .7rem; }
 .es-bar span { display: block; height: 100%; background: var(--accent); }
 .es-note { color: var(--muted); font-size: .8rem; }
+.es-status { background: #1f5c3a; color: #f3ebdf; padding: .65rem .8rem; font-size: .85rem; font-weight: 700; }
+.es-status--error { background: #7a2418; }
+.es-run-table { border-top: 1px solid #d8cdbf; margin-top: .8rem; }
+.es-run { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.2rem; padding: .9rem 0; border-bottom: 1px solid #d8cdbf; }
+.es-run--candidate { background: #fbf7ef; border-left: 4px solid #d84a1f; padding-left: .8rem; }
+.es-run__name { font-family: Georgia, serif; font-size: 1.15rem; font-weight: 700; }
+.es-run__meta { color: #6c6258; font-size: .74rem; margin-top: .2rem; }
+.es-metric-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.4rem; gap: .55rem; align-items: center; font-size: .8rem; margin: .2rem 0; }
+.es-track { height: .5rem; background: #e9dfd2; }
+.es-fill { display: block; height: 100%; }
+.es-fill--recall { background: #6b1a2a; }
+.es-fill--precision { background: #c98b7d; }
+.es-fill--f1 { background: #d84a1f; }
+.es-legend { display: flex; gap: 1rem; flex-wrap: wrap; color: #6c6258; font-size: .75rem; margin: .7rem 0 .2rem; }
+.es-swatch { display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; vertical-align: -1px; }
+@media (max-width: 40rem) { .es-run { grid-template-columns: 1fr; gap: .5rem; } .es-metric-row { grid-template-columns: 5.5rem minmax(0, 1fr) 3rem; } }
+.stTextArea textarea, .stTextInput input { background: #fbf7ef !important; color: #191512 !important; border: 1px solid #191512 !important; border-radius: 0 !important; }
+.stButton > button, .stFormSubmitButton > button { background: #6b1a2a !important; color: #fff8ef !important; border: 1px solid #6b1a2a !important; border-radius: 0 !important; min-height: 2.9rem; font-weight: 700; }
+.stButton > button:hover, .stFormSubmitButton > button:hover { background: #191512 !important; border-color: #191512 !important; }
+[data-testid="stDataFrame"] { border: 1px solid #d8cdbf; }
 @media (max-width: 40rem) { .es-grid { grid-template-columns: 1fr; } }
 </style>
 """
@@ -155,6 +176,64 @@ def result_card(result: dict[str, Any]) -> None:
     )
 
 
+def render_experiments() -> None:
+    """Muestra la comparación de runs que expone el contrato HTTP."""
+    st.divider()
+    st.markdown("## Evidencia de experimentos")
+    st.caption(
+        "Tres runs comparables sobre la muestra sintética de 60 comentarios. "
+        "El detalle vive en MLflow y en `docs/MLFLOW.md`."
+    )
+    try:
+        data = api_get("/api/v1/experiments")
+    except Exception as exc:
+        st.info(_error_message(exc))
+        return
+    runs = data.get("runs", [])
+    candidate = data.get("candidate")
+    candidate_name = candidate["run_name"] if candidate else ""
+    rows = []
+    for row in runs:
+        highlight = " es-run--candidate" if row["run"] == candidate_name else ""
+        bars = []
+        for label, column, style in (
+            ("Recall", "urgent_recall", "recall"),
+            ("Precisión", "urgent_precision", "precision"),
+            ("F1", "urgent_f1", "f1"),
+        ):
+            value = float(row[column])
+            bars.append(
+                f'<div class="es-metric-row"><span>{label}</span>'
+                f'<div class="es-track"><span class="es-fill es-fill--{style}" '
+                f'style="width:{max(0.0, min(1.0, value)) * 100:.1f}%"></span></div>'
+                f"<b>{value:.3f}</b></div>"
+            )
+        rows.append(
+            f'<div class="es-run{highlight}">'
+            f'<div><div class="es-run__name">{html.escape(str(row["run"]))}</div>'
+            f'<div class="es-run__meta">umbral {row["emotion_threshold"]:.2f} / '
+            f"{row['sentiment_threshold']:.2f} · p95 {row['latency_p95_ms']:.2f} ms</div></div>"
+            f"<div>{''.join(bars)}</div></div>"
+        )
+    st.markdown(
+        '<div class="es-legend">'
+        '<span><i class="es-swatch" style="background:#6b1a2a"></i>Recall urgente</span>'
+        '<span><i class="es-swatch" style="background:#c98b7d"></i>Precisión urgente</span>'
+        '<span><i class="es-swatch" style="background:#d84a1f"></i>F1 urgente</span>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown('<div class="es-run-table">' + "".join(rows) + "</div>", unsafe_allow_html=True)
+    if candidate:
+        st.markdown(
+            f"**Candidato:** `{candidate['run_name']}` · "
+            f"recall urgente {candidate['metrics']['urgent_recall']:.3f} · "
+            f"precisión {candidate['metrics']['urgent_precision']:.3f}"
+        )
+        st.caption(candidate["justification"])
+    st.link_button("Abrir MLflow local", "http://127.0.0.1:5050")
+
+
 def main() -> None:
     """Punto de entrada de Streamlit."""
     try:
@@ -168,12 +247,18 @@ def main() -> None:
     with st.sidebar:
         st.markdown("### EmoScope")
         st.caption("Mesa de triage para comentarios en español.")
-        st.markdown(f"**API:** `{API_URL}`")
+        st.markdown(f"**API:** {API_URL}")
         if health:
             state = "en línea" if health["status"] == "ok" else "degradado"
-            st.success(f"Servicio {state} · {health['model_mode']}")
+            st.markdown(
+                f'<div class="es-status">Servicio {state} · {health["model_mode"]}</div>',
+                unsafe_allow_html=True,
+            )
         else:
-            st.error("API no disponible")
+            st.markdown(
+                '<div class="es-status es-status--error">API no disponible</div>',
+                unsafe_allow_html=True,
+            )
             st.caption(health_error)
         st.markdown(f"[Abrir contrato /docs]({API_URL}/docs)")
         st.divider()
@@ -209,7 +294,7 @@ def main() -> None:
                 placeholder="Ejemplo: Llevo 40 minutos en la fila y nadie atiende la caja.",
             )
             analysis_id = st.text_input("ID opcional", placeholder="ticket-1042")
-            submitted = st.form_submit_button("Analizar comentario", use_container_width=True)
+            submitted = st.form_submit_button("Analizar comentario", width="stretch")
         if submitted:
             if not text.strip():
                 st.error("Escribe un comentario antes de analizar.")
@@ -222,7 +307,7 @@ def main() -> None:
 
         with st.expander("Procesar un lote CSV"):
             upload = st.file_uploader("Archivo con columnas id,text", type=["csv"])
-            if upload is not None and st.button("Procesar lote", use_container_width=True):
+            if upload is not None and st.button("Procesar lote", width="stretch"):
                 try:
                     with st.spinner("Procesando lote…"):
                         batch = api_batch(upload.getvalue(), upload.name)
@@ -248,7 +333,7 @@ def main() -> None:
                 }
                 for item in st.session_state["batch"]
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -270,11 +355,13 @@ def main() -> None:
                     }
                     for item in history
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
             st.caption("Todavía no hay análisis.")
+
+    render_experiments()
 
 
 if __name__ == "__main__":

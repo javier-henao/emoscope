@@ -11,7 +11,7 @@ que necesitan atención humana primero.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-d7ff64.svg)](https://github.com/astral-sh/ruff)
-[![Tests](https://img.shields.io/badge/tests-319-brightgreen.svg)](./tests)
+[![Tests](https://img.shields.io/badge/tests-329-brightgreen.svg)](./tests)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](./LICENSE)
 [![Model use: academic](https://img.shields.io/badge/model%20use-academic%20%2F%20non--commercial-A63A17.svg)](./docs/MODEL_CARD.md)
 
@@ -48,6 +48,7 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 | UI mobile-first (Jinja) + cliente Streamlit | ✅ |
 | Suite de pruebas (200+ requeridas) | ✅ |
 | Auditoría (`make audit`) y Spec Kit | ✅ |
+| MLflow: 3 runs, comparación y Model Registry | ✅ |
 | Model Card, licencia, cronograma, backlog y Kanban | ✅ |
 | Documento técnico M2 en PDF | ✅ |
 | Docker / Compose | ✅ |
@@ -64,6 +65,7 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 | Inferencia | `pysentimiento`/RoBERTuito (extra `ml`) o léxico determinista `demo` |
 | Persistencia | SQLite con repositorio intercambiable |
 | Calidad | Ruff, ty, pytest, pre-commit, GitHub Actions |
+| Experimentación | MLflow 3.x (extra `experiments`) |
 | Contenedores | Docker multi-stage + docker-compose |
 
 ## Inicio rápido
@@ -141,12 +143,26 @@ curl -s http://127.0.0.1:8000/api/v1/predict \
 }
 ```
 
+## Experimentos MLflow
+
+```bash
+make mlflow       # UI en http://127.0.0.1:5050
+make experiments  # 3 runs + Model Registry
+```
+
+El experimento `emoscope-urgency-v1` compara tres umbrales sobre una muestra
+sintética de 60 comentarios. El candidato `sensible-055` queda en el alias
+`candidate` con recall urgente 0,824; **no se promueve a producción** porque no
+alcanza el objetivo 0,85. Detalle y limitaciones en [`docs/MLFLOW.md`](./docs/MLFLOW.md).
+
 ## Calidad
 
 ```bash
 make check     # Ruff + formato + ty + pytest
 make audit     # estructura + contrato + 200+ pruebas
 make contract  # regenera docs/openapi.json
+make mlflow    # MLflow UI en http://127.0.0.1:5050
+make experiments # 3 runs comparables + Model Registry
 make test      # solo pruebas
 make test-cov  # pruebas con cobertura
 make frontend  # Streamlit en 8501
@@ -156,7 +172,7 @@ make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
-- **319 pruebas** organizadas por módulo (dominio, configuración, Model Card,
+- **329 pruebas** organizadas por módulo (dominio, configuración, Model Card,
   urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, contrato, web y docs).
 - `filterwarnings = ["error"]`: una advertencia rompe la suite.
 - CI ejecuta pre-commit, `ty check` y `pytest` en cada push/PR.
@@ -170,9 +186,11 @@ EmoScope/
 ├── frontend/              # Streamlit que consume solo HTTP
 ├── templates/             # base.html + index.html (Jinja2)
 ├── static/app.css         # mesa de triage mobile-first, dark mode, focus-visible
-├── tests/                 # 319 pruebas AAA
+├── tests/                 # 329 pruebas AAA
 ├── specs/                 # especificación Spec Kit de la feature
-├── docs/                  # Model Card, cronograma, contrato, auditoría, PDF/Word M2
+├── docs/                  # Model Card, cronograma, contrato, auditoría, MLflow, PDF/Word M2
+├── data/evaluation/       # muestra sintética etiquetada (60 filas)
+├── docs/experiments/      # comparación de runs, matrices y candidato
 ├── scripts/               # figuras, OpenAPI, auditoría y documentos
 ├── .gga                   # reglas de Guardian Angel
 ├── .engram/               # identidad local del proyecto para Engram
@@ -189,6 +207,8 @@ EmoScope/
 | [`docs/M2_EmoScope_Documento_Tecnico.pdf`](./docs/M2_EmoScope_Documento_Tecnico.pdf) | Entrega M2: 7 capítulos, Gantt/CPM, riesgos y referencias |
 | [`docs/M2_EmoScope_Documento_Tecnico.docx`](./docs/M2_EmoScope_Documento_Tecnico.docx) | Misma entrega en Word, con portada institucional UAO, índice y estilos editables |
 | [`docs/MODEL_CARD.md`](./docs/MODEL_CARD.md) | Modelos, métricas, licencia, sesgos y hardware |
+| [`docs/MLFLOW.md`](./docs/MLFLOW.md) | Instalación, 3 runs, subgrupos y Model Registry |
+| [`docs/experiments/comparison.md`](./docs/experiments/comparison.md) | Comparación y candidato justificado |
 | [`docs/CRONOGRAMA.md`](./docs/CRONOGRAMA.md) | Sprints, Gantt y ruta crítica |
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |

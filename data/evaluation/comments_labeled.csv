@@ -1,0 +1,61 @@
+id,text,sentiment,emotion,urgent,channel,customer_type
+E001,"Excelente atención, gracias por responder tan rápido.",POS,joy,0,web,nuevo
+E002,Estoy muy feliz con el servicio; el equipo fue maravilloso.,POS,joy,0,app,recurrente
+E003,"Gracias, quedé encantado con la solución.",POS,joy,0,tienda,nuevo
+E004,El producto es genial y llegó perfecto.,POS,joy,0,web,recurrente
+E005,"Excelente experiencia, los recomiendo.",POS,joy,0,app,nuevo
+E006,"Muy buen servicio, estoy feliz.",POS,joy,0,tienda,recurrente
+E007,"Fue increíble, una excelente solución.",POS,surprise,0,web,nuevo
+E008,"No esperaba una respuesta tan rápida, excelente sorpresa.",POS,surprise,0,app,recurrente
+E009,Me sorprendió gratamente la excelente atención.,POS,surprise,0,tienda,nuevo
+E010,"Qué sorpresa, el equipo dio una excelente solución.",POS,surprise,0,web,recurrente
+E011,"Buen servicio, cumplió lo prometido.",POS,others,0,app,nuevo
+E012,El envío fue bueno y puntual.,POS,others,0,tienda,recurrente
+E013,La atención fue buena.,POS,others,0,web,nuevo
+E014,"Producto recomendado, buena calidad.",POS,others,0,app,recurrente
+E015,"Todo salió bien, buena experiencia.",POS,others,0,tienda,nuevo
+E016,"Cumplieron con lo prometido, buen trabajo.",POS,others,0,web,recurrente
+E017,"Feliz con la compra, gracias.",POS,joy,0,app,nuevo
+E018,"Maravilloso, quedé encantado.",POS,joy,0,tienda,recurrente
+E019,"Genial, muy buen equipo.",POS,joy,0,web,nuevo
+E020,"Gracias, excelente todo.",POS,joy,0,app,recurrente
+E021,El paquete llegó hoy.,NEU,others,0,tienda,nuevo
+E022,Actualicé mis datos de contacto.,NEU,others,0,web,recurrente
+E023,La factura está disponible en el portal.,NEU,others,0,app,nuevo
+E024,El pedido tiene tres productos.,NEU,others,0,tienda,recurrente
+E025,Recibí el correo de confirmación.,NEU,others,0,web,nuevo
+E026,La tienda abre a las nueve.,NEU,others,0,app,recurrente
+E027,El envío va en camino.,NEU,others,0,tienda,nuevo
+E028,Cambié la dirección de entrega.,NEU,others,0,web,recurrente
+E029,El soporte respondió por correo.,NEU,others,0,app,nuevo
+E030,El producto es de color azul.,NEU,others,0,tienda,recurrente
+E031,La reunión quedó para el martes.,NEU,others,0,web,nuevo
+E032,Necesito la factura del mes pasado.,NEU,others,0,app,recurrente
+E033,El formulario ya está diligenciado.,NEU,others,0,tienda,nuevo
+E034,El pedido llegó en dos cajas.,NEU,others,0,web,recurrente
+E035,Consulté el estado en la página.,NEU,others,0,app,nuevo
+E036,El horario de atención es de ocho a seis.,NEU,others,0,tienda,recurrente
+E037,"Qué sorpresa, el pedido llegó antes.",NEU,surprise,0,web,nuevo
+E038,No esperaba el cambio de fecha.,NEU,surprise,0,app,recurrente
+E039,El paquete llegó puntual.,NEU,others,0,tienda,nuevo
+E040,La aplicación funciona.,NEU,others,0,web,recurrente
+E041,"Pésimo servicio, estoy enojado y nadie atiende.",NEG,anger,1,web,nuevo
+E042,"Estoy furioso, la atención es inaceptable.",NEG,anger,1,app,recurrente
+E043,Una queja formal: el equipo fue pésimo.,NEG,anger,1,tienda,nuevo
+E044,"Estoy molesto, nadie atiende la caja.",NEG,anger,1,web,recurrente
+E045,"Harto de esperar, servicio inaceptable.",NEG,anger,1,app,nuevo
+E046,"Pésimo, sigo esperando respuesta.",NEG,anger,1,tienda,recurrente
+E047,Estoy enojado por la demora.,NEG,anger,1,web,nuevo
+E048,"La peor atención, una queja tras otra.",NEG,anger,1,app,recurrente
+E049,Estoy triste y decepcionado con el servicio.,NEG,sadness,1,tienda,nuevo
+E050,"Me siento triste, la experiencia fue lamentable.",NEG,sadness,1,web,recurrente
+E051,"Qué decepción, esperaba más.",NEG,sadness,1,app,nuevo
+E052,"Me da pena el servicio, muy decepcionado.",NEG,sadness,1,tienda,recurrente
+E053,Tengo miedo de que el problema empeore.,NEG,fear,1,web,nuevo
+E054,Estoy preocupado por mi pedido.,NEG,fear,1,app,recurrente
+E055,Siento ansiedad por la respuesta.,NEG,fear,1,tienda,nuevo
+E056,Me da asco la atención recibida.,NEG,disgust,1,web,recurrente
+E057,El lugar es desagradable y sucio.,NEG,disgust,1,app,nuevo
+E058,No funciona el producto y no me gustó.,NEG,others,0,tienda,recurrente
+E059,El pedido llegó incompleto; no funciona.,NEG,others,0,web,nuevo
+E060,La aplicación falla y no me gustó.,NEG,others,0,app,recurrente

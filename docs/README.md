@@ -16,6 +16,8 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`openapi.json`](./openapi.json) | Esquema OpenAPI generado con `make contract`. |
 | [`AUDITORIA.md`](./AUDITORIA.md) | Auditoría del estándar, contrato, UI y herramientas. |
 | [`HERRAMIENTAS.md`](./HERRAMIENTAS.md) | Engram, Spec Kit, Guardian Angel y Gentle-AI. |
+| [`MLFLOW.md`](./MLFLOW.md) | MLflow, 3 runs, subgrupos y Model Registry. |
+| [`experiments/`](./experiments) | Comparación CSV/Markdown/PNG y métricas de los runs. |
 | [`figures/`](./figures) | Pipeline, Gantt, banner UAO y portada institucional usados en el PDF/Word. |
 
 ## Regenerar el PDF

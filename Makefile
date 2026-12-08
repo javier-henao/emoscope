@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit contract run frontend guardian guardian-install engram pdf docx uao-cover build clean
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit contract run frontend mlflow experiments guardian guardian-install engram pdf docx uao-cover build clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -52,6 +52,13 @@ run: ## Levanta la API en http://127.0.0.1:8000
 
 frontend: ## Levanta Streamlit en http://127.0.0.1:8501
 	uv run --extra frontend streamlit run frontend/streamlit_app.py --server.port 8501
+
+mlflow: ## Levanta MLflow UI en http://127.0.0.1:5050
+	mkdir -p mlruns/artifacts
+	MLFLOW_DISABLE_AGENT_HINT=1 uv run --extra experiments mlflow server --backend-store-uri sqlite:///mlruns/mlflow.db --artifacts-destination ./mlruns/artifacts --host 127.0.0.1 --port 5050
+
+experiments: ## Ejecuta los 3 runs de MLflow y actualiza docs/experiments
+	MLFLOW_DISABLE_AGENT_HINT=1 uv run --extra experiments python scripts/run_experiments.py
 
 guardian: ## Ejecuta Gentleman Guardian Angel sobre los archivos staged
 	GGA_PROVIDER=opencode gga run

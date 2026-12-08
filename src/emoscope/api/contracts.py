@@ -87,3 +87,37 @@ class ErrorResponse(BaseModel):
 
 # Compatibilidad con la primera versión de la API.
 AnalysisResponse = PredictionResponse
+
+
+class ExperimentRun(BaseModel):
+    """Un run comparable del experimento MLflow."""
+
+    run: str
+    emotion_threshold: float
+    sentiment_threshold: float
+    urgent_recall: float
+    urgent_precision: float
+    urgent_f1: float
+    sentiment_macro_f1: float
+    emotion_macro_f1: float
+    latency_p95_ms: float
+    run_id: str | None = None
+
+
+class CandidateDecision(BaseModel):
+    """Candidato elegido y su justificación."""
+
+    run_name: str
+    run_id: str
+    thresholds: dict[str, float]
+    metrics: dict[str, float]
+    meets_urgent_recall: bool
+    justification: str
+    model_version: str | None = None
+
+
+class ExperimentsResponse(BaseModel):
+    """Evidencia de experimentos expuesta a la UI por HTTP."""
+
+    runs: list[ExperimentRun]
+    candidate: CandidateDecision | None = None

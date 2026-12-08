@@ -44,6 +44,7 @@ def check_contract() -> list[str]:
         "/api/v1/health",
         "/api/v1/stats",
         "/api/v1/analyses",
+        "/api/v1/experiments",
     }
     return [f"FALTA ruta {item}" for item in expected if item not in paths]
 

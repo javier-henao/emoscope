@@ -179,3 +179,13 @@ class TestStandardErrors:
         assert "413" in responses
         assert "503" in responses
         assert "422" in responses
+
+
+class TestExperimentsContract:
+    def test_experiments_endpoint(self, client):
+        response = client.get("/api/v1/experiments")
+        assert response.status_code == 200
+        data = response.json()
+        assert len(data["runs"]) == 3
+        assert data["candidate"]["run_name"] == "sensible-055"
+        assert data["candidate"]["meets_urgent_recall"] is False
