@@ -388,7 +388,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 ## 7.1 Repositorio y evidencias
 
 - Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
-- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **575** (`pytest --collect-only`); contrato en `docs/openapi.json`.
+- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **576** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.
 - MLflow: 3 runs en `docs/MLFLOW.md`; candidato `sensible-055` registrado como `emoscope-analyzer@candidate`, con recall 0,824 (no alcanza 0,85).

@@ -101,7 +101,7 @@ el contrato o la documentación se desincronicen.
 
 ### Non-Functional Requirements
 
-- **NFR-001**: 575 pruebas en verde y `make check` reproducible.
+- **NFR-001**: 576 pruebas en verde y `make check` reproducible.
 - **NFR-002**: Sin secretos, datos reales ni pesos en Git.
 - **NFR-003**: Licencia de pesos académica/no comercial documentada.
 - **NFR-004**: Respuesta de error legible y consistente.
@@ -116,7 +116,7 @@ el contrato o la documentación se desincronicen.
 ## Success Criteria
 
 - **SC-001**: 100% de las rutas v1 documentadas en OpenAPI.
-- **SC-002**: 575 pruebas pasan con `make check`.
+- **SC-002**: 576 pruebas pasan con `make check`.
 - **SC-003**: `make audit` termina en verde.
 - **SC-004**: La UI muestra error si la API no responde.
 - **SC-005**: El contrato se regenera sin editar JSON a mano.

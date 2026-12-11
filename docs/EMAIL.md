@@ -45,9 +45,13 @@ EMOSCOPE_EMAIL_RETENTION_DAYS=30
 EMOSCOPE_PUBLIC_BASE_URL=https://emoscope.javierhenao.com
 ```
 
-`.env` está ignorado por Git. **No pegues la API key en el chat, en un issue ni
-en un commit.** Una key con permiso **Sending access** es suficiente para enviar;
-`make email-check` la acepta aunque no pueda listar dominios.
+`.env` está ignorado por Git. **No pegues la API key en `.env.example`, en el
+chat, en un issue ni en un commit.** `.env.example` es una plantilla versionada y
+debe seguir vacía. Una key con permiso **Sending access** es suficiente para
+enviar; `make email-check` la acepta aunque no pueda listar dominios.
+
+`tests/test_secrets.py` recorre los archivos versionados y falla si encuentra un
+token con forma de API key de Resend.
 
 Si `EMOSCOPE_EMAIL_ENABLED` es `false` o falta la API key, la UI muestra “Email
 no configurado” y los POST de email responden `503` sin enviar nada.

@@ -20,6 +20,8 @@ def settings(tmp_path):
         max_batch_rows=5,
         urgent_emotion_threshold=0.70,
         urgent_sentiment_threshold=0.70,
+        email_enabled=False,
+        resend_api_key="",
     )
 
 

@@ -23,7 +23,7 @@
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |
-| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 575 pruebas. |
+| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 576 pruebas. |
 
 ## 1. Propósito y no-propósito
 
@@ -123,7 +123,7 @@ EmoScope/
 ├── frontend/             # Streamlit que consume solo HTTP
 ├── templates/            # dashboard, analyze, history, detail, email y modelo
 ├── static/               # app.css, theme.js y fuentes Atkinson locales
-├── tests/                # 575 pruebas AAA
+├── tests/                # 576 pruebas AAA
 ├── specs/                # especificaciones Spec Kit
 ├── data/evaluation/      # muestra sintética etiquetada (60 filas)
 ├── docs/                 # Model Card, contrato, auditoría, MLflow, PDF/Word M2
