@@ -677,6 +677,7 @@ th {
   gap: 0.5rem;
 }
 .queue__date { margin-inline-start: auto; color: var(--muted); }
+.queue__links { display: flex; align-items: center; gap: 0.9rem; }
 .history-toolbar {
   display: flex;
   flex-wrap: wrap;

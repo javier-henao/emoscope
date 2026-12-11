@@ -92,6 +92,8 @@ class TestTemplates:
         assert "Marcar revisado" in text
         assert "Deshacer revisado" in text
         assert "Ver detalle" in text
+        assert "email_configured" in text
+        assert "Responder" in text
         assert "data-reviewed=" in text
         assert 'value="{{ csrf_token }}"' in text
 
