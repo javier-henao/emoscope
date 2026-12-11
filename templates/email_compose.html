@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · enviar email{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Migas de pan">
+  <a href="/">Inicio</a>
+  <span aria-hidden="true">/</span>
+  <a href="/historial">Historial</a>
+  <span aria-hidden="true">/</span>
+  <a href="/analisis/{{ analysis.id|urlencode }}">#{{ analysis.id }}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Email</span>
+</nav>
+
+<section class="page-head page-head--compact">
+  <div>
+    <p class="eyebrow">Comunicación</p>
+    <h1>Enviar email</h1>
+    <p class="lead">Análisis #{{ analysis.id }} · {{ analysis.sentiment_label }} · {{ analysis.emotion_label }}</p>
+  </div>
+</section>
+
+{% include "partials/flash.html" %}
+
+<div class="email-grid">
+  <section class="panel" aria-labelledby="email-title">
+    <div class="panel__head">
+      <p class="kicker">Mensaje</p>
+      <h2 id="email-title">{% if kind == "reply" %}Respuesta al cliente{% else %}Informe interno{% endif %}</h2>
+    </div>
+
+    {% if not email_configured %}
+      <p class="alert alert--error" role="alert">
+        Email no configurado. Define <code>EMOSCOPE_EMAIL_ENABLED=true</code>,
+        <code>EMOSCOPE_RESEND_API_KEY</code> y el remitente verificado.
+      </p>
+    {% endif %}
+
+    <div class="email-tabs" role="group" aria-label="Tipo de email">
+      <a class="filter-link{% if kind == 'report' %} is-active{% endif %}"
+        href="/analisis/{{ analysis.id|urlencode }}/email?kind=report"
+        {% if kind == 'report' %}aria-current="page"{% endif %}>Informe interno</a>
+      <a class="filter-link{% if kind == 'reply' %} is-active{% endif %}"
+        href="/analisis/{{ analysis.id|urlencode }}/email?kind=reply"
+        {% if kind == 'reply' %}aria-current="page"{% endif %}>Respuesta al cliente</a>
+    </div>
+
+    <form method="post" action="/analisis/{{ analysis.id|urlencode }}/email" class="form email-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="kind" value="{{ kind }}">
+      <input type="hidden" name="send_id" value="{{ send_id }}">
+
+      <label for="recipient">Correo del destinatario</label>
+      <input id="recipient" name="recipient" type="email" autocomplete="email" required
+        value="{{ recipient }}" placeholder="nombre@dominio.com">
+      <p class="help">No se guarda esta dirección; solo un resumen enmascarado para auditoría.</p>
+
+      <label for="subject">Asunto</label>
+      <input id="subject" name="subject" type="text" maxlength="120" required value="{{ subject }}">
+
+      <label for="message">{% if kind == "reply" %}Respuesta{% else %}Mensaje introductorio (opcional){% endif %}</label>
+      <textarea id="message" name="message" rows="8" maxlength="5000"
+        {% if kind == "reply" %}required{% endif %}
+        placeholder="{% if kind == 'reply' %}Escribe la respuesta que recibirá el cliente.{% else %}Añade contexto para el equipo; el informe incluye el análisis automáticamente.{% endif %}">{{ message }}</textarea>
+
+      {% if kind == "reply" %}
+        <label class="checkbox">
+          <input type="checkbox" name="consent" value="1" {% if consent %}checked{% endif %} required>
+          <span>Confirmo que tengo autorización para responder a este correo.</span>
+        </label>
+      {% endif %}
+
+      <div class="form-actions">
+        <button class="btn" type="submit" {% if not email_configured %}disabled{% endif %}>
+          Enviar {% if kind == "reply" %}respuesta{% else %}informe{% endif %}
+        </button>
+        <a class="btn btn--secondary" href="/analisis/{{ analysis.id|urlencode }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel email-preview" aria-labelledby="email-preview-title">
+    <div class="panel__head">
+      <p class="kicker">Vista previa</p>
+      <h2 id="email-preview-title">Qué se enviará</h2>
+    </div>
+    {% if kind == "reply" %}
+      <p>La respuesta que escribas y la referencia <strong>#{{ analysis.id }}</strong>.</p>
+      <p class="help">No se envían puntuaciones internas, urgencia ni datos del modelo.</p>
+    {% else %}
+      <p>El texto enmascarado, sentimiento, emoción, urgencia, motivo y un enlace al detalle.</p>
+      <p class="help">El equipo recibe el contexto necesario para revisar; no se adjuntan CSV.</p>
+    {% endif %}
+    <p class="email-quote">“{{ analysis.text }}”</p>
+  </aside>
+</div>
+{% endblock %}

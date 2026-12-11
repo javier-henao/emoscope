@@ -13,6 +13,7 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`KANBAN.csv`](./KANBAN.csv) | Tablero importable (Backlog, To do, In progress, Done). |
 | [`BENCHMARK.md`](./BENCHMARK.md) | Protocolo de latencia y lote; resultados pendientes de ES-03. |
 | [`COMANDOS.md`](./COMANDOS.md) | Comandos vivos; se actualiza en cada cambio. |
+| [`EMAIL.md`](./EMAIL.md) | Resend, DNS, privacidad, límites y diagnóstico de email. |
 | [`CONTRATO_API.md`](./CONTRATO_API.md) | Contrato HTTP v1, errores, ejemplos y arquitectura. |
 | [`openapi.json`](./openapi.json) | Esquema OpenAPI generado con `make contract`. |
 | [`AUDITORIA.md`](./AUDITORIA.md) | Auditoría del estándar, contrato, UI y herramientas. |

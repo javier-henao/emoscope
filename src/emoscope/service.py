@@ -11,7 +11,13 @@ from emoscope.domain import Analysis
 from emoscope.inference import TextAnalyzer
 from emoscope.language import SPANISH_ERROR, ensure_spanish, is_spanish
 from emoscope.privacy import redact_pii
-from emoscope.repository import AnalysisRepository, RepositoryStats, StoredAnalysis
+from emoscope.repository import (
+    AnalysisPage,
+    AnalysisRepository,
+    EmailDelivery,
+    RepositoryStats,
+    StoredAnalysis,
+)
 from emoscope.urgent import decide_urgency
 
 
@@ -89,6 +95,35 @@ class EmoScopeService:
         reviewed: bool | None = None,
     ) -> list[Analysis]:
         return self.repository.list_recent(limit=limit, urgent=urgent, reviewed=reviewed)
+
+    def recent_page(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 12,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+        sentiment: str | None = None,
+        order: str = "recent",
+    ) -> AnalysisPage:
+        """Devuelve una página del historial para la UI."""
+        return self.repository.list_page(
+            page=page,
+            page_size=page_size,
+            urgent=urgent,
+            reviewed=reviewed,
+            sentiment=sentiment,
+            order=order,
+        )
+
+    def filter_counts(self) -> dict[str, int]:
+        return self.repository.filter_counts()
+
+    def get_stored(self, analysis_id: str) -> StoredAnalysis | None:
+        return self.repository.get_stored(analysis_id)
+
+    def email_deliveries(self, analysis_id: str) -> list[EmailDelivery]:
+        return self.repository.list_email_deliveries(analysis_id)
 
     def stats(self, *, reviewed: bool | None = None) -> RepositoryStats:
         return self.repository.stats(reviewed=reviewed)

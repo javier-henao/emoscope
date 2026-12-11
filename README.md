@@ -11,7 +11,7 @@ que necesitan atención humana primero.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-d7ff64.svg)](https://github.com/astral-sh/ruff)
-[![Tests](https://img.shields.io/badge/tests-558-brightgreen.svg)](./tests)
+[![Tests](https://img.shields.io/badge/tests-575-brightgreen.svg)](./tests)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](./LICENSE)
 [![Model use: academic](https://img.shields.io/badge/model%20use-academic%20%2F%20non--commercial-A63A17.svg)](./docs/MODEL_CARD.md)
 
@@ -39,11 +39,17 @@ EmoScope recibe un comentario de cliente y devuelve:
 - **Tema claro, oscuro o del sistema:** selector accesible en la cabecera,
   persistencia entre sesiones en `localStorage` y respaldo en
   `prefers-color-scheme`, sin destello al cargar.
+- **Paginación real:** el historial se navega de 12 en 12 con filtros y orden
+  persistentes; analizar redirige al detalle y los lotes al historial.
+- **Email transaccional con Resend:** informe interno o respuesta al cliente,
+  siempre manual, con consentimiento, CSRF, rate limit e idempotencia. No se
+  guarda el correo crudo ni el cuerpo; solo metadatos enmascarados.
 
 La interfaz es **mobile-first**, server-side con Jinja2 y tipografía Atkinson
 Hyperlegible; analizar y revisar no exige JavaScript, y el selector de tema usa
-un único script local. El sistema **prioriza, no responde ni sanciona**: la
-decisión final es humana.
+un único script local. Las páginas están separadas: inicio, analizar, historial,
+detalle, email, experimentos y modelo. El sistema **prioriza, no responde ni
+sanciona**: la decisión final es humana.
 
 Las respuestas incluyen CSP, `X-Frame-Options`, `Referrer-Policy` y
 `Cache-Control: no-store` en HTML/API; los formularios de UI validan `Origin` y
@@ -124,6 +130,20 @@ docker compose up --build
 
 El volumen `emoscope-data` conserva el historial SQLite entre reinicios.
 
+### Email
+
+El envío con Resend está desactivado por defecto. Para habilitarlo:
+
+```bash
+cp .env.example .env
+# Edita .env y coloca EMOSCOPE_RESEND_API_KEY y EMOSCOPE_EMAIL_ENABLED=true
+make email-check   # verifica cuenta y dominio sin enviar correos
+make run
+```
+
+El dominio `javierhenao.com` debe estar verificado en Resend. Guía completa en
+[`docs/EMAIL.md`](./docs/EMAIL.md).
+
 ## API
 
 La fuente es [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) y
@@ -131,9 +151,15 @@ La fuente es [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) y
 
 | Método | Ruta | Uso |
 |---|---|---|
-| `GET` | `/` | Formulario y tablero mobile-first |
-| `POST` | `/analyze` | Analizar un comentario (HTML) |
-| `POST` | `/batch` | Analizar CSV `id,text` (HTML) |
+| `GET` | `/` | Resumen, métricas y accesos rápidos |
+| `GET` | `/analizar` | Formularios de comentario, CSV y pegado |
+| `GET` | `/historial` | Historial paginado con filtros |
+| `GET` | `/analisis/{id}` | Detalle del análisis y revisión |
+| `GET` | `/analisis/{id}/email` | Informe interno o respuesta al cliente |
+| `GET` | `/experimentos` | Runs MLflow y candidato |
+| `GET` | `/modelo` | Model Card, licencia y límites |
+| `POST` | `/analyze` | Analizar un comentario (HTML, redirige al detalle) |
+| `POST` | `/batch` | Analizar CSV `id,text` (HTML, redirige al historial) |
 | `POST` | `/paste` | Analizar comentarios pegados, uno por línea (HTML) |
 | `GET` | `/history/export.csv` | Descargar todo el historial en CSV (BOM UTF-8, sin fórmulas) |
 | `GET` | `/history/clear/confirm` | Confirmar borrado del historial (HTML) |
@@ -184,6 +210,7 @@ alcanza el objetivo 0,85. Detalle y limitaciones en [`docs/MLFLOW.md`](./docs/ML
 make check     # Ruff + formato + ty + pytest
 make audit     # estructura + contrato + 200+ pruebas
 make contract  # regenera docs/openapi.json
+make email-check # diagnóstico de Resend sin enviar
 make mlflow    # MLflow UI en http://127.0.0.1:5050
 make experiments # 3 runs comparables + Model Registry
 make test      # solo pruebas
@@ -195,7 +222,7 @@ make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
-- **558 pruebas** organizadas por módulo (dominio, configuración, Model Card,
+- **575 pruebas** organizadas por módulo (dominio, configuración, Model Card,
   urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, contrato, web y docs).
 - `filterwarnings = ["error"]`: una advertencia rompe la suite.
 - CI ejecuta pre-commit, `ty check` y `pytest` en cada push/PR.
@@ -205,11 +232,11 @@ make build     # sdist + wheel
 
 ```text
 EmoScope/
-├── src/emoscope/          # dominio, service, inference, api/ (contrato, rutas, app)
+├── src/emoscope/          # dominio, service, emailer, api/ (contrato y UI)
 ├── frontend/              # Streamlit que consume solo HTTP
-├── templates/             # base.html + index.html (Jinja2)
+├── templates/             # páginas separadas + parciales de UI
 ├── static/                # CSS, tema claro/oscuro, Atkinson y fuentes locales
-├── tests/                 # 558 pruebas AAA
+├── tests/                 # 575 pruebas AAA
 ├── specs/                 # especificación Spec Kit de la feature
 ├── docs/                  # Model Card, cronograma, contrato, auditoría, MLflow, PDF/Word M2
 ├── data/evaluation/       # muestra sintética etiquetada (60 filas)
@@ -237,6 +264,7 @@ EmoScope/
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
 | [`docs/COMANDOS.md`](./docs/COMANDOS.md) | Comandos vivos para todo el proyecto |
+| [`docs/EMAIL.md`](./docs/EMAIL.md) | Resend, DNS, privacidad y diagnóstico de email |
 | [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
 | [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
 | [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |

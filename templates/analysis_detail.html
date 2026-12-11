@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · análisis #{{ analysis.id }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Migas de pan">
+  <a href="/">Inicio</a>
+  <span aria-hidden="true">/</span>
+  <a href="/historial">Historial</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">#{{ analysis.id|truncate(18, True, "…") }}</span>
+</nav>
+
+<section class="page-head page-head--compact">
+  <div>
+    <p class="eyebrow">Detalle del análisis</p>
+    <h1>Análisis #{{ analysis.id|truncate(18, True, "…") }}</h1>
+    <p class="lead">{{ stored.created_at|fecha }} · {{ analysis.model_version }}</p>
+  </div>
+  <div class="page-actions">
+    <span class="badge {% if analysis.urgent %}badge--urgent{% else %}badge--calm{% endif %}">
+      {% if analysis.urgent %}Urgente{% else %}Normal{% endif %}
+    </span>
+    {% if analysis.reviewed %}<span class="badge badge--reviewed">Revisado</span>{% endif %}
+  </div>
+</section>
+
+{% include "partials/flash.html" %}
+
+<div class="detail-grid">
+  <section class="panel detail-main" aria-labelledby="detail-title">
+    <div class="panel__head">
+      <p class="kicker">Comentario</p>
+      <h2 id="detail-title">Texto analizado</h2>
+    </div>
+    <blockquote class="detail-text">“{{ analysis.text }}”</blockquote>
+    <p class="help">El texto original no se almacena; esta es la versión enmascarada.</p>
+
+    <div class="detail-scores">
+      <div class="score">
+        <span>Confianza del sentimiento <strong>{{ analysis.sentiment_percent }}%</strong></span>
+        <div class="bar"><span style="width: {{ analysis.sentiment_percent }}%"></span></div>
+      </div>
+      <div class="score">
+        <span>Confianza de la emoción <strong>{{ analysis.emotion_percent }}%</strong></span>
+        <div class="bar"><span style="width: {{ analysis.emotion_percent }}%"></span></div>
+      </div>
+    </div>
+
+    <p class="result__reason">{{ analysis.urgency_reason }}</p>
+
+    <div class="detail-actions">
+      <form method="post" action="/history/review" class="queue__review">
+        <input type="hidden" name="analysis_id" value="{{ analysis.id }}">
+        <input type="hidden" name="return_to" value="/analisis/{{ analysis.id|urlencode }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if analysis.reviewed %}
+          <input type="hidden" name="reviewed" value="0">
+          <button class="btn btn--secondary" type="submit">Deshacer revisado</button>
+        {% else %}
+          <input type="hidden" name="reviewed" value="1">
+          <button class="btn btn--secondary" type="submit">Marcar revisado</button>
+        {% endif %}
+      </form>
+      <a class="text-link" href="/historial">Volver al historial</a>
+    </div>
+  </section>
+
+  <aside class="panel detail-side" aria-labelledby="detail-meta-title">
+    <div class="panel__head">
+      <p class="kicker">Ficha</p>
+      <h2 id="detail-meta-title">Clasificación</h2>
+    </div>
+    <dl class="detail-list">
+      <div><dt>ID completo</dt><dd><code>{{ analysis.id }}</code></dd></div>
+      <div><dt>Sentimiento</dt><dd>{{ analysis.sentiment_label }}</dd></div>
+      <div><dt>Emoción</dt><dd>{{ analysis.emotion_label }}</dd></div>
+      <div><dt>Prioridad</dt><dd>{% if analysis.urgent %}Urgente{% else %}Normal{% endif %}</dd></div>
+      <div><dt>Revisión</dt><dd>{% if analysis.reviewed %}Revisado{% else %}Pendiente{% endif %}</dd></div>
+      <div><dt>Modelo</dt><dd><code>{{ analysis.model_version }}</code></dd></div>
+      <div><dt>Fecha</dt><dd>{{ stored.created_at|fecha }}</dd></div>
+    </dl>
+
+    <div class="email-actions">
+      <p class="kicker">Comunicación</p>
+      {% if email_configured %}
+        <a class="btn btn--secondary" href="/analisis/{{ analysis.id|urlencode }}/email?kind=report">Enviar informe interno</a>
+        <a class="btn btn--secondary" href="/analisis/{{ analysis.id|urlencode }}/email?kind=reply">Responder al cliente</a>
+        <p class="help">El correo se envía solo cuando lo confirmas. No se guarda la dirección ni el cuerpo.</p>
+      {% else %}
+        <p class="help">Email no configurado. Define <code>EMOSCOPE_EMAIL_ENABLED=true</code> y la API key de Resend para habilitarlo.</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+{% if deliveries %}
+  <section class="panel" aria-labelledby="deliveries-title">
+    <div class="panel__head">
+      <p class="kicker">Trazabilidad</p>
+      <h2 id="deliveries-title">Envíos registrados</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="responsive-table">
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Destinatario</th><th>Estado</th><th>Proveedor</th></tr></thead>
+        <tbody>
+          {% for delivery in deliveries %}
+            <tr>
+              <td data-label="Fecha">{{ delivery.created_at|fecha }}</td>
+              <td data-label="Tipo">{{ "Informe" if delivery.kind == "report" else "Respuesta" }}</td>
+              <td data-label="Destinatario">{{ delivery.recipient_masked }}</td>
+              <td data-label="Estado">{{ delivery.status }}</td>
+              <td data-label="Proveedor"><code>{{ delivery.provider_id or delivery.error_code or "—" }}</code></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

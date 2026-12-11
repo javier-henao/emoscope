@@ -23,7 +23,7 @@
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |
-| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 558 pruebas. |
+| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 575 pruebas. |
 
 ## 1. Propósito y no-propósito
 
@@ -52,10 +52,12 @@ EmoScope es una herramienta de **triaje asistido**, no un oráculo.
 - Clasificar sentimiento (`POS`/`NEU`/`NEG`) y emoción (6 Ekman + `others`).
 - Aplicar la regla de urgencia y mostrar su motivo.
 - Enmascarar correos, teléfonos, nombres, direcciones y documentos antes de persistir.
-- Guardar historial SQLite, filtrar urgentes, pendientes y revisados, marcar un
-  análisis como revisado (con deshacer), calcular estadísticas y exportar todo el
-  historial a CSV seguro para Excel (solo UI).
+- Guardar historial SQLite, paginar de 12 en 12, filtrar urgentes, pendientes y
+  revisados, marcar un análisis como revisado (con deshacer), calcular
+  estadísticas y exportar todo el historial a CSV seguro para Excel (solo UI).
 - Borrar todo el historial desde la UI con confirmación, POST y token CSRF.
+- Enviar informes internos o respuestas a clientes con Resend, siempre de forma
+  manual, con consentimiento, CSRF, rate limit e idempotencia.
 - UI mobile-first con Jinja2 y Atkinson Hyperlegible, selector de tema
   claro/oscuro/sistema persistido, foco visible y teclado.
 - Cabeceras de seguridad, validación de `Origin` y CSRF en acciones destructivas.
@@ -101,8 +103,10 @@ EmoScope/
 │   │   ├── app.py        # factory, lifespan, middleware, handlers
 │   │   ├── contracts.py  # Pydantic/OpenAPI
 │   │   ├── errors.py     # errores HTTP estables
-│   │   └── routes.py     # UI + API v1 + alias legados
+│   │   ├── routes.py     # API v1 + alias legados
+│   │   └── ui/           # páginas server-side y paginación
 │   ├── service.py        # orquestación: inferencia → urgencia → PII → historial
+│   ├── emailer.py        # Resend, render, rate limit e idempotencia
 │   ├── inference.py      # protocolo TextAnalyzer, DemoAnalyzer, TransformersAnalyzer
 │   ├── evaluation.py     # métricas, subgrupos y latencia
 │   ├── mlflow_model.py   # pyfunc registrable en MLflow
@@ -111,15 +115,15 @@ EmoScope/
 │   ├── language.py       # detección de español con Lingua (todos los idiomas)
 │   ├── csv_ingest.py     # validación de CSV, texto pegado y límites
 │   ├── history_export.py # CSV del historial: BOM, anti-fórmulas y streaming
-│   ├── repository.py     # SQLite, estadísticas, revisión y retención
+│   ├── repository.py     # SQLite, paginación, estadísticas y entregas
 │   ├── model_card.py     # metadatos y licencia de los modelos
 │   ├── domain.py         # Analysis, Emotion, Sentiment, Urgency
 │   ├── config.py         # Settings con prefijo EMOSCOPE_
 │   └── __main__.py       # entrada local
 ├── frontend/             # Streamlit que consume solo HTTP
-├── templates/            # base.html, index.html, confirm_clear.html
+├── templates/            # dashboard, analyze, history, detail, email y modelo
 ├── static/               # app.css, theme.js y fuentes Atkinson locales
-├── tests/                # 558 pruebas AAA
+├── tests/                # 575 pruebas AAA
 ├── specs/                # especificaciones Spec Kit
 ├── data/evaluation/      # muestra sintética etiquetada (60 filas)
 ├── docs/                 # Model Card, contrato, auditoría, MLflow, PDF/Word M2
@@ -211,6 +215,10 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 2026-12-11 | UI separada en inicio, analizar, historial, detalle, email, experimentos y modelo | Evita que un solo dashboard acumule formularios, gráficos y cola; mejora la navegación y la carga mental |
+| 2026-12-11 | Paginación SQLite de 12 elementos con filtros y orden persistentes | Todo el historial es navegable, no solo los 50 más recientes; el lote no pinta cientos de filas |
+| 2026-12-11 | Resend para informes internos y respuestas manuales | Canal transaccional verificado en `javierhenao.com`; no se automatiza la conversación con clientes |
+| 2026-12-11 | No persistir correo crudo ni cuerpo de email | Minimización de PII; solo se guarda destinatario enmascarado, estado e id del proveedor |
 | 2026-12-11 | Lingua con todos los idiomas y carga perezosa | Evita aceptar alemán, ruso, japonés u otros; los marcadores de español protegen anglicismos y el RSS se mantiene contenido |
 | 2026-12-11 | Tema claro/oscuro/sistema persistido en `localStorage` | Accesibilidad y preferencia del usuario; `theme.js` aplica el tema antes del render para evitar destellos |
 | 2026-12-11 | Atkinson Hyperlegible 400/700 con fuentes locales | Legibilidad de baja visión y cero dependencia de CDN; el cuerpo usa Atkinson y los títulos conservan la serif editorial |
@@ -258,6 +266,8 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 - **PII:** se enmascara antes de guardar y se vuelve a redactar al exportar; no
   se suben CSV reales. Nombres sin marcador, alias y direcciones sin palabra
   clave siguen fuera de cobertura.
+- **Email:** Resend procesa el mensaje; solo se envía a clientes con autorización
+  y la respuesta no incluye scores internos. No hay webhooks de rebotes en el MVP.
 - **Cabeceras:** `/docs` no aplica CSP porque Swagger UI usa un CDN; si se exige
   CSP estricta también allí, hay que autoalojar Swagger UI.
 - **Docker:** el CI construye la imagen, pero la verificación local requiere un

@@ -1,0 +1,6 @@
+{% if error %}
+  <p class="alert alert--error" role="alert">{{ error }}</p>
+{% endif %}
+{% for message in flash %}
+  <p class="alert alert--{{ message.kind }}" role="status">{{ message.text }}</p>
+{% endfor %}

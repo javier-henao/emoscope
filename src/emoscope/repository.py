@@ -6,6 +6,7 @@ interfaz está aislada para poder cambiar a PostgreSQL en M3 sin tocar la API.
 
 from __future__ import annotations
 
+import math
 import sqlite3
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -37,6 +38,47 @@ class StoredAnalysis:
 
     created_at: str
     analysis: Analysis
+
+
+@dataclass(frozen=True)
+class AnalysisPage:
+    """Página de historial con metadatos para la UI."""
+
+    items: list[StoredAnalysis]
+    page: int
+    page_size: int
+    total: int
+    pages: int
+
+    @property
+    def has_previous(self) -> bool:
+        return self.page > 1
+
+    @property
+    def has_next(self) -> bool:
+        return self.page < self.pages
+
+    @property
+    def start(self) -> int:
+        return 0 if not self.total else (self.page - 1) * self.page_size + 1
+
+    @property
+    def end(self) -> int:
+        return min(self.page * self.page_size, self.total)
+
+
+@dataclass(frozen=True)
+class EmailDelivery:
+    """Evidencia mínima de un envío; nunca guarda el correo ni el cuerpo."""
+
+    id: str
+    analysis_id: str
+    kind: str
+    recipient_masked: str
+    status: str
+    provider_id: str | None
+    error_code: str | None
+    created_at: str
 
 
 class AnalysisRepository:
@@ -75,6 +117,38 @@ class AnalysisRepository:
             self._connection.execute(
                 "ALTER TABLE analyses ADD COLUMN reviewed INTEGER NOT NULL DEFAULT 0"
             )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_analyses_created ON analyses(created_at DESC)"
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_analyses_reviewed_urgent "
+            "ON analyses(reviewed, urgent, created_at DESC)"
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_analyses_sentiment ON analyses(sentiment)"
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS email_deliveries (
+                id TEXT PRIMARY KEY,
+                analysis_id TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                recipient_masked TEXT NOT NULL,
+                status TEXT NOT NULL,
+                provider_id TEXT,
+                error_code TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_email_deliveries_analysis "
+            "ON email_deliveries(analysis_id, created_at DESC)"
+        )
+        self._connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_email_deliveries_created "
+            "ON email_deliveries(created_at DESC)"
+        )
         self._connection.commit()
 
     def save(self, analysis: Analysis) -> Analysis:
@@ -117,6 +191,18 @@ class AnalysisRepository:
         ).fetchone()
         return self._row_to_analysis(row) if row else None
 
+    def get_stored(self, analysis_id: str) -> StoredAnalysis | None:
+        """Devuelve el análisis y su fecha para la página de detalle."""
+        row = self._connection.execute(
+            "SELECT * FROM analyses WHERE id = ?", (analysis_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        return StoredAnalysis(
+            created_at=row["created_at"],
+            analysis=self._row_to_analysis(row),
+        )
+
     def list_recent(
         self,
         *,
@@ -126,30 +212,21 @@ class AnalysisRepository:
     ) -> list[Analysis]:
         if limit <= 0:
             raise ValueError("limit debe ser positivo")
-        filters: list[str] = []
-        params: list[object] = []
-        if urgent is not None:
-            filters.append("urgent = ?")
-            params.append(int(urgent))
-        if reviewed is not None:
-            filters.append("reviewed = ?")
-            params.append(int(reviewed))
-        query = "SELECT * FROM analyses"
-        if filters:
-            query += " WHERE " + " AND ".join(filters)
+        where, params = self._where(urgent=urgent, reviewed=reviewed)
+        query = "SELECT * FROM analyses" + where
         query += " ORDER BY created_at DESC, rowid DESC LIMIT ?"
         params.append(limit)
         rows = self._connection.execute(query, params).fetchall()
         return [self._row_to_analysis(row) for row in rows]
 
-    def _all_query(
-        self,
+    @staticmethod
+    def _where(
         *,
         urgent: bool | None = None,
         reviewed: bool | None = None,
         sentiment: str | None = None,
     ) -> tuple[str, list[object]]:
-        """Construye la consulta del historial con filtros opcionales."""
+        """Construye el WHERE compartido por listas, conteos y exportación."""
         filters: list[str] = []
         params: list[object] = []
         if urgent is not None:
@@ -161,11 +238,92 @@ class AnalysisRepository:
         if sentiment is not None:
             filters.append("sentiment = ?")
             params.append(sentiment)
-        query = "SELECT * FROM analyses"
-        if filters:
-            query += " WHERE " + " AND ".join(filters)
-        query += " ORDER BY created_at DESC, rowid DESC"
-        return query, params
+        where = f" WHERE {' AND '.join(filters)}" if filters else ""
+        return where, params
+
+    def _all_query(
+        self,
+        *,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+        sentiment: str | None = None,
+        order: str = "recent",
+    ) -> tuple[str, list[object]]:
+        """Construye la consulta del historial con filtros y orden."""
+        where, params = self._where(
+            urgent=urgent,
+            reviewed=reviewed,
+            sentiment=sentiment,
+        )
+        if order not in {"recent", "priority"}:
+            raise ValueError("order debe ser 'recent' o 'priority'")
+        if order == "priority":
+            ordering = " ORDER BY reviewed ASC, urgent DESC, created_at DESC, rowid DESC"
+        else:
+            ordering = " ORDER BY created_at DESC, rowid DESC"
+        return "SELECT * FROM analyses" + where + ordering, params
+
+    def list_page(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 12,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+        sentiment: str | None = None,
+        order: str = "recent",
+    ) -> AnalysisPage:
+        """Devuelve una página estable del historial con su total."""
+        if page_size <= 0 or page_size > 50:
+            raise ValueError("page_size debe estar entre 1 y 50")
+        where, params = self._where(
+            urgent=urgent,
+            reviewed=reviewed,
+            sentiment=sentiment,
+        )
+        total = int(
+            self._connection.execute("SELECT COUNT(*) FROM analyses" + where, params).fetchone()[0]
+        )
+        pages = max(1, math.ceil(total / page_size))
+        current = min(max(1, page), pages)
+        query, query_params = self._all_query(
+            urgent=urgent,
+            reviewed=reviewed,
+            sentiment=sentiment,
+            order=order,
+        )
+        query += " LIMIT ? OFFSET ?"
+        query_params.extend([page_size, (current - 1) * page_size])
+        rows = self._connection.execute(query, query_params).fetchall()
+        items = [
+            StoredAnalysis(created_at=row["created_at"], analysis=self._row_to_analysis(row))
+            for row in rows
+        ]
+        return AnalysisPage(
+            items=items,
+            page=current,
+            page_size=page_size,
+            total=total,
+            pages=pages,
+        )
+
+    def filter_counts(self) -> dict[str, int]:
+        """Cuenta cada filtro visible de la cola."""
+        queries = {
+            "todos": ("", []),
+            "pendientes": (" WHERE reviewed = ?", [0]),
+            "revisados": (" WHERE reviewed = ?", [1]),
+            "urgentes": (" WHERE urgent = ?", [1]),
+            "negativos": (" WHERE sentiment = ?", ["NEG"]),
+        }
+        result: dict[str, int] = {}
+        for key, (where, params) in queries.items():
+            result[key] = int(
+                self._connection.execute(
+                    "SELECT COUNT(*) FROM analyses" + where, params
+                ).fetchone()[0]
+            )
+        return result
 
     def list_all(
         self,
@@ -205,6 +363,63 @@ class AnalysisRepository:
                 created_at=row["created_at"],
                 analysis=self._row_to_analysis(row),
             )
+
+    def save_email_delivery(
+        self,
+        *,
+        delivery_id: str,
+        analysis_id: str,
+        kind: str,
+        recipient_masked: str,
+        status: str,
+        provider_id: str | None,
+        error_code: str | None,
+    ) -> EmailDelivery:
+        """Registra un envío sin guardar el destinatario ni el cuerpo."""
+        self._connection.execute(
+            """
+            INSERT OR IGNORE INTO email_deliveries (
+                id, analysis_id, kind, recipient_masked, status,
+                provider_id, error_code, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                delivery_id,
+                analysis_id,
+                kind,
+                recipient_masked,
+                status,
+                provider_id,
+                error_code,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        self._connection.commit()
+        delivery = self.get_email_delivery(delivery_id)
+        if delivery is None:  # pragma: no cover - defensa ante SQLite inesperado
+            raise RuntimeError("No se pudo registrar el envío")
+        return delivery
+
+    def get_email_delivery(self, delivery_id: str) -> EmailDelivery | None:
+        row = self._connection.execute(
+            "SELECT * FROM email_deliveries WHERE id = ?", (delivery_id,)
+        ).fetchone()
+        return self._row_to_email_delivery(row) if row else None
+
+    def list_email_deliveries(self, analysis_id: str) -> list[EmailDelivery]:
+        rows = self._connection.execute(
+            "SELECT * FROM email_deliveries WHERE analysis_id = ? ORDER BY created_at DESC",
+            (analysis_id,),
+        ).fetchall()
+        return [self._row_to_email_delivery(row) for row in rows]
+
+    def count_email_deliveries_since(self, since_iso: str) -> int:
+        return int(
+            self._connection.execute(
+                "SELECT COUNT(*) FROM email_deliveries WHERE created_at >= ?",
+                (since_iso,),
+            ).fetchone()[0]
+        )
 
     def stats(self, *, reviewed: bool | None = None) -> RepositoryStats:
         filters: list[str] = []
@@ -262,11 +477,16 @@ class AnalysisRepository:
 
     def delete_reviewed(self) -> int:
         """Borra solo los análisis marcados como revisados y devuelve el total."""
+        self._connection.execute(
+            "DELETE FROM email_deliveries WHERE analysis_id IN "
+            "(SELECT id FROM analyses WHERE reviewed = 1)"
+        )
         cursor = self._connection.execute("DELETE FROM analyses WHERE reviewed = 1")
         self._connection.commit()
         return int(cursor.rowcount)
 
     def clear(self) -> None:
+        self._connection.execute("DELETE FROM email_deliveries")
         self._connection.execute("DELETE FROM analyses")
         self._connection.commit()
 
@@ -292,4 +512,17 @@ class AnalysisRepository:
             urgency_reason=row["urgency_reason"],
             model_version=row["model_version"],
             reviewed=bool(row["reviewed"]),
+        )
+
+    @staticmethod
+    def _row_to_email_delivery(row: sqlite3.Row) -> EmailDelivery:
+        return EmailDelivery(
+            id=row["id"],
+            analysis_id=row["analysis_id"],
+            kind=row["kind"],
+            recipient_masked=row["recipient_masked"],
+            status=row["status"],
+            provider_id=row["provider_id"],
+            error_code=row["error_code"],
+            created_at=row["created_at"],
         )

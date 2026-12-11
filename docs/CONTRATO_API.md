@@ -39,7 +39,14 @@ flowchart LR
 | `POST` | `/api/analyze` | Alias legado | Deprecado |
 | `POST` | `/api/batch` | Alias legado | Deprecado |
 | `GET` | `/health`, `/api/stats`, `/api/analyses` | Compatibilidad | Deprecado |
-| `GET` | `/` | UI server-side | UI |
+| `GET` | `/` | Resumen, métricas y accesos rápidos | UI |
+| `GET` | `/analizar` | Formularios de comentario, CSV y pegado | UI |
+| `GET` | `/historial` | Historial paginado con filtros | UI |
+| `GET` | `/analisis/{id}` | Detalle del análisis | UI |
+| `GET` | `/analisis/{id}/email` | Componer informe o respuesta | UI |
+| `POST` | `/analisis/{id}/email` | Enviar email con CSRF e idempotencia | UI |
+| `GET` | `/experimentos` | Evidencia MLflow | UI |
+| `GET` | `/modelo` | Model Card y licencia | UI |
 | `GET` | `/history/clear/confirm` | Confirmación de borrado (no borra) | UI |
 | `POST` | `/history/clear` | Borra todo el historial con token CSRF | UI |
 | `POST` | `/paste` | Analiza comentarios pegados (uno por línea) | UI |
@@ -95,6 +102,22 @@ la interfaz Jinja, no un endpoint del contrato v1: no aparece en
   datos para exportar.”.
 - La respuesta se genera en streaming desde SQLite y usa `Cache-Control:
   no-store`; al ser una descarga GET de solo lectura no requiere token CSRF.
+
+### Email (solo UI)
+
+`GET /analisis/{id}/email?kind=report|reply` y `POST /analisis/{id}/email` son
+rutas de la interfaz Jinja, no del contrato v1. El POST exige:
+
+- token CSRF y cookie `HttpOnly`/`SameSite=Strict`;
+- `kind`, `recipient`, `subject`, `message`, `send_id` y `consent` cuando es una
+  respuesta al cliente;
+- validación de `Origin` en el middleware.
+
+El envío usa Resend con el dominio verificado `javierhenao.com`. No se persiste
+el correo crudo ni el cuerpo: solo `recipient_masked`, tipo, estado, id del
+proveedor, error y fecha en `email_deliveries`. Los errores se mapean a `400`
+(validación), `403` (CSRF), `429` (límite), `502` (proveedor) o `503` (email no
+configurado). Detalle en [`EMAIL.md`](./EMAIL.md).
 
 ## 3. Predicción individual
 

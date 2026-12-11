@@ -148,11 +148,12 @@ La decisión no es “el modelo más grande”, sino el que resuelve la tarea en
 | UI | HTML/CSS mobile-first + Streamlit opcional como cliente HTTP |
 | Inferencia | pysentimiento/RoBERTuito (modo transformers) o léxico demo |
 | Persistencia | SQLite (MVP), interfaz de repositorio para migrar a PostgreSQL |
+| Email | Resend con dominio verificado `javierhenao.com`; envío manual |
 | Calidad | Ruff, ty, pytest, pre-commit, GitHub Actions |
 | Contenedores | Docker + docker-compose |
 | Despliegue | Local o servidor de prueba; Railway opcional en M3 |
 
-La UI principal sigue siendo server-side y mobile-first; se añade un cliente Streamlit opcional que consume el mismo contrato HTTP para la demo de clase y no importa el modelo. La app es un monolito modular con interfaces claras, no tres microservicios gRPC en el MVP; gRPC queda como evolución de M3 si el curso lo exige.
+La UI principal sigue siendo server-side y mobile-first; se separa en inicio, analizar, historial paginado, detalle, email, experimentos y modelo. Se añade un cliente Streamlit opcional que consume el mismo contrato HTTP para la demo de clase y no importa el modelo. La app es un monolito modular con interfaces claras, no tres microservicios gRPC en el MVP; gRPC queda como evolución de M3 si el curso lo exige.
 
 ## 3.3 Arquitectura
 
@@ -166,8 +167,9 @@ La UI principal sigue siendo server-side y mobile-first; se añade un cliente St
 | `urgent.py` | Regla de urgencia explícita | Descargar modelos |
 | `csv_ingest.py` | Validar CSV y límites | Guardar archivos |
 | `privacy.py` | Enmascarar PII | Decidir urgencia |
-| `repository.py` | Persistir y consultar SQLite | Inferencia |
-| `templates/` y `static/` | UI mobile-first accesible | Lógica de negocio |
+| `repository.py` | Persistir, paginar y consultar SQLite | Inferencia |
+| `emailer.py` | Render, validación, rate limit y Resend | Persistir cuerpo o correo crudo |
+| `templates/` y `static/` | UI mobile-first accesible por páginas | Lógica de negocio |
 | `frontend/streamlit_app.py` | Cliente HTTP para demo | Cargar modelos o persistir |
 
 Flujo: formulario/CSV -> validación -> adaptador de inferencia -> regla de urgencia -> redacción de PII -> repositorio -> resultado HTML/JSON. La Figura 1 (sección 3.5) resume el recorrido completo.
@@ -176,9 +178,15 @@ Flujo: formulario/CSV -> validación -> adaptador de inferencia -> regla de urge
 
 | Método | Ruta | Uso | Respuesta |
 |---|---|---|---|
-| GET | `/` | Formulario y tablero | HTML |
-| POST | `/analyze` | Analizar un comentario | HTML con resultado |
-| POST | `/batch` | Analizar CSV | HTML con lote |
+| GET | `/` | Resumen y accesos rápidos | HTML |
+| GET | `/analizar` | Formularios de entrada | HTML |
+| GET | `/historial` | Historial paginado | HTML |
+| GET | `/analisis/{id}` | Detalle y revisión | HTML |
+| GET/POST | `/analisis/{id}/email` | Informe o respuesta con Resend | HTML |
+| GET | `/experimentos` | Evidencia MLflow | HTML |
+| GET | `/modelo` | Model Card y licencia | HTML |
+| POST | `/analyze` | Analizar un comentario | Redirección al detalle |
+| POST | `/batch` | Analizar CSV | Redirección al historial |
 | POST | `/api/v1/predict` | Predicción individual | JSON v1 |
 | POST | `/api/v1/predict/batch` | Lote CSV | JSON v1 |
 | GET | `/api/v1/health` | Estado, versión y modelo cargado | JSON v1 |
@@ -213,6 +221,7 @@ Los errores de entrada devuelven 422 (400 en alias legados); un archivo mayor a 
 - **Entrada:** límites de longitud, UTF-8 estricto, rechazo de NUL y duplicados; el CSV se procesa en memoria.
 - **Navegador:** CSP con `script-src 'self'`, `X-Frame-Options: DENY`, `Referrer-Policy`, `no-store` en HTML/API y validación de `Origin` en formularios.
 - **Acciones destructivas:** POST + token CSRF, cookie `HttpOnly`/`SameSite=Strict` y confirmación previa.
+- **Email:** Resend con dominio verificado, consentimiento, rate limit e idempotencia; no se guarda el correo crudo ni el cuerpo.
 - **Ejecución:** modo `demo` sin descargas; modo real local en CPU, sin enviar comentarios a terceros.
 - **Cadena de suministro:** `uv.lock`, Dependabot y CI; commits de los modelos fijados y pesos fuera de Git.
 - **Uso:** aviso de licencia visible, retención de 90 días y revisión humana antes de cualquier acción.
@@ -379,7 +388,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 ## 7.1 Repositorio y evidencias
 
 - Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
-- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **558** (`pytest --collect-only`); contrato en `docs/openapi.json`.
+- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **575** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.
 - MLflow: 3 runs en `docs/MLFLOW.md`; candidato `sensible-055` registrado como `emoscope-analyzer@candidate`, con recall 0,824 (no alcanza 0,85).

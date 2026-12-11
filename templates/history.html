@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · historial{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Cola de revisión</p>
+    <h1>Historial</h1>
+    <p class="lead">
+      Comentarios enmascarados, ordenados para que la revisión humana llegue primero
+      a lo urgente. La paginación evita cargar todo el historial de una vez.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="/analizar">Analizar comentario</a>
+    <span class="pending-count" data-pending-urgent="{{ pending_stats.urgent }}">
+      {{ pending_stats.urgent }}
+      {% if pending_stats.urgent == 1 %}urgente pendiente{% else %}urgentes pendientes{% endif %}
+    </span>
+  </div>
+</section>
+
+{% include "partials/flash.html" %}
+
+<section class="panel" aria-labelledby="history-title">
+  <h2 id="history-title" class="visually-hidden">Análisis del historial</h2>
+
+  <div class="history-toolbar">
+    <nav class="filter-bar" aria-label="Filtrar historial">
+      {% for key, label in [("todos", "Todos"), ("pendientes", "Pendientes"), ("revisados", "Revisados"), ("urgentes", "Urgentes"), ("negativos", "Negativos")] %}
+        <a class="filter-link{% if filtro == key %} is-active{% endif %}"
+          href="/historial?filtro={{ key }}&amp;orden={{ orden }}"
+          {% if filtro == key %}aria-current="page"{% endif %}>
+          {{ label }} <span class="filter-count">{{ filters[key] }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="order-switch" role="group" aria-label="Orden del historial">
+      <a class="filter-link{% if orden == 'prioridad' %} is-active{% endif %}"
+        href="/historial?filtro={{ filtro }}&amp;orden=prioridad"
+        {% if orden == 'prioridad' %}aria-current="true"{% endif %}>Prioridad</a>
+      <a class="filter-link{% if orden == 'recientes' %} is-active{% endif %}"
+        href="/historial?filtro={{ filtro }}&amp;orden=recientes"
+        {% if orden == 'recientes' %}aria-current="true"{% endif %}>Más recientes</a>
+    </div>
+  </div>
+
+  {% if page.items %}
+    {% set return_to = "/historial?page=" ~ page.page ~ "&filtro=" ~ filtro ~ "&orden=" ~ orden %}
+    <ol class="queue">
+      {% for item in page.items %}
+        {% include "partials/analysis_item.html" %}
+      {% endfor %}
+    </ol>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <p class="queue-empty">
+      No hay análisis con este filtro.
+      <a href="/analizar">Analiza un comentario</a> o cambia el filtro.
+    </p>
+  {% endif %}
+
+  <div class="history-actions">
+    {% if page.total %}
+      <form class="export-form" method="get" action="/history/export.csv">
+        <input type="hidden" name="scope" value="filter">
+        <input type="hidden" name="filtro" value="{{ filtro }}">
+        <label for="filename">Nombre del archivo (opcional)</label>
+        <input id="filename" name="filename" type="text" maxlength="80"
+          placeholder="{{ export_default_filename }}">
+        <p class="help">Si lo dejas vacío se usará emoscope_&lt;filtro&gt;_&lt;fecha&gt;.csv.</p>
+        <div class="export-form__actions">
+          <button class="btn btn--secondary" type="submit">Exportar filtro activo</button>
+          <button class="btn btn--secondary" type="submit" name="scope" value="all">Exportar todo</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="help">Aún no hay datos para exportar.</p>
+    {% endif %}
+
+    <div class="history-danger">
+      {% if reviewed_count %}
+        <a class="btn btn--secondary" href="/history/clear/confirm?scope=reviewed">Borrar revisados ({{ reviewed_count }})</a>
+      {% endif %}
+      <a class="btn btn--danger" href="/history/clear/confirm?scope=all">Borrar todo ({{ stats.total }})</a>
+      <span class="help">El borrado exige confirmación y token CSRF.</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

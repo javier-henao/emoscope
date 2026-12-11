@@ -1,0 +1,62 @@
+<section class="panel charts" aria-labelledby="charts-title">
+  <div class="panel__head panel__head--split">
+    <div>
+      <p class="kicker">Historial</p>
+      <h2 id="charts-title">Distribución del historial</h2>
+    </div>
+    <a class="text-link" href="/historial">Ver historial completo</a>
+  </div>
+
+  {% if charts.has_data %}
+    <div class="charts__grid">
+      <figure class="chart">
+        <figcaption class="chart__title">Urgentes vs. no urgentes</figcaption>
+        <div class="chart__body">
+          <svg class="chart__donut" viewBox="0 0 42 42" role="img"
+            aria-label="Urgentes {{ charts.urgent.count }} de {{ charts.total }} ({{ charts.urgent.percent }}%); no urgentes {{ charts.normal.count }} de {{ charts.total }} ({{ charts.normal.percent }}%)">
+            <circle class="chart__donut-track" cx="21" cy="21" r="15.915" pathLength="100"
+              transform="rotate(-90 21 21)"></circle>
+            <circle class="chart__donut-value" cx="21" cy="21" r="15.915" pathLength="100"
+              stroke-dasharray="{{ charts.urgent.percent }} {{ 100 - charts.urgent.percent }}"
+              transform="rotate(-90 21 21)"></circle>
+            <text class="chart__donut-total" x="21" y="20.5" text-anchor="middle" font-size="5">{{ charts.total }}</text>
+            <text class="chart__donut-caption" x="21" y="24.5" text-anchor="middle" font-size="2.4">analizados</text>
+          </svg>
+          <dl class="chart-legend">
+            <div class="chart-legend__row">
+              <dt><span class="chart-swatch chart-swatch--urgent" aria-hidden="true"></span>Urgentes</dt>
+              <dd>{{ charts.urgent.count }} · {{ charts.urgent.percent }}%</dd>
+            </div>
+            <div class="chart-legend__row">
+              <dt><span class="chart-swatch chart-swatch--normal" aria-hidden="true"></span>No urgentes</dt>
+              <dd>{{ charts.normal.count }} · {{ charts.normal.percent }}%</dd>
+            </div>
+          </dl>
+        </div>
+      </figure>
+
+      <figure class="chart">
+        <figcaption class="chart__title">Sentimiento</figcaption>
+        <div class="chart__body chart__body--column">
+          <div class="sentiment-bar" role="img"
+            aria-label="Sentimiento: positivo {{ charts.sentiment[0].count }} ({{ charts.sentiment[0].percent }}%), neutro {{ charts.sentiment[1].count }} ({{ charts.sentiment[1].percent }}%), negativo {{ charts.sentiment[2].count }} ({{ charts.sentiment[2].percent }}%)">
+            {% for segment in charts.sentiment %}
+              <span class="sentiment-bar__segment sentiment-bar__segment--{{ segment.key|lower }}"
+                style="width: {{ segment.percent }}%"></span>
+            {% endfor %}
+          </div>
+          <dl class="chart-legend chart-legend--sentiment">
+            {% for segment in charts.sentiment %}
+              <div class="chart-legend__row">
+                <dt><span class="chart-swatch chart-swatch--{{ segment.key|lower }}" aria-hidden="true"></span>{{ segment.label }}</dt>
+                <dd>{{ segment.count }} · {{ segment.percent }}%</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </div>
+      </figure>
+    </div>
+  {% else %}
+    <p class="chart-empty">Aún no hay datos. <a href="/analizar">Analiza el primer comentario</a>.</p>
+  {% endif %}
+</section>

@@ -16,7 +16,7 @@ ni publicación en GitHub.
 | Media | CRLF en el contrato; conteos de pruebas desincronizados; permisos de scripts `.specify`; exportación en memoria | Corregidos |
 | Baja | CSRF solo en acciones destructivas; CSP de Swagger; peso de Lingua; Docker no verificable localmente | Mitigados o documentados |
 
-Resultado de la verificación final: **558 pruebas en verde**, `ruff check` y
+Resultado de la verificación final: **575 pruebas en verde**, `ruff check` y
 `ty check` sin hallazgos, `make commands` en verde y `git diff --check` limpio.
 
 ## 2. Metodología
@@ -151,7 +151,7 @@ el diff era enorme.
 **Evidencia:** el árbol real tenía 536 pruebas, pero README decía 488, el
 Markdown M2 377, la auditoría 406 y el PDF/Word 329.
 
-**Corrección:** se unificó el conteo final en **558 pruebas** en README, AGENTS,
+**Corrección:** se unificó el conteo final en **575 pruebas** en README, AGENTS,
 CONSTITUTION, M2, auditoría, specs y constitución de Spec Kit. El PDF y el Word
 se regeneran desde el Markdown.
 
@@ -209,8 +209,8 @@ promueve el candidato.
 ## 4. Evidencia de verificación
 
 ```text
-pytest --collect-only  → 558 tests collected
-pytest                 → 558 passed
+pytest --collect-only  → 575 tests collected
+pytest                 → 575 passed
 ruff check .           → All checks passed
 ty check               → All checks passed
 make commands          → docs/COMANDOS.md cubre targets, scripts, extras y endpoints
@@ -245,7 +245,30 @@ Comprobaciones manuales:
 6. **CSP y estilos inline:** los anchos de barras usan atributos `style`; se
    permite `style-src 'unsafe-inline'` y se mantiene `script-src 'self'`.
 
-## 6. Referencias
+## 6. Fase 2 — paginación y email (2026-12-11)
+
+La segunda revisión separó el dashboard en páginas y añadió email transaccional.
+Hallazgos y estado:
+
+- **Historial acumulado:** la UI solo cargaba 50 registros y los filtros eran CSS.
+  Corregido con `AnalysisPage`, `list_page()` y paginación SQLite de 12 elementos.
+- **Lotes:** un CSV de 500 filas pintaba todas las filas. Corregido con
+  POST/redirect/GET al historial paginado.
+- **Detalle:** ahora existe `/analisis/{id}` con revisión y envío de email.
+- **Email:** implementado con Resend, dominio `javierhenao.com`, remitente
+  `no-reply@` y reply-to `soporte@`. Solo se guarda destinatario enmascarado,
+  estado, id del proveedor y error; no se persiste correo crudo ni cuerpo.
+- **Abuso:** rate limit por hora, idempotencia por `send_id`, CSRF, `Origin`,
+  consentimiento para clientes y errores seguros.
+- **Privacidad:** la respuesta al cliente no incluye scores internos ni enlace al
+  dashboard; el informe interno usa el texto ya enmascarado.
+- **Evidencia:** 575 pruebas en verde, incluyendo paginación, email, rate limit,
+  idempotencia y rutas de la UI.
+
+Riesgo residual: no hay recepción de respuestas ni webhooks de rebotes; la API key
+debe vivir en `.env` y el dominio debe seguir verificado en Resend.
+
+## 7. Referencias
 
 - OWASP. (s. f.). *Content Security Policy Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
 - OWASP. (s. f.). *HTTP Security Response Headers Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html

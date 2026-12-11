@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract run frontend mlflow experiments guardian guardian-install engram pdf docx uao-cover build clean
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract email-check run frontend mlflow experiments guardian guardian-install engram pdf docx uao-cover build clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ commands: ## Verifica que docs/COMANDOS.md esté sincronizado
 
 contract: ## Regenera el contrato OpenAPI en docs/openapi.json
 	uv run python scripts/export_openapi.py
+
+email-check: ## Diagnostica Resend y el dominio sin enviar correos
+	uv run python scripts/check_email.py
 
 run: ## Levanta la API en http://127.0.0.1:8000
 	uv run uvicorn emoscope.api:app --reload --host 127.0.0.1 --port 8000

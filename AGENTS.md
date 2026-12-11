@@ -26,6 +26,8 @@ Plataforma de análisis de sentimiento y emoción para priorizar comentarios de 
   en pruebas ni commits.
 - **Seguridad:** las cabeceras y la validación de `Origin` viven en el middleware;
   no agregues JavaScript inline (la CSP solo permite `/static`).
+- **Email:** solo se envía desde una acción manual, con CSRF y consentimiento para
+  clientes; nunca guardes el correo crudo ni el cuerpo en SQLite.
 - **Evidencia:** `make check` y `make audit` antes de cerrar un cambio.
 - **Comandos vivos:** si cambia un target, script, extra, endpoint o variable de entorno,
   actualiza `docs/COMANDOS.md` en el mismo commit; `make commands` lo verifica.
@@ -65,13 +67,14 @@ git push
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 558 pruebas
+make check     # lint + formato + tipos + 575 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
 make run       # API en http://127.0.0.1:8000 (modo demo)
 make frontend  # UI Streamlit en http://127.0.0.1:8501
 make contract  # regenera docs/openapi.json
+make email-check # diagnostica Resend sin enviar correos
 make audit     # auditoría de estructura, contrato y pruebas
 make mlflow    # MLflow UI en http://127.0.0.1:5050
 make experiments # 3 runs MLflow + Model Registry
@@ -107,8 +110,9 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 558 pruebas con `pytest` (patrón AAA).
-- `src/emoscope/api/` — paquete de contrato, rutas, errores y app factory.
+- `tests/` — 575 pruebas con `pytest` (patrón AAA).
+- `src/emoscope/api/` — contrato, API v1 y paquete `ui/` de páginas server-side.
+- `src/emoscope/emailer.py` — Resend, render, rate limit e idempotencia.
 - `frontend/` — cliente Streamlit que solo consume HTTP.
 - `specs/` — especificaciones Spec Kit de la feature.
 - `data/evaluation/` — muestra sintética etiquetada para MLflow.
@@ -116,8 +120,8 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 - `src/emoscope/evaluation.py` — métricas, subgrupos y latencia sin sklearn.
 - `docs/` — Model Card, cronograma, backlog, Kanban, benchmark, contrato y PDF/Word M2.
 - `.gga` — configuración de Guardian Angel; `AGENTS.md` es el archivo de reglas.
-- `templates/` y `static/` — UI mobile-first (Jinja2 + CSS); `theme.js` solo
-  persiste el tema y el análisis/revisión funcionan sin JavaScript.
+- `templates/` y `static/` — UI mobile-first separada por páginas; `theme.js`
+  solo persiste el tema y el análisis/revisión funcionan sin JavaScript.
 - `CONSTITUTION.md` — fuente única de verdad.
 - **Licencia:** código MIT; pesos de `pysentimiento` solo académicos/no comerciales.
 - Estilo impuesto por **Ruff** (`line-length = 100`, comillas dobles).

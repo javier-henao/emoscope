@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · analizar{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Entrada</p>
+    <h1>Analizar comentarios</h1>
+    <p class="lead">
+      Un comentario, un CSV o varias líneas pegadas. El texto se enmascara antes de
+      guardar y el resultado queda en una página de detalle para revisarlo con calma.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn--secondary" href="/historial">Ir al historial</a>
+  </div>
+</section>
+
+{% include "partials/flash.html" %}
+
+<div class="intake-grid">
+  <section class="panel intake" aria-labelledby="form-title">
+    <div class="panel__head">
+      <p class="kicker">Individual</p>
+      <h2 id="form-title">Un comentario</h2>
+    </div>
+    <form method="post" action="/analyze" class="form">
+      <label for="text">Comentario del cliente</label>
+      <textarea id="text" name="text" rows="6" maxlength="2000" required
+        placeholder="Ejemplo: Llevo 40 minutos en la fila y nadie atiende la caja.">{{ form_text|default('') }}</textarea>
+      <p class="help">Máximo 2.000 caracteres. Correos, teléfonos, nombres, direcciones y cédulas se enmascaran antes de guardar.</p>
+      <button class="btn" type="submit">Analizar comentario</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="csv-title">
+    <div class="panel__head">
+      <p class="kicker">Lote</p>
+      <h2 id="csv-title">CSV de comentarios</h2>
+    </div>
+    <form method="post" action="/batch" enctype="multipart/form-data" class="form">
+      <label for="file">Archivo CSV con columnas <code>id,text</code></label>
+      <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      <p class="help">Máximo 500 filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
+      <button class="btn btn--secondary" type="submit">Procesar lote</button>
+    </form>
+
+    <div class="batch">
+      <p class="kicker">Pegado</p>
+      <form method="post" action="/paste" class="form">
+        <label for="comments">Un comentario por línea</label>
+        <textarea id="comments" name="comments" rows="6" required
+          placeholder="Excelente atención, gracias&#10;Llevo 40 minutos en la fila y nadie atiende&#10;El producto llegó en buen estado">{{ form_comments|default('') }}</textarea>
+        <p class="help">Máximo 500 comentarios. Las líneas vacías se ignoran y cada comentario recibe un id automático.</p>
+        <button class="btn btn--secondary" type="submit">Procesar comentarios</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

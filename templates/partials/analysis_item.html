@@ -1,0 +1,43 @@
+<li class="queue__item{% if item.analysis.urgent %} queue__item--urgent{% endif %}{% if item.analysis.reviewed %} queue__item--reviewed{% endif %}"
+  data-urgent="{{ 'true' if item.analysis.urgent else 'false' }}"
+  data-reviewed="{{ 'true' if item.analysis.reviewed else 'false' }}"
+  data-sentiment="{{ item.analysis.sentiment.value }}">
+  <div class="queue__topline">
+    <div class="queue__badges">
+      <span class="badge {% if item.analysis.urgent %}badge--urgent{% else %}badge--calm{% endif %}">
+        {% if item.analysis.urgent %}Urgente{% else %}Normal{% endif %}
+      </span>
+      {% if item.analysis.reviewed %}
+        <span class="badge badge--reviewed">Revisado</span>
+      {% endif %}
+    </div>
+    <span class="queue__id">#{{ item.analysis.id }}</span>
+  </div>
+  <p class="queue__text">“{{ item.analysis.text }}”</p>
+  <p class="queue__reason">{{ item.analysis.urgency_reason }}</p>
+  <dl class="queue__meta">
+    <div><dt>Sentimiento</dt><dd>{{ item.analysis.sentiment_label }}</dd></div>
+    <div><dt>Emoción</dt><dd>{{ item.analysis.emotion_label }}</dd></div>
+  </dl>
+  <div class="queue__confidence">
+    <span class="queue__confidence-label">Confianza</span>
+    <span>Sent. {{ item.analysis.sentiment_percent }}%</span>
+    <span>Emoc. {{ item.analysis.emotion_percent }}%</span>
+    <span class="queue__date">{{ item.created_at|fecha }}</span>
+  </div>
+  <div class="queue__actions">
+    <form method="post" action="/history/review" class="queue__review">
+      <input type="hidden" name="analysis_id" value="{{ item.analysis.id }}">
+      <input type="hidden" name="return_to" value="{{ return_to }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if item.analysis.reviewed %}
+        <input type="hidden" name="reviewed" value="0">
+        <button class="btn btn--secondary btn--small" type="submit">Deshacer revisado</button>
+      {% else %}
+        <input type="hidden" name="reviewed" value="1">
+        <button class="btn btn--secondary btn--small" type="submit">Marcar revisado</button>
+      {% endif %}
+    </form>
+    <a class="text-link" href="/analisis/{{ item.analysis.id|urlencode }}">Ver detalle</a>
+  </div>
+</li>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · modelo y licencia{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Ficha técnica</p>
+    <h1>Modelo y licencia</h1>
+    <p class="lead">
+      EmoScope usa modelos preentrenados de <code>pysentimiento</code> en modo real o
+      un léxico determinista en modo demo. El sistema prioriza; no decide por ti.
+    </p>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="models-title">
+  <div class="panel__head">
+    <p class="kicker">Modelos</p>
+    <h2 id="models-title">Componentes</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="responsive-table">
+      <thead><tr><th>Modelo</th><th>Tarea</th><th>Métrica</th><th>Licencia</th></tr></thead>
+      <tbody>
+        {% for card in model_cards %}
+          <tr>
+            <td data-label="Modelo"><code>{{ card.model_id }}</code></td>
+            <td data-label="Tarea">{{ card.task }}</td>
+            <td data-label="Métrica">{% for name, value in card.metrics.items() %}{{ name }} {{ "%.3f"|format(value) }}{% endfor %}</td>
+            <td data-label="Licencia">{{ card.license_summary }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="help">{{ license_notice }}</p>
+</section>
+
+<section class="panel" aria-labelledby="limits-title">
+  <div class="panel__head">
+    <p class="kicker">Límites</p>
+    <h2 id="limits-title">Qué no hace EmoScope</h2>
+  </div>
+  <ul class="plain-list">
+    <li>No responde automáticamente al cliente ni sanciona.</li>
+    <li>No diagnostica condiciones clínicas, legales o financieras.</li>
+    <li>No garantiza justicia del modelo; reporta subgrupos y errores.</li>
+    <li>No usa datos reales en pruebas ni entrena con comentarios del repositorio.</li>
+    <li>El envío de email es manual y requiere consentimiento para clientes.</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · no encontrado{% endblock %}
+{% block content %}
+<section class="page-head page-head--compact">
+  <div>
+    <p class="eyebrow">404</p>
+    <h1>No encontramos esa página</h1>
+    <p class="lead">{{ error }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="/">Volver al inicio</a>
+    <a class="btn btn--secondary" href="/historial">Ir al historial</a>
+  </div>
+</section>
+{% endblock %}

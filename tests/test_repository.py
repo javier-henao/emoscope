@@ -195,6 +195,103 @@ class TestRepository:
         } == {"neu"}
 
 
+class TestPaginationAndEmail:
+    def test_list_page_returns_metadata_and_slice(self, repository, analysis):
+        for index in range(30):
+            repository.save(dataclasses.replace(analysis, id=f"a-{index}"))
+
+        page = repository.list_page(page=1, page_size=12)
+
+        assert len(page.items) == 12
+        assert page.total == 30
+        assert page.pages == 3
+        assert page.start == 1
+        assert page.end == 12
+        assert page.has_previous is False
+        assert page.has_next is True
+        assert page.items[0].analysis.id == "a-29"
+
+    def test_list_page_last_page_and_clamping(self, repository, analysis):
+        for index in range(30):
+            repository.save(dataclasses.replace(analysis, id=f"a-{index}"))
+
+        last = repository.list_page(page=3, page_size=12)
+        clamped = repository.list_page(page=99, page_size=12)
+
+        assert len(last.items) == 6
+        assert last.start == 25
+        assert last.end == 30
+        assert last.has_next is False
+        assert clamped.page == 3
+
+    def test_list_page_priority_puts_pending_urgent_first(self, repository, analysis):
+        repository.save(dataclasses.replace(analysis, id="p-normal", urgent=False))
+        repository.save(dataclasses.replace(analysis, id="r-urgent", urgent=True))
+        repository.set_reviewed("r-urgent", True)
+        repository.save(dataclasses.replace(analysis, id="p-urgent", urgent=True))
+
+        page = repository.list_page(page=1, page_size=12, order="priority")
+
+        assert [item.analysis.id for item in page.items] == [
+            "p-urgent",
+            "p-normal",
+            "r-urgent",
+        ]
+
+    def test_filter_counts(self, repository, analysis):
+        repository.save(dataclasses.replace(analysis, id="negative", sentiment=Sentiment.NEG))
+        repository.save(dataclasses.replace(analysis, id="positive", sentiment=Sentiment.POS))
+        repository.set_reviewed("positive", True)
+
+        counts = repository.filter_counts()
+
+        assert counts == {
+            "todos": 2,
+            "pendientes": 1,
+            "revisados": 1,
+            "urgentes": 2,
+            "negativos": 1,
+        }
+
+    def test_invalid_page_size(self, repository):
+        with pytest.raises(ValueError):
+            repository.list_page(page_size=0)
+        with pytest.raises(ValueError):
+            repository.list_page(page_size=51)
+
+    def test_email_delivery_roundtrip_and_count(self, repository):
+        saved = repository.save_email_delivery(
+            delivery_id="send-1",
+            analysis_id="a-1",
+            kind="report",
+            recipient_masked="a***z@example.com",
+            status="sent",
+            provider_id="provider-1",
+            error_code=None,
+        )
+
+        assert saved.id == "send-1"
+        assert repository.get_email_delivery("send-1") == saved
+        assert repository.list_email_deliveries("a-1") == [saved]
+        assert repository.count_email_deliveries_since("2000-01-01T00:00:00+00:00") == 1
+
+    def test_clear_removes_email_deliveries(self, repository, analysis):
+        repository.save(analysis)
+        repository.save_email_delivery(
+            delivery_id="send-1",
+            analysis_id=analysis.id,
+            kind="report",
+            recipient_masked="a***z@example.com",
+            status="sent",
+            provider_id="provider-1",
+            error_code=None,
+        )
+
+        repository.clear()
+
+        assert repository.get_email_delivery("send-1") is None
+
+
 class TestReviewMigration:
     def test_old_database_gets_reviewed_column_with_pending_rows(self, tmp_path):
         path = tmp_path / "legacy.sqlite3"

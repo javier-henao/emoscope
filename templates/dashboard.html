@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · inicio{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Mesa de triage</p>
+    <h1>Qué revisar primero</h1>
+    <p class="lead">
+      Un vistazo rápido a la cola. Analiza, revisa y responde desde páginas separadas
+      para no mezclar todo el historial con el trabajo del día.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="/analizar">Analizar comentario</a>
+    <a class="btn btn--secondary" href="/historial?filtro=pendientes&amp;orden=prioridad">Ver pendientes</a>
+  </div>
+</section>
+
+{% include "partials/flash.html" %}
+
+<section class="metrics" aria-label="Resumen del historial">
+  <div class="metric metric--urgent" data-pending-urgent="{{ pending_stats.urgent }}">
+    <dt>Urgentes</dt>
+    <dd>{{ pending_stats.urgent }}</dd>
+    <span>{% if pending_stats.urgent == 1 %}pendiente{% else %}pendientes{% endif %}</span>
+  </div>
+  <div class="metric">
+    <dt>Analizados</dt>
+    <dd>{{ stats.total }}</dd>
+    <span>en el historial</span>
+  </div>
+  <div class="metric">
+    <dt>Revisados</dt>
+    <dd>{{ reviewed_count }}</dd>
+    <span>con decisión humana</span>
+  </div>
+</section>
+
+{% include "partials/charts.html" %}
+
+<div class="dashboard-grid">
+  <section class="panel" aria-labelledby="priority-title">
+    <div class="panel__head panel__head--split">
+      <div>
+        <p class="kicker">Ahora</p>
+        <h2 id="priority-title">Urgentes pendientes</h2>
+      </div>
+      <a class="text-link" href="/historial?filtro=urgentes&amp;orden=prioridad">Ver todos</a>
+    </div>
+    {% if priority %}
+      <ol class="queue">
+        {% for item in priority %}
+          {% set return_to = "/" %}
+          {% include "partials/analysis_item.html" %}
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="queue-empty">No hay urgentes pendientes. Buen trabajo.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="recent-title">
+    <div class="panel__head panel__head--split">
+      <div>
+        <p class="kicker">Actividad</p>
+        <h2 id="recent-title">Últimos analizados</h2>
+      </div>
+      <a class="text-link" href="/historial?orden=recientes">Ver historial</a>
+    </div>
+    {% if recent %}
+      <ol class="queue">
+        {% for item in recent %}
+          {% set return_to = "/" %}
+          {% include "partials/analysis_item.html" %}
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="queue-empty">Todavía no hay análisis. <a href="/analizar">Empieza con un comentario</a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

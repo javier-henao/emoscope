@@ -21,6 +21,7 @@ targets, scripts, extras y rutas OpenAPI. Si falta algo, la auditoría falla.
 ## 2. Instalación y entornos
 
 ```bash
+cp .env.example .env            # configuración local; .env no se versiona
 uv sync                         # entorno base (demo, tests, API)
 make install                    # alias de uv sync
 make dev                        # uv sync + hooks de pre-commit
@@ -56,6 +57,7 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make check` | lint + formato + tipos + pruebas. |
 | `make audit` | auditoría del estándar + contrato + pruebas + comandos. |
 | `make contract` | Regenera `docs/openapi.json`. |
+| `make email-check` | Diagnostica Resend y el dominio sin enviar correos. |
 | `make run` | API FastAPI en `:8000`. |
 | `make frontend` | Streamlit en `:8501`. |
 | `make mlflow` | MLflow UI en `:5050`. |
@@ -129,6 +131,22 @@ make run       # UI Jinja incluida en http://127.0.0.1:8000/
 make frontend  # Streamlit en http://127.0.0.1:8501
 ```
 
+Páginas de la UI:
+
+| Ruta | Uso |
+|---|---|
+| `/` | Resumen, gráficos y accesos rápidos |
+| `/analizar` | Comentario individual, CSV y pegado |
+| `/historial?page=1&filtro=pendientes&orden=prioridad` | Cola paginada de 12 elementos |
+| `/analisis/{id}` | Detalle y revisión |
+| `/analisis/{id}/email` | Informe interno o respuesta al cliente |
+| `/experimentos` | Runs MLflow y candidato |
+| `/modelo` | Model Card, licencia y límites |
+
+La cola usa paginación real en SQLite: 12 elementos por página, filtros y orden
+conservados en los enlaces. Analizar redirige al detalle; los lotes redirigen al
+historial para no pintar cientos de filas.
+
 Para borrar el historial, abre `http://127.0.0.1:8000/history/clear/confirm`,
 confirma con el botón o cancela con el enlace. El formulario hace
 `POST /history/clear` con token CSRF; si el token falta o no coincide responde
@@ -161,6 +179,17 @@ CRLF para Excel, re-redacta la PII al exportar (también en registros antiguos),
 prefija con `'` las celdas que empiezan por `=`, `+`, `-`, `@`, tabulador o
 retorno y responde en streaming para no duplicar el historial en memoria. Sin
 datos, la página muestra “Aún no hay datos para exportar.” y no ofrece el botón.
+
+### Email con Resend
+
+```bash
+make email-check   # diagnóstico sin enviar correos
+```
+
+El envío se activa solo con `EMOSCOPE_EMAIL_ENABLED=true` y una API key válida.
+La UI permite enviar un informe interno o una respuesta al cliente desde el
+detalle. No se guarda el correo completo ni el cuerpo; solo metadatos
+enmascarados. La guía, DNS y límites están en [`EMAIL.md`](./EMAIL.md).
 
 Streamlit consume `EMOSCOPE_API_URL` (por defecto `http://127.0.0.1:8000`):
 
@@ -243,6 +272,7 @@ uv run python scripts/build_figures.py
 uv run python scripts/build_uao_cover.py
 uv run python scripts/build_m2_pdf.py
 uv run python scripts/build_m2_docx.py
+uv run python scripts/check_email.py
 ```
 
 Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`.
@@ -322,6 +352,13 @@ La rama principal es `main`.
 | `EMOSCOPE_DATABASE_PATH` | `data/emoscope.sqlite3` | SQLite local. |
 | `EMOSCOPE_REDACT_PII` | `true` | Enmascara correos, teléfonos, direcciones, cédulas y nombres. |
 | `EMOSCOPE_RETENTION_DAYS` | `90` | Retención del historial. |
+| `EMOSCOPE_EMAIL_ENABLED` | `false` | Activa el envío real por Resend. |
+| `EMOSCOPE_RESEND_API_KEY` | vacío | API key de Resend; nunca se versiona. |
+| `EMOSCOPE_EMAIL_FROM` | `EmoScope <no-reply@javierhenao.com>` | Remitente verificado. |
+| `EMOSCOPE_EMAIL_REPLY_TO` | `soporte@javierhenao.com` | Dirección de respuesta. |
+| `EMOSCOPE_EMAIL_HOURLY_LIMIT` | `20` | Envíos máximos por hora. |
+| `EMOSCOPE_EMAIL_RETENTION_DAYS` | `30` | Retención de metadatos de email. |
+| `EMOSCOPE_PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | URL usada en enlaces de email. |
 | `EMOSCOPE_API_URL` | `http://127.0.0.1:8000` | URL que usa Streamlit. |
 | `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5050` | Servidor MLflow. |
 | `MLFLOW_DISABLE_AGENT_HINT` | `1` en targets | Silencia el hint de MLflow. |
@@ -339,6 +376,7 @@ La rama principal es `main`.
 | GGA no lee `.gga` | `brew install bash` y vuelve a ejecutar. |
 | Streamlit no ve la API | `curl :8000/health` y revisa `EMOSCOPE_API_URL`. |
 | Word no actualiza el índice | Abre el `.docx` y actualiza el campo TOC. |
+| Email no configurado o dominio no verificado | Revisa `.env` y ejecuta `make email-check`. |
 
 ## 15. Regla de mantenimiento
 

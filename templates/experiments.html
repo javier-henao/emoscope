@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · experimentos{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Evidencia</p>
+    <h1>Experimentos MLflow</h1>
+    <p class="lead">
+      Tres runs comparables sobre una muestra sintética de 60 comentarios. El
+      candidato no se promueve si no alcanza el objetivo de recall urgente.
+    </p>
+  </div>
+</section>
+
+{% if runs %}
+  <section class="panel" aria-labelledby="runs-title">
+    <div class="panel__head">
+      <p class="kicker">Comparación</p>
+      <h2 id="runs-title">Runs registrados</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="responsive-table">
+        <thead>
+          <tr>
+            <th>Run</th><th>Umbral emoción</th><th>Umbral sentimiento</th>
+            <th>Recall urgente</th><th>Precisión urgente</th><th>F1 urgente</th>
+            <th>F1 sentimiento</th><th>F1 emoción</th><th>Latencia p95</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for run in runs %}
+            <tr>
+              <td data-label="Run"><code>{{ run.run }}</code></td>
+              <td data-label="Umbral emoción">{{ "%.2f"|format(run.emotion_threshold) }}</td>
+              <td data-label="Umbral sentimiento">{{ "%.2f"|format(run.sentiment_threshold) }}</td>
+              <td data-label="Recall urgente">{{ "%.3f"|format(run.urgent_recall) }}</td>
+              <td data-label="Precisión urgente">{{ "%.3f"|format(run.urgent_precision) }}</td>
+              <td data-label="F1 urgente">{{ "%.3f"|format(run.urgent_f1) }}</td>
+              <td data-label="F1 sentimiento">{{ "%.3f"|format(run.sentiment_macro_f1) }}</td>
+              <td data-label="F1 emoción">{{ "%.3f"|format(run.emotion_macro_f1) }}</td>
+              <td data-label="Latencia p95">{{ "%.1f"|format(run.latency_p95_ms) }} ms</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if candidate %}
+    <section class="panel" aria-labelledby="candidate-title">
+      <div class="panel__head">
+        <p class="kicker">Candidato</p>
+        <h2 id="candidate-title">{{ candidate.run_name }}</h2>
+      </div>
+      <p>
+        Recall urgente <strong>{{ "%.3f"|format(candidate.metrics["urgent_recall"]) }}</strong>.
+        {% if candidate.meets_urgent_recall %}
+          Cumple el objetivo y puede promoverse con revisión humana.
+        {% else %}
+          No alcanza el objetivo de 0,85; se mantiene en el alias <code>candidate</code>.
+        {% endif %}
+      </p>
+      <p class="help">Detalle completo en <code>docs/MLFLOW.md</code> y <code>docs/experiments/</code>.</p>
+    </section>
+  {% endif %}
+{% else %}
+  <p class="queue-empty">Todavía no hay experimentos registrados. Ejecuta <code>make experiments</code>.</p>
+{% endif %}
+{% endblock %}

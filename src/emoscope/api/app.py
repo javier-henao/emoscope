@@ -21,7 +21,9 @@ from fastapi.staticfiles import StaticFiles
 
 from emoscope.api.errors import AnalyzerUnavailable, ApiError
 from emoscope.api.routes import router
+from emoscope.api.ui.router import router as ui_router
 from emoscope.config import Settings, get_settings
+from emoscope.emailer import EmailSender, EmailService, NullEmailSender, ResendEmailSender
 from emoscope.inference import TextAnalyzer, get_analyzer
 from emoscope.repository import AnalysisRepository
 from emoscope.service import EmoScopeService
@@ -66,6 +68,7 @@ def create_app(
     settings: Settings | None = None,
     analyzer: TextAnalyzer | None = None,
     repository: AnalysisRepository | None = None,
+    email_sender: EmailSender | None = None,
 ) -> FastAPI:
     """Construye la app con dependencias inyectables y ciclo de vida propio."""
     settings = settings or get_settings()
@@ -73,6 +76,20 @@ def create_app(
     analyzer = analyzer or get_analyzer(settings)
     repository = repository or AnalysisRepository(settings.database_path)
     service = EmoScopeService(analyzer=analyzer, repository=repository, settings=settings)
+    if email_sender is None:
+        if settings.email_configured:
+            email_sender = ResendEmailSender(
+                api_key=settings.resend_api_key,
+                from_address=settings.email_from,
+                reply_to=settings.email_reply_to,
+            )
+        else:
+            email_sender = NullEmailSender()
+    email_service = EmailService(
+        sender=email_sender,
+        repository=repository,
+        settings=settings,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
@@ -101,6 +118,7 @@ def create_app(
         license_info={"name": "MIT (código); pesos académicos/no comerciales"},
     )
     app.state.service = service
+    app.state.email_service = email_service
     app.state.settings = settings
     app.state.analyzer = analyzer
     app.state.repository = repository
@@ -190,6 +208,7 @@ def create_app(
         )
 
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+    app.include_router(ui_router)
     app.include_router(router)
     return app
 

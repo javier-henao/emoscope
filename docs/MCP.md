@@ -11,7 +11,7 @@ terceros.
 
 | Servidor | Uso en esta revisión | Escrituras |
 |---|---|---|
-| **Context7** | Documentación actual de Lingua y FastAPI: detección de idioma, modelos precargados, middleware y límites de request. | Ninguna |
+| **Context7** | Documentación actual de Lingua, FastAPI y Resend: detección de idioma, middleware, envío, dominio y errores. | Ninguna |
 | **MDN** | `color-scheme`, `light-dark()`, `prefers-color-scheme` y `localStorage` para el selector de tema. | Ninguna |
 | **Firecrawl** | Referencias OWASP sobre CSP, cabeceras HTTP y prevención de CSRF. | Ninguna |
 | **GitHub** | Búsqueda read-only de `emoscope user:javier-henao`; confirmó 0 repositorios públicos. No se creó ni modificó nada. | Ninguna |
@@ -31,6 +31,11 @@ terceros.
 También se consultó `/websites/fastapi_tiangolo` para middleware, cabeceras de
 respuesta y límites de cuerpo. La implementación final usa un middleware HTTP
 propio y mantiene el límite de subida existente.
+
+Para email se consultó `/resend/resend-python` (envío, `reply_to`, idempotencia
+y excepciones) y `/websites/resend` (SPF, DKIM, DMARC y verificación del
+dominio). La implementación usa `resend.Emails.send` con `idempotency_key` y
+mantiene el envío desactivado por defecto.
 
 ### MDN
 

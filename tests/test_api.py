@@ -50,11 +50,12 @@ class TestPublicPages:
 
         assert response.text.index("Pésimo servicio") < response.text.index("Excelente servicio")
 
-    def test_index_has_form(self, client):
-        response = client.get("/")
+    def test_analyze_page_has_all_forms(self, client):
+        response = client.get("/analizar")
         assert 'name="text"' in response.text
         assert 'action="/analyze"' in response.text
         assert 'id="file"' in response.text
+        assert 'action="/paste"' in response.text
 
     def test_static_css(self, client):
         response = client.get("/static/app.css")
@@ -64,6 +65,103 @@ class TestPublicPages:
 
     def test_not_found(self, client):
         assert client.get("/no-existe").status_code == 404
+
+
+class TestPageSeparation:
+    @staticmethod
+    def _seed(repository, count: int = 13):
+        for index in range(count):
+            repository.save(
+                Analysis(
+                    id=f"item-{index:02d}",
+                    text=f"Comentario sintético {index}",
+                    sentiment=Sentiment.NEG if index % 2 else Sentiment.POS,
+                    sentiment_score=0.9,
+                    emotion=Emotion.ANGER if index % 2 else Emotion.JOY,
+                    emotion_score=0.9,
+                    urgent=index % 3 == 0,
+                    urgency_reason="Motivo sintético.",
+                )
+            )
+
+    def test_analyze_redirects_to_detail(self, client):
+        response = client.post(
+            "/analyze",
+            data={"text": "Excelente atención, gracias"},
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/analisis/")
+
+    def test_batch_redirects_to_paginated_history(self, client, sample_csv):
+        response = client.post(
+            "/batch",
+            files={"file": ("comments.csv", sample_csv, "text/csv")},
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/historial?history=batch")
+
+    def test_history_paginates_twelve_items(self, client, repository):
+        self._seed(repository, 13)
+
+        first = client.get("/historial")
+        second = client.get("/historial?page=2")
+
+        assert first.text.count('<li class="queue__item') == 12
+        assert second.text.count('<li class="queue__item') == 1
+        assert "<strong>1\u201312</strong>" in first.text
+        assert "<strong>13\u201313</strong>" in second.text
+        assert "Siguiente" in first.text
+
+    def test_history_clamps_out_of_range_page(self, client, repository):
+        self._seed(repository, 13)
+
+        response = client.get("/historial?page=99")
+
+        assert response.status_code == 200
+        assert "<strong>13\u201313</strong>" in response.text
+
+    def test_history_filter_and_counts(self, client, repository):
+        self._seed(repository, 13)
+
+        response = client.get("/historial?filtro=urgentes")
+        counts = repository.filter_counts()
+
+        assert "<strong>1\u20135</strong>" in response.text
+        assert counts["urgentes"] == 5
+
+    def test_detail_page_shows_full_analysis(self, client, repository):
+        self._seed(repository, 1)
+
+        response = client.get("/analisis/item-00")
+
+        assert response.status_code == 200
+        assert "Detalle del análisis" in response.text
+        assert "Comentario sintético 0" in response.text
+        assert "Marcar revisado" in response.text
+
+    def test_detail_missing_returns_404_page(self, client):
+        response = client.get("/analisis/no-existe")
+
+        assert response.status_code == 404
+        assert "No encontramos esa página" in response.text
+
+    def test_experiments_page_renders_evidence(self, client):
+        response = client.get("/experimentos")
+
+        assert response.status_code == 200
+        assert "Experimentos MLflow" in response.text
+        assert "sensible-055" in response.text
+
+    def test_model_page_renders_license(self, client):
+        response = client.get("/modelo")
+
+        assert response.status_code == 200
+        assert "Modelo y licencia" in response.text
+        assert "académico" in response.text.lower()
 
 
 class TestHealth:
@@ -169,13 +267,13 @@ class TestClearHistory:
         client.post("/api/analyze", json={"id": "pending", "text": "Pésimo servicio"})
         repository.set_reviewed("reviewed", True)
 
-        response = client.get("/")
+        response = client.get("/historial")
 
         assert 'href="/history/clear/confirm?scope=all"' in response.text
         assert 'href="/history/clear/confirm?scope=reviewed"' in response.text
         assert "Borrar todo (2)" in response.text
         assert "Borrar revisados (1)" in response.text
-        assert "Elimina todo el historial" in response.text
+        assert "El borrado exige confirmación" in response.text
 
     def test_confirmation_page_does_not_delete(self, client):
         client.post("/api/analyze", json={"text": "Excelente"})
@@ -435,7 +533,7 @@ class TestReviewHistory:
         repository.save(stored("p-urgent", "Pendiente urgente", urgent=True))
         repository.save(stored("r-normal", "Revisado normal", urgent=False, reviewed=True))
 
-        page = client.get("/")
+        page = client.get("/historial?orden=prioridad")
 
         expected = [
             "Pendiente urgente",
@@ -463,15 +561,15 @@ class TestHistoryExport:
     def test_index_shows_export_link_with_data(self, client):
         client.post("/api/analyze", json={"text": "Excelente atención, gracias"})
 
-        response = client.get("/")
+        response = client.get("/historial")
 
         assert 'action="/history/export.csv"' in response.text
         assert "Exportar filtro activo" in response.text
         assert "Exportar todo" in response.text
         assert "Aún no hay datos para exportar." not in response.text
 
-    def test_index_announces_no_data_for_export(self, client):
-        response = client.get("/")
+    def test_history_announces_no_data_for_export(self, client):
+        response = client.get("/historial")
 
         assert "Aún no hay datos para exportar." in response.text
         assert 'action="/history/export.csv"' not in response.text

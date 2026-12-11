@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% block title %}EmoScope · Borrar historial{% endblock %}
 {% block content %}
+<nav class="breadcrumbs" aria-label="Migas de pan">
+  <a href="/">Inicio</a>
+  <span aria-hidden="true">/</span>
+  <a href="/historial">Historial</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Borrar</span>
+</nav>
+
 <section class="panel confirm" aria-labelledby="confirm-title">
   <div class="panel__head">
     <p class="kicker">Acción irreversible</p>

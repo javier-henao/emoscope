@@ -1,0 +1,29 @@
+{% if pagination.page.total %}
+  <div class="pagination-summary">
+    Mostrando <strong>{{ pagination.page.start }}–{{ pagination.page.end }}</strong>
+    de <strong>{{ pagination.page.total }}</strong> análisis
+  </div>
+  {% if pagination.page.pages > 1 %}
+    <nav class="pagination" aria-label="Paginación del historial">
+      <a class="pagination__link{% if not pagination.previous_url %} is-disabled{% endif %}"
+        href="{{ pagination.previous_url or '#' }}"
+        {% if not pagination.previous_url %}aria-disabled="true" tabindex="-1"{% endif %}>
+        Anterior
+      </a>
+      {% for number in pagination.numbers %}
+        {% if number is none %}
+          <span class="pagination__ellipsis" aria-hidden="true">…</span>
+        {% elif number == pagination.page.page %}
+          <span class="pagination__current" aria-current="page">{{ number }}</span>
+        {% else %}
+          <a class="pagination__link" href="{{ pagination.base_path }}?page={{ number }}&filtro={{ pagination.filtro }}&orden={{ pagination.orden }}">{{ number }}</a>
+        {% endif %}
+      {% endfor %}
+      <a class="pagination__link{% if not pagination.next_url %} is-disabled{% endif %}"
+        href="{{ pagination.next_url or '#' }}"
+        {% if not pagination.next_url %}aria-disabled="true" tabindex="-1"{% endif %}>
+        Siguiente
+      </a>
+    </nav>
+  {% endif %}
+{% endif %}

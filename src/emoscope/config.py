@@ -35,6 +35,14 @@ class Settings(BaseSettings):
     redact_pii: bool = True
     retention_days: int = Field(default=90, ge=1, le=3650)
 
+    email_enabled: bool = False
+    resend_api_key: str = ""
+    email_from: str = "EmoScope <no-reply@javierhenao.com>"
+    email_reply_to: str = "soporte@javierhenao.com"
+    email_hourly_limit: int = Field(default=20, ge=1, le=500)
+    email_retention_days: int = Field(default=30, ge=1, le=365)
+    public_base_url: str = "http://127.0.0.1:8000"
+
     model_config = SettingsConfigDict(
         env_prefix="EMOSCOPE_",
         env_file=".env",
@@ -55,6 +63,28 @@ class Settings(BaseSettings):
         if not value.strip():
             raise ValueError("El valor no puede estar vacío")
         return value.strip()
+
+    @field_validator("email_from", "email_reply_to")
+    @classmethod
+    def validate_email_address(cls, value: str) -> str:
+        """Valida una dirección simple o un remitente con nombre visible."""
+        cleaned = value.strip()
+        if "@" not in cleaned:
+            raise ValueError("Debe ser una dirección de correo")
+        return cleaned
+
+    @field_validator("public_base_url")
+    @classmethod
+    def validate_public_base_url(cls, value: str) -> str:
+        cleaned = value.strip().rstrip("/")
+        if not cleaned.startswith(("http://", "https://")):
+            raise ValueError("public_base_url debe iniciar con http:// o https://")
+        return cleaned
+
+    @property
+    def email_configured(self) -> bool:
+        """Indica si el envío real está habilitado y tiene credencial."""
+        return self.email_enabled and bool(self.resend_api_key.strip())
 
 
 @lru_cache(maxsize=1)

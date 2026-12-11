@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · error{% endblock %}
+{% block content %}
+<section class="page-head page-head--compact">
+  <div>
+    <p class="eyebrow">No se pudo completar</p>
+    <h1>Algo no salió como esperábamos</h1>
+    <p class="lead">{{ error }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn" href="/">Volver al inicio</a>
+    <a class="btn btn--secondary" href="/historial">Ir al historial</a>
+  </div>
+</section>
+{% endblock %}
