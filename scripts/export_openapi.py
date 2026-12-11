@@ -20,7 +20,11 @@ def main() -> None:
     repository = AnalysisRepository(":memory:")
     app = create_app(settings=settings, analyzer=DemoAnalyzer(), repository=repository)
     schema = app.openapi()
-    OUT.write_text(json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT.write_text(
+        json.dumps(schema, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     repository.close()
     print(f"Contrato exportado: {OUT}")
 

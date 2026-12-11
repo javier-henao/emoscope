@@ -11,7 +11,7 @@ que necesitan atención humana primero.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-d7ff64.svg)](https://github.com/astral-sh/ruff)
-[![Tests](https://img.shields.io/badge/tests-329-brightgreen.svg)](./tests)
+[![Tests](https://img.shields.io/badge/tests-558-brightgreen.svg)](./tests)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](./LICENSE)
 [![Model use: academic](https://img.shields.io/badge/model%20use-academic%20%2F%20non--commercial-A63A17.svg)](./docs/MODEL_CARD.md)
 
@@ -27,11 +27,27 @@ EmoScope recibe un comentario de cliente y devuelve:
 - **Emoción:** enojo, asco, miedo, alegría, tristeza, sorpresa u «otra».
 - **Urgencia:** regla explícita que marca quejas de enojo o sentimiento negativo
   con alta confianza para revisarlas primero, junto con el motivo.
-- **Historial y estadísticas:** SQLite local y vista agregada por emoción y sentimiento.
-- **Lote CSV:** hasta 500 filas con validación, mensajes claros y enmascarado de PII.
+- **Historial y estadísticas:** SQLite local, revisión pendiente/revisada con filtros,
+  contador de urgentes pendientes, vista agregada por emoción y sentimiento y
+  borrado total confirmado desde la UI (POST + token CSRF).
+- **Exportación CSV:** todo el historial, solo con texto enmascarado, UTF-8 con BOM
+  para Excel y celdas neutralizadas contra fórmulas (`=`, `+`, `-`, `@`, tabulador
+  o retorno).
+- **Lotes:** CSV `id,text` o comentarios pegados (uno por línea), hasta 500 por lote,
+  con validación, mensajes claros y enmascarado de PII (correos, teléfonos,
+  nombres, direcciones y cédulas).
+- **Tema claro, oscuro o del sistema:** selector accesible en la cabecera,
+  persistencia entre sesiones en `localStorage` y respaldo en
+  `prefers-color-scheme`, sin destello al cargar.
 
-La interfaz es **mobile-first**, server-side con Jinja2, sin JavaScript obligatorio.
-El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
+La interfaz es **mobile-first**, server-side con Jinja2 y tipografía Atkinson
+Hyperlegible; analizar y revisar no exige JavaScript, y el selector de tema usa
+un único script local. El sistema **prioriza, no responde ni sanciona**: la
+decisión final es humana.
+
+Las respuestas incluyen CSP, `X-Frame-Options`, `Referrer-Policy` y
+`Cache-Control: no-store` en HTML/API; los formularios de UI validan `Origin` y
+las acciones destructivas usan token CSRF.
 
 > ⚠️ **Licencia de los modelos.** El código de este repositorio es MIT, pero los pesos
 > de `pysentimiento/robertuito-*` se distribuyen para **uso académico, de investigación
@@ -52,7 +68,7 @@ El sistema **prioriza, no responde ni sanciona**: la decisión final es humana.
 | Model Card, licencia, cronograma, backlog y Kanban | ✅ |
 | Documento técnico M2 en PDF | ✅ |
 | Docker / Compose | ✅ |
-| Publicación en GitHub | ⏳ pendiente de autorización |
+| Publicación en GitHub | ⏸ fuera de alcance (sin remoto ni push) |
 
 ## Stack
 
@@ -118,6 +134,11 @@ La fuente es [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) y
 | `GET` | `/` | Formulario y tablero mobile-first |
 | `POST` | `/analyze` | Analizar un comentario (HTML) |
 | `POST` | `/batch` | Analizar CSV `id,text` (HTML) |
+| `POST` | `/paste` | Analizar comentarios pegados, uno por línea (HTML) |
+| `GET` | `/history/export.csv` | Descargar todo el historial en CSV (BOM UTF-8, sin fórmulas) |
+| `GET` | `/history/clear/confirm` | Confirmar borrado del historial (HTML) |
+| `POST` | `/history/clear` | Borrar todo el historial con token CSRF (HTML) |
+| `POST` | `/history/review` | Marcar/desmarcar un análisis como revisado (HTML, CSRF) |
 | `POST` | `/api/v1/predict` | Predicción individual (contrato v1) |
 | `POST` | `/predict` | Alias de predicción |
 | `POST` | `/api/v1/predict/batch` | Lote CSV (contrato v1) |
@@ -174,7 +195,7 @@ make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
-- **329 pruebas** organizadas por módulo (dominio, configuración, Model Card,
+- **558 pruebas** organizadas por módulo (dominio, configuración, Model Card,
   urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, contrato, web y docs).
 - `filterwarnings = ["error"]`: una advertencia rompe la suite.
 - CI ejecuta pre-commit, `ty check` y `pytest` en cada push/PR.
@@ -187,8 +208,8 @@ EmoScope/
 ├── src/emoscope/          # dominio, service, inference, api/ (contrato, rutas, app)
 ├── frontend/              # Streamlit que consume solo HTTP
 ├── templates/             # base.html + index.html (Jinja2)
-├── static/app.css         # mesa de triage mobile-first, dark mode, focus-visible
-├── tests/                 # 329 pruebas AAA
+├── static/                # CSS, tema claro/oscuro, Atkinson y fuentes locales
+├── tests/                 # 558 pruebas AAA
 ├── specs/                 # especificación Spec Kit de la feature
 ├── docs/                  # Model Card, cronograma, contrato, auditoría, MLflow, PDF/Word M2
 ├── data/evaluation/       # muestra sintética etiquetada (60 filas)
@@ -219,6 +240,8 @@ EmoScope/
 | [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
 | [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
 | [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |
+| [`docs/AUDITORIA_FORENSE.md`](./docs/AUDITORIA_FORENSE.md) | Seguridad, trazabilidad, evidencia y correcciones |
+| [`docs/MCP.md`](./docs/MCP.md) | MCP usados y política de solo lectura |
 | [`docs/HERRAMIENTAS.md`](./docs/HERRAMIENTAS.md) | Engram, Spec Kit, GGA y Gentle-AI |
 | [`specs/001-api-contract-frontend/spec.md`](./specs/001-api-contract-frontend/spec.md) | Especificación de la feature |
 | [`CONSTITUTION.md`](./CONSTITUTION.md) | Decisiones, convenciones y gobernanza |

@@ -15,7 +15,7 @@ repositorio.
 **Language/Version**: Python 3.13
 **Primary Dependencies**: FastAPI, Pydantic v2, Jinja2, Uvicorn, Streamlit (extra `frontend`), httpx
 **Storage**: SQLite local con `AnalysisRepository`
-**Testing**: pytest, TestClient, 329 pruebas
+**Testing**: pytest, TestClient, 558 pruebas
 **Target Platform**: macOS/Linux, navegador móvil y escritorio
 **Project Type**: web service + UI server-side + cliente Streamlit opcional
 **Performance Goals**: p95 <= 1,5 s por comentario en CPU; lote 500 <= 60 s
@@ -26,7 +26,7 @@ repositorio.
 
 - Contrato primero y versionado: PASS.
 - `uv` como gestor único: PASS.
-- 200+ pruebas y `make check`: PASS (329).
+- 200+ pruebas y `make check`: PASS (558).
 - Sin secretos, datos reales ni pesos: PASS.
 - Licencia y Model Card: PASS.
 - UI mobile-first y revisión humana: PASS.

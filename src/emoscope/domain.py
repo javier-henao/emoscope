@@ -66,6 +66,7 @@ class Analysis:
     urgent: bool
     urgency_reason: str = ""
     model_version: str = ""
+    reviewed: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id.strip():
@@ -74,6 +75,8 @@ class Analysis:
             raise ValueError("El texto es obligatorio")
         if not isinstance(self.urgent, bool):
             raise ValueError("urgent debe ser booleano")
+        if not isinstance(self.reviewed, bool):
+            raise ValueError("reviewed debe ser booleano")
         if not isinstance(self.urgency_reason, str):
             raise ValueError("urgency_reason debe ser texto")
         if not isinstance(self.model_version, str):

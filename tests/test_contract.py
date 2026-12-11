@@ -85,6 +85,40 @@ class TestPredictContract:
         response = client.get("/health", headers={"X-Request-ID": "trace-123"})
         assert response.headers["X-Request-ID"] == "trace-123"
 
+    def test_security_headers_on_html(self, client):
+        response = client.get("/")
+        assert response.headers["X-Frame-Options"] == "DENY"
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+        assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
+        assert response.headers["Cache-Control"] == "no-store"
+
+    def test_security_headers_skip_csp_on_swagger(self, client):
+        response = client.get("/docs")
+        assert response.status_code == 200
+        assert "Content-Security-Policy" not in response.headers
+        assert response.headers["X-Frame-Options"] == "DENY"
+
+    def test_cross_origin_ui_post_is_rejected(self, client):
+        response = client.post(
+            "/analyze",
+            data={"text": "Excelente atención"},
+            headers={"Origin": "https://attacker.example"},
+        )
+        assert response.status_code == 403
+        assert response.json()["code"] == "cross_origin"
+        assert response.headers["X-Frame-Options"] == "DENY"
+        assert client.get("/api/v1/stats").json()["total"] == 0
+
+    def test_same_origin_ui_post_is_allowed(self, client):
+        response = client.post(
+            "/analyze",
+            data={"text": "Excelente atención"},
+            headers={"Origin": "http://testserver"},
+        )
+        assert response.status_code == 200
+        assert client.get("/api/v1/stats").json()["total"] == 1
+
     def test_batch_v1(self, client, sample_csv):
         response = client.post(
             "/api/v1/predict/batch",

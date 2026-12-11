@@ -110,8 +110,17 @@ curl -s 'http://127.0.0.1:8000/api/v1/analyses?limit=10'
 curl -s 'http://127.0.0.1:8000/api/analyses?limit=10'
 ```
 
+Solo se procesan comentarios en español: la validación vive en el servicio y se
+aplica a web, API y CSV antes de la inferencia. El detector Lingua incluye todos
+los idiomas y carga los modelos bajo demanda; se rechaza cuando otro idioma se
+detecta con claridad y se aceptan préstamos frecuentes («el delivery llegó
+tarde»). El rechazo usa el mismo error del contrato (`invalid_input`) y no se
+guarda en historial ni estadísticas.
+
 Swagger: <http://127.0.0.1:8000/docs>. El contrato legible está en
-[`CONTRATO_API.md`](./CONTRATO_API.md).
+[`CONTRATO_API.md`](./CONTRATO_API.md). El borrado del historial (`POST
+/history/clear`) y la marca de revisado (`POST /history/review`) son acciones de
+la UI con token CSRF; no forman parte de la API v1.
 
 ## 5. UI
 
@@ -119,6 +128,39 @@ Swagger: <http://127.0.0.1:8000/docs>. El contrato legible está en
 make run       # UI Jinja incluida en http://127.0.0.1:8000/
 make frontend  # Streamlit en http://127.0.0.1:8501
 ```
+
+Para borrar el historial, abre `http://127.0.0.1:8000/history/clear/confirm`,
+confirma con el botón o cancela con el enlace. El formulario hace
+`POST /history/clear` con token CSRF; si el token falta o no coincide responde
+`403` sin borrar nada. No se eliminan archivos ni `data/evaluation/`.
+
+Cada fila del historial tiene un botón **Marcar revisado** o **Deshacer
+revisado**. Envía `POST /history/review` con `analysis_id`, `reviewed` y el mismo
+token CSRF; la cookie también es `HttpOnly`/`SameSite=Strict`. La cola permite
+filtrar por Pendientes y Revisados sin JavaScript, el contador de urgentes solo
+cuenta pendientes y los registros antiguos quedan pendientes tras la migración
+automática de SQLite. También puedes pegar varios comentarios con
+`POST /paste`, uno por línea (máximo 500).
+
+La cabecera incluye un selector **Tema** con `Sistema`, `Claro` y `Oscuro`.
+`static/theme.js` aplica la preferencia antes del primer render, la guarda en
+`localStorage` (`emoscope-theme`) y escucha `prefers-color-scheme` cuando el
+modo es `Sistema`. La UI usa Atkinson Hyperlegible 400/700 con fuentes locales y
+tokens CSS `light-dark()`.
+
+Las respuestas de la UI y la API añaden CSP, `X-Content-Type-Options`,
+`X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y
+`Cache-Control: no-store`. Los formularios de UI validan `Origin`; las acciones
+destructivas además exigen token CSRF. `/docs` omite la CSP porque Swagger UI
+carga recursos de un CDN.
+
+El botón **Exportar CSV** descarga `GET /history/export.csv` con todo el
+historial (no solo los 50 visibles): columnas `id`, `fecha`, `texto`,
+`sentimiento`, `emoción`, `urgente`, `motivo` y `revisado`. Usa UTF-8 con BOM y
+CRLF para Excel, re-redacta la PII al exportar (también en registros antiguos),
+prefija con `'` las celdas que empiezan por `=`, `+`, `-`, `@`, tabulador o
+retorno y responde en streaming para no duplicar el historial en memoria. Sin
+datos, la página muestra “Aún no hay datos para exportar.” y no ofrece el botón.
 
 Streamlit consume `EMOSCOPE_API_URL` (por defecto `http://127.0.0.1:8000`):
 
@@ -278,7 +320,7 @@ La rama principal es `main`.
 | `EMOSCOPE_MAX_BATCH_ROWS` | `500` | Filas por CSV. |
 | `EMOSCOPE_MAX_UPLOAD_BYTES` | `10485760` | Límite de upload (10 MB). |
 | `EMOSCOPE_DATABASE_PATH` | `data/emoscope.sqlite3` | SQLite local. |
-| `EMOSCOPE_REDACT_PII` | `true` | Enmascara correos/teléfonos/IDs. |
+| `EMOSCOPE_REDACT_PII` | `true` | Enmascara correos, teléfonos, direcciones, cédulas y nombres. |
 | `EMOSCOPE_RETENTION_DAYS` | `90` | Retención del historial. |
 | `EMOSCOPE_API_URL` | `http://127.0.0.1:8000` | URL que usa Streamlit. |
 | `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5050` | Servidor MLflow. |

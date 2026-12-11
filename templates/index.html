@@ -1,73 +1,153 @@
 {% extends "base.html" %}
-{% block title %}EmoScope · convierte comentarios en prioridades{% endblock %}
+{% block title %}EmoScope · qué revisar primero{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero__copy">
-    <p class="eyebrow">Servicio de IA para equipos de experiencia</p>
-    <h1>Convierte comentarios en prioridades.</h1>
+<section class="overview" aria-labelledby="page-title">
+  <div class="overview__copy">
+    <p class="eyebrow">Mesa de triage</p>
+    <h1 id="page-title">Qué revisar primero</h1>
     <p class="lead">
-      Detecta sentimiento y emoción en español, y marca primero los comentarios
-      que necesitan atención humana. Sin entrenar un modelo y sin enviar datos a
-      un servicio externo.
-    </p>
-    <p class="hero__meta">
-      <span>Texto en español</span>
-      <span>Modelo preentrenado</span>
-      <span>Revisión humana</span>
+      Analiza un comentario o un lote CSV y revisa primero las quejas urgentes.
+      El texto se guarda enmascarado y la decisión final siempre es humana.
     </p>
   </div>
-  <aside class="signal" aria-label="Resumen de la mesa de triage">
-    <p class="signal__label">Señal acumulada</p>
-    <div class="signal__row">
-      <strong>{{ stats.total }}</strong>
-      <span>análisis registrados</span>
+  <dl class="metrics" aria-label="Resumen del historial">
+    <div class="metric metric--urgent" data-pending-urgent="{{ pending_stats.urgent }}">
+      <dt>Urgentes</dt>
+      <dd>{{ pending_stats.urgent }}</dd>
+      <span>pendientes</span>
     </div>
-    <div class="signal__row signal__row--alert">
-      <strong>{{ stats.urgent }}</strong>
-      <span>urgentes para revisar</span>
+    <div class="metric">
+      <dt>Analizados</dt>
+      <dd>{{ stats.total }}</dd>
+      <span>en el historial</span>
     </div>
-    <p class="signal__note">La prioridad es una recomendación; la decisión final es del equipo.</p>
-  </aside>
+  </dl>
 </section>
-
-<ol class="flow" aria-label="Flujo de trabajo">
-  <li><span>01</span><strong>Entra</strong><p>Un comentario o un CSV con identificadores.</p></li>
-  <li><span>02</span><strong>Señal</strong><p>Sentimiento, emoción y confianza del modelo.</p></li>
-  <li><span>03</span><strong>Prioridad</strong><p>Regla explícita y motivo para revisar primero.</p></li>
-</ol>
 
 {% if error %}
   <p class="alert alert--error" role="alert">{{ error }}</p>
 {% endif %}
 
-<div class="grid">
-  <section class="panel panel--intake" id="analizar" aria-labelledby="form-title">
-    <p class="kicker">01 / Entrada</p>
-    <h2 id="form-title">Analizar un comentario</h2>
-    <form method="post" action="/analyze" class="form">
-      <label for="text">Comentario del cliente</label>
-      <textarea id="text" name="text" rows="5" maxlength="2000" required
-        placeholder="Ejemplo: Llevo 40 minutos en la fila y nadie atiende la caja."></textarea>
-      <p class="help">Máximo 2.000 caracteres. Los correos, teléfonos y cédulas se enmascaran antes de guardar.</p>
-      <button class="btn" type="submit">Analizar comentario</button>
-    </form>
+{% if history_cleared %}
+  <p class="alert alert--success" role="status">Historial borrado. Los contadores están en cero.</p>
+{% endif %}
 
-    <details class="batch">
-      <summary>Cargar un CSV de comentarios</summary>
-      <form method="post" action="/batch" enctype="multipart/form-data" class="form">
-        <label for="file">Archivo CSV con columnas <code>id,text</code></label>
-        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
-        <p class="help">Máximo 500 filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
-        <button class="btn btn--secondary" type="submit">Procesar lote</button>
+{% if history_reviewed_cleared %}
+  <p class="alert alert--success" role="status">Análisis revisados borrados. Los pendientes se conservan.</p>
+{% endif %}
+
+{% if history_reviewed %}
+  <p class="alert alert--success" role="status">Estado de revisión actualizado.</p>
+{% endif %}
+
+<section class="panel charts" aria-labelledby="charts-title">
+  <div class="panel__head">
+    <p class="kicker">Historial</p>
+    <h2 id="charts-title">Distribución del historial</h2>
+  </div>
+
+  {% if charts.has_data %}
+    <div class="charts__grid">
+      <figure class="chart">
+        <figcaption class="chart__title">Urgentes vs. no urgentes</figcaption>
+        <div class="chart__body">
+          <svg class="chart__donut" viewBox="0 0 42 42" role="img"
+            aria-label="Urgentes {{ charts.urgent.count }} de {{ charts.total }} ({{ charts.urgent.percent }}%); no urgentes {{ charts.normal.count }} de {{ charts.total }} ({{ charts.normal.percent }}%)">
+            <circle class="chart__donut-track" cx="21" cy="21" r="15.915" pathLength="100"
+              transform="rotate(-90 21 21)"></circle>
+            <circle class="chart__donut-value" cx="21" cy="21" r="15.915" pathLength="100"
+              stroke-dasharray="{{ charts.urgent.percent }} {{ 100 - charts.urgent.percent }}"
+              transform="rotate(-90 21 21)"></circle>
+            <text class="chart__donut-total" x="21" y="20.5" text-anchor="middle" font-size="5">{{ charts.total }}</text>
+            <text class="chart__donut-caption" x="21" y="24.5" text-anchor="middle" font-size="2.4">analizados</text>
+          </svg>
+          <dl class="chart-legend">
+            <div class="chart-legend__row">
+              <dt><span class="chart-swatch chart-swatch--urgent" aria-hidden="true"></span>Urgentes</dt>
+              <dd>{{ charts.urgent.count }} · {{ charts.urgent.percent }}%</dd>
+            </div>
+            <div class="chart-legend__row">
+              <dt><span class="chart-swatch chart-swatch--normal" aria-hidden="true"></span>No urgentes</dt>
+              <dd>{{ charts.normal.count }} · {{ charts.normal.percent }}%</dd>
+            </div>
+          </dl>
+        </div>
+      </figure>
+
+      <figure class="chart">
+        <figcaption class="chart__title">Sentimiento</figcaption>
+        <div class="chart__body chart__body--column">
+          <div class="sentiment-bar" role="img"
+            aria-label="Sentimiento: positivo {{ charts.sentiment[0].count }} ({{ charts.sentiment[0].percent }}%), neutro {{ charts.sentiment[1].count }} ({{ charts.sentiment[1].percent }}%), negativo {{ charts.sentiment[2].count }} ({{ charts.sentiment[2].percent }}%)">
+            {% for segment in charts.sentiment %}
+              <span class="sentiment-bar__segment sentiment-bar__segment--{{ segment.key|lower }}"
+                style="width: {{ segment.percent }}%"></span>
+            {% endfor %}
+          </div>
+          <dl class="chart-legend chart-legend--sentiment">
+            {% for segment in charts.sentiment %}
+              <div class="chart-legend__row">
+                <dt><span class="chart-swatch chart-swatch--{{ segment.key|lower }}" aria-hidden="true"></span>{{ segment.label }}</dt>
+                <dd>{{ segment.count }} · {{ segment.percent }}%</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </div>
+      </figure>
+    </div>
+  {% else %}
+    <p class="chart-empty">Aún no hay datos</p>
+  {% endif %}
+</section>
+
+<div class="workspace">
+  <div class="workspace__main">
+    <section class="panel intake" id="analizar" aria-labelledby="form-title">
+      <div class="panel__head">
+        <p class="kicker">Entrada</p>
+        <h2 id="form-title">Analizar un comentario</h2>
+      </div>
+      <form method="post" action="/analyze" class="form">
+        <label for="text">Comentario del cliente</label>
+        <textarea id="text" name="text" rows="5" maxlength="2000" required
+          placeholder="Ejemplo: Llevo 40 minutos en la fila y nadie atiende la caja."></textarea>
+        <p class="help">Máximo 2.000 caracteres. Correos, teléfonos, nombres, direcciones y cédulas se enmascaran antes de guardar.</p>
+        <button class="btn" type="submit">Analizar comentario</button>
       </form>
-    </details>
-  </section>
 
-  <aside class="stack">
+      <details class="batch">
+        <summary>Cargar un CSV de comentarios</summary>
+        <form method="post" action="/batch" enctype="multipart/form-data" class="form">
+          <label for="file">Archivo CSV con columnas <code>id,text</code></label>
+          <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+          <p class="help">Máximo 500 filas por lote. El archivo no se guarda; solo se procesan sus filas.</p>
+          <button class="btn btn--secondary" type="submit">Procesar lote</button>
+        </form>
+      </details>
+
+      <details class="batch">
+        <summary>Pegar varios comentarios</summary>
+        <form method="post" action="/paste" class="form">
+          <label for="comments">Un comentario por línea</label>
+          <textarea id="comments" name="comments" rows="6" required
+            placeholder="Excelente atención, gracias&#10;Llevo 40 minutos en la fila y nadie atiende&#10;El producto llegó en buen estado"></textarea>
+          <p class="help">Máximo 500 comentarios. Las líneas vacías se ignoran y cada comentario recibe un id automático; el texto se enmascara antes de guardar.</p>
+          <button class="btn btn--secondary" type="submit">Procesar comentarios</button>
+        </form>
+      </details>
+    </section>
+
     {% if result %}
       <section class="panel result" id="result" aria-labelledby="result-title" aria-live="polite">
-        <p class="kicker">02 / Señal</p>
-        <h2 id="result-title">Resultado</h2>
+        <div class="panel__head panel__head--split">
+          <div>
+            <p class="kicker">Resultado</p>
+            <h2 id="result-title">Señal del comentario</h2>
+          </div>
+          <span class="badge {% if result.urgent %}badge--urgent{% else %}badge--calm{% endif %}">
+            {% if result.urgent %}Urgente{% else %}Normal{% endif %}
+          </span>
+        </div>
         <p class="result__text">“{{ result.text }}”</p>
         <dl class="result__grid">
           <div><dt>Sentimiento</dt><dd>{{ result.sentiment_label }}</dd></div>
@@ -75,22 +155,24 @@
           <div><dt>Prioridad</dt><dd>{% if result.urgent %}Urgente{% else %}Normal{% endif %}</dd></div>
         </dl>
         <div class="score">
-          <span>Sentimiento {{ result.sentiment_percent }}%</span>
+          <span>Confianza del sentimiento <strong>{{ result.sentiment_percent }}%</strong></span>
           <div class="bar"><span style="width: {{ result.sentiment_percent }}%"></span></div>
         </div>
         <div class="score">
-          <span>Emoción {{ result.emotion_percent }}%</span>
+          <span>Confianza de la emoción <strong>{{ result.emotion_percent }}%</strong></span>
           <div class="bar"><span style="width: {{ result.emotion_percent }}%"></span></div>
         </div>
-        <p class="help">{{ result.urgency_reason }}</p>
+        <p class="result__reason">{{ result.urgency_reason }}</p>
         <p class="help">Modelo: <code>{{ result.model_version }}</code></p>
       </section>
     {% endif %}
 
     {% if batch %}
       <section class="panel" aria-labelledby="batch-title">
-        <p class="kicker">Lote</p>
-        <h2 id="batch-title">Lote procesado</h2>
+        <div class="panel__head">
+          <p class="kicker">Lote</p>
+          <h2 id="batch-title">Lote procesado</h2>
+        </div>
         <div class="table-wrap">
           <table class="responsive-table">
             <thead><tr><th>ID</th><th>Sentimiento</th><th>Emoción</th><th>Urgente</th></tr></thead>
@@ -108,29 +190,124 @@
         </div>
       </section>
     {% endif %}
+  </div>
 
-    <section class="panel" id="historial" aria-labelledby="recent-title">
-      <p class="kicker">03 / Historial</p>
-      <h2 id="recent-title">Últimos análisis</h2>
+  <aside class="queue-panel" id="historial" aria-labelledby="queue-title">
+    <div class="queue-panel__head">
+      <div>
+        <p class="kicker">Cola de revisión</p>
+        <h2 id="queue-title">Historial reciente</h2>
+      </div>
+      <span class="queue-panel__order">Urgentes primero</span>
+    </div>
+    <p class="help">Comentarios enmascarados; la prioridad es una recomendación.</p>
+
+    <div class="queue-area">
+      <input class="queue-filter-input" type="radio" name="queue-filter" id="filter-todos" value="todos" form="export-form" checked>
+      <input class="queue-filter-input" type="radio" name="queue-filter" id="filter-pendientes" value="pendientes" form="export-form">
+      <input class="queue-filter-input" type="radio" name="queue-filter" id="filter-revisados" value="revisados" form="export-form">
+      <input class="queue-filter-input" type="radio" name="queue-filter" id="filter-urgentes" value="urgentes" form="export-form">
+      <input class="queue-filter-input" type="radio" name="queue-filter" id="filter-negativos" value="negativos" form="export-form">
+
+      <div class="queue-filters" role="group" aria-label="Filtrar la cola">
+        <label for="filter-todos">Todos</label>
+        <label for="filter-pendientes">Pendientes</label>
+        <label for="filter-revisados">Revisados</label>
+        <label for="filter-urgentes">Urgentes</label>
+        <label for="filter-negativos">Negativos</label>
+      </div>
+
       {% if recent %}
-        <ul class="recent">
-          {% for item in recent %}
-            <li>
-              <span class="recent__text">{{ item.text|truncate(72) }}</span>
-              <span class="badge {% if item.urgent %}badge--urgent{% endif %}">{{ item.emotion_label }}</span>
+        <ol class="queue">
+          {% for item in recent|sort(attribute='urgent', reverse=True)|sort(attribute='reviewed') %}
+            <li class="queue__item{% if item.urgent %} queue__item--urgent{% endif %}{% if item.reviewed %} queue__item--reviewed{% endif %}"
+              data-urgent="{{ 'true' if item.urgent else 'false' }}"
+              data-reviewed="{{ 'true' if item.reviewed else 'false' }}"
+              data-sentiment="{{ item.sentiment.value }}">
+              <div class="queue__topline">
+                <div class="queue__badges">
+                  <span class="badge {% if item.urgent %}badge--urgent{% else %}badge--calm{% endif %}">
+                    {% if item.urgent %}Urgente{% else %}Normal{% endif %}
+                  </span>
+                  {% if item.reviewed %}
+                    <span class="badge badge--reviewed">Revisado</span>
+                  {% endif %}
+                </div>
+                <span class="queue__id">#{{ item.id }}</span>
+              </div>
+              <p class="queue__text">“{{ item.text }}”</p>
+              <p class="queue__reason">{{ item.urgency_reason }}</p>
+              <dl class="queue__meta">
+                <div><dt>Sentimiento</dt><dd>{{ item.sentiment_label }}</dd></div>
+                <div><dt>Emoción</dt><dd>{{ item.emotion_label }}</dd></div>
+              </dl>
+              <div class="queue__confidence">
+                <span class="queue__confidence-label">Confianza</span>
+                <span>Sent. {{ item.sentiment_percent }}%</span>
+                <span>Emoc. {{ item.emotion_percent }}%</span>
+              </div>
+              <form method="post" action="/history/review" class="queue__review">
+                <input type="hidden" name="analysis_id" value="{{ item.id }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if item.reviewed %}
+                  <input type="hidden" name="reviewed" value="0">
+                  <button class="btn btn--secondary btn--small" type="submit">Deshacer revisado</button>
+                {% else %}
+                  <input type="hidden" name="reviewed" value="1">
+                  <button class="btn btn--secondary btn--small" type="submit">Marcar revisado</button>
+                {% endif %}
+              </form>
             </li>
           {% endfor %}
-        </ul>
+        </ol>
       {% else %}
-        <p class="help">Todavía no hay análisis. Empieza con un comentario.</p>
+        <p class="queue-empty">Todavía no hay análisis. Empieza con un comentario o un CSV.</p>
       {% endif %}
-    </section>
+
+      {% if stats.total %}
+        <p class="export-hint">
+          Se descargará:
+          <strong class="export-hint__value export-hint__value--todos">todo el historial</strong>
+          <strong class="export-hint__value export-hint__value--pendientes">los pendientes</strong>
+          <strong class="export-hint__value export-hint__value--revisados">los revisados</strong>
+          <strong class="export-hint__value export-hint__value--urgentes">los urgentes</strong>
+          <strong class="export-hint__value export-hint__value--negativos">los negativos</strong>
+          con «Exportar filtro activo»; «Exportar todo» descarga el historial completo.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="queue-panel__actions">
+      {% if stats.total %}
+        <form class="export-form" id="export-form" method="get" action="/history/export.csv">
+          <label for="filename">Nombre del archivo (opcional)</label>
+          <input id="filename" name="filename" type="text" maxlength="80"
+            placeholder="{{ export_default_filename }}">
+          <p class="help">Si lo dejas vacío se usará emoscope_&lt;filtro&gt;_&lt;fecha&gt;.csv y se añadirá .csv si falta.</p>
+          <div class="export-form__actions">
+            <button class="btn btn--secondary" type="submit" name="scope" value="filter">Exportar filtro activo</button>
+            <button class="btn btn--secondary" type="submit" name="scope" value="all">Exportar todo</button>
+          </div>
+        </form>
+      {% else %}
+        <span class="help">Aún no hay datos para exportar.</span>
+      {% endif %}
+      {% if reviewed_count %}
+        <a class="btn btn--secondary" href="/history/clear/confirm?scope=reviewed">Borrar revisados ({{ reviewed_count }})</a>
+      {% endif %}
+      <div class="queue-panel__danger">
+        <a class="btn btn--danger" href="/history/clear/confirm?scope=all">Borrar todo ({{ stats.total }})</a>
+        <span class="help">Elimina todo el historial; no se puede deshacer.</span>
+      </div>
+    </div>
   </aside>
 </div>
 
 <section class="panel model" aria-labelledby="model-title">
-  <p class="kicker">Ficha técnica</p>
-  <h2 id="model-title">Modelo y licencia</h2>
+  <div class="panel__head">
+    <p class="kicker">Ficha técnica</p>
+    <h2 id="model-title">Modelo y licencia</h2>
+  </div>
   <div class="table-wrap">
     <table class="responsive-table">
       <thead><tr><th>Modelo</th><th>Tarea</th><th>Métrica</th><th>Licencia</th></tr></thead>

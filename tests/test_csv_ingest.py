@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from emoscope.csv_ingest import CsvRow, CsvValidationError, parse_csv
+from emoscope.csv_ingest import (
+    CsvRow,
+    CsvValidationError,
+    parse_csv,
+    parse_pasted_comments,
+)
 
 
 class TestParseCsv:
@@ -125,3 +130,55 @@ class TestCsvRow:
     def test_empty_text(self):
         with pytest.raises(CsvValidationError):
             CsvRow("1", "   ")
+
+
+class TestParsePastedComments:
+    def test_keeps_order_and_skips_blank_lines(self):
+        rows = parse_pasted_comments("Primero\n\n   \nSegundo\nTercero\n")
+
+        assert [row.text for row in rows] == ["Primero", "Segundo", "Tercero"]
+
+    def test_trims_each_line(self):
+        rows = parse_pasted_comments("  Hola mundo  \n")
+
+        assert rows[0].text == "Hola mundo"
+
+    def test_generates_unique_non_empty_ids(self):
+        rows = parse_pasted_comments("Uno\nDos\nTres\n")
+
+        ids = [row.id for row in rows]
+        assert all(ids)
+        assert len(set(ids)) == len(ids)
+        assert all(len(value) <= 64 for value in ids)
+
+    def test_ids_differ_between_calls(self):
+        first = parse_pasted_comments("Mismo texto\n")[0].id
+        second = parse_pasted_comments("Mismo texto\n")[0].id
+
+        assert first != second
+
+    def test_empty_input(self):
+        with pytest.raises(CsvValidationError, match="No hay comentarios"):
+            parse_pasted_comments("\n   \n\t\n")
+
+    def test_too_many_lines(self):
+        with pytest.raises(CsvValidationError, match="máximo"):
+            parse_pasted_comments("Uno\nDos\nTres\n", max_rows=2)
+
+    def test_line_too_long(self):
+        with pytest.raises(CsvValidationError, match="supera"):
+            parse_pasted_comments("x" * 21, max_text_length=20)
+
+    def test_nul_byte(self):
+        with pytest.raises(CsvValidationError, match="NUL"):
+            parse_pasted_comments("Hola\x00mundo\n")
+
+    def test_invalid_input_type(self):
+        with pytest.raises(CsvValidationError, match="texto"):
+            parse_pasted_comments(123)
+
+    def test_invalid_limits(self):
+        with pytest.raises(CsvValidationError, match="max_rows"):
+            parse_pasted_comments("Hola\n", max_rows=0)
+        with pytest.raises(CsvValidationError, match="max_text_length"):
+            parse_pasted_comments("Hola\n", max_text_length=0)

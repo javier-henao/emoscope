@@ -16,6 +16,8 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`CONTRATO_API.md`](./CONTRATO_API.md) | Contrato HTTP v1, errores, ejemplos y arquitectura. |
 | [`openapi.json`](./openapi.json) | Esquema OpenAPI generado con `make contract`. |
 | [`AUDITORIA.md`](./AUDITORIA.md) | Auditoría del estándar, contrato, UI y herramientas. |
+| [`AUDITORIA_FORENSE.md`](./AUDITORIA_FORENSE.md) | Hallazgos de seguridad, trazabilidad, evidencia y correcciones. |
+| [`MCP.md`](./MCP.md) | Servidores MCP usados, propósito y política de solo lectura. |
 | [`HERRAMIENTAS.md`](./HERRAMIENTAS.md) | Engram, Spec Kit, Guardian Angel y Gentle-AI. |
 | [`MLFLOW.md`](./MLFLOW.md) | MLflow, 3 runs, subgrupos y Model Registry. |
 | [`experiments/`](./experiments) | Comparación CSV/Markdown/PNG y métricas de los runs. |

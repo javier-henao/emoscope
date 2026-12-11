@@ -1,0 +1,11 @@
+# El contrato se genera con `make contract`; forzar LF evita diffs ruidosos.
+docs/openapi.json text eol=lf
+
+# Scripts de shell deben conservar permisos de ejecución.
+*.sh text eol=lf
+
+# Artefactos binarios: Git no intenta diff ni whitespace.
+*.pdf binary
+*.docx binary
+*.png binary
+*.woff2 binary

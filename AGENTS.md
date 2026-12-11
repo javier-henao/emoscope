@@ -24,6 +24,8 @@ Plataforma de análisis de sentimiento y emoción para priorizar comentarios de 
   caído -> 503. Una entrada inválida nunca debe producir 500.
 - **Privacidad:** el texto se enmascara antes de persistir; no uses datos reales
   en pruebas ni commits.
+- **Seguridad:** las cabeceras y la validación de `Origin` viven en el middleware;
+  no agregues JavaScript inline (la CSP solo permite `/static`).
 - **Evidencia:** `make check` y `make audit` antes de cerrar un cambio.
 - **Comandos vivos:** si cambia un target, script, extra, endpoint o variable de entorno,
   actualiza `docs/COMANDOS.md` en el mismo commit; `make commands` lo verifica.
@@ -63,7 +65,7 @@ git push
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 329 pruebas
+make check     # lint + formato + tipos + 558 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
@@ -105,7 +107,7 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 329 pruebas con `pytest` (patrón AAA).
+- `tests/` — 558 pruebas con `pytest` (patrón AAA).
 - `src/emoscope/api/` — paquete de contrato, rutas, errores y app factory.
 - `frontend/` — cliente Streamlit que solo consume HTTP.
 - `specs/` — especificaciones Spec Kit de la feature.
@@ -114,7 +116,8 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 - `src/emoscope/evaluation.py` — métricas, subgrupos y latencia sin sklearn.
 - `docs/` — Model Card, cronograma, backlog, Kanban, benchmark, contrato y PDF/Word M2.
 - `.gga` — configuración de Guardian Angel; `AGENTS.md` es el archivo de reglas.
-- `templates/` y `static/` — UI mobile-first (Jinja2 + CSS, sin JS obligatorio).
+- `templates/` y `static/` — UI mobile-first (Jinja2 + CSS); `theme.js` solo
+  persiste el tema y el análisis/revisión funcionan sin JavaScript.
 - `CONSTITUTION.md` — fuente única de verdad.
 - **Licencia:** código MIT; pesos de `pysentimiento` solo académicos/no comerciales.
 - Estilo impuesto por **Ruff** (`line-length = 100`, comillas dobles).

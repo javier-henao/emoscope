@@ -30,6 +30,36 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 APP_VERSION = "0.2.0"
 CONTRACT_VERSION = "v1"
 
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+DOCS_PATHS = ("/docs", "/redoc", "/docs/oauth2-redirect")
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; "
+    "base-uri 'self'; "
+    "connect-src 'self'; "
+    "font-src 'self'; "
+    "form-action 'self'; "
+    "frame-ancestors 'none'; "
+    "img-src 'self' data:; "
+    "object-src 'none'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'"
+)
+
+
+def _harden_response(response: Response, *, is_api: bool, is_docs: bool) -> Response:
+    """Aplica cabeceras defensivas también a las respuestas tempranas."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    if not is_docs:
+        response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+    if is_api or response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 
 def create_app(
     *,
@@ -81,18 +111,58 @@ def create_app(
         CORSMiddleware,
         allow_origins=["http://127.0.0.1:8501", "http://localhost:8501"],
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Request-ID"],
     )
 
     @app.middleware("http")
-    async def request_id(
+    async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        """Añade trazabilidad, límites y cabeceras defensivas a cada respuesta."""
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        path = request.url.path
+        is_api = path.startswith("/api/")
+        is_docs = path.startswith(DOCS_PATHS)
+
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                too_large = int(content_length) > settings.max_upload_bytes + 2 * 1024 * 1024
+            except ValueError:
+                too_large = False
+            if too_large:
+                response = JSONResponse(
+                    status_code=413,
+                    content={
+                        "detail": "La solicitud supera el tamaño permitido.",
+                        "code": "payload_too_large",
+                    },
+                    headers={"X-Request-ID": request_id},
+                )
+                return _harden_response(response, is_api=is_api, is_docs=is_docs)
+
+        # Defensa en profundidad para formularios de la UI. La API queda fuera:
+        # Streamlit la consume desde otro puerto y CORS restringe el origen.
+        if request.method not in SAFE_METHODS and not is_api and not is_docs:
+            origin = request.headers.get("origin")
+            if origin:
+                host = request.headers.get("host", "")
+                allowed = {f"http://{host}", f"https://{host}"}
+                if origin.rstrip("/") not in allowed:
+                    response = JSONResponse(
+                        status_code=403,
+                        content={
+                            "detail": "Origen no permitido para una acción de la interfaz.",
+                            "code": "cross_origin",
+                        },
+                        headers={"X-Request-ID": request_id},
+                    )
+                    return _harden_response(response, is_api=is_api, is_docs=is_docs)
+
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
-        return response
+        return _harden_response(response, is_api=is_api, is_docs=is_docs)
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:

@@ -23,7 +23,7 @@
 | **Licencia del código** | MIT |
 | **Licencia de los pesos** | Académica, de investigación y no comercial (pysentimiento/TASS 2020). |
 | **Rama principal** | `main` |
-| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 329 pruebas. |
+| **Estado** | MVP local funcional; contrato v1, UI Streamlit opcional, 3 runs MLflow, Model Registry y 558 pruebas. |
 
 ## 1. Propósito y no-propósito
 
@@ -45,12 +45,20 @@ EmoScope es una herramienta de **triaje asistido**, no un oráculo.
 
 ### Dentro del alcance (MVP)
 
-- Analizar un comentario individual y un lote CSV `id,text` (máximo 500 filas).
+- Analizar un comentario individual, un lote CSV `id,text` o varios comentarios
+  pegados (uno por línea; máximo 500 en ambos lotes).
+- Validar que el comentario esté en español antes de inferir; se rechaza solo si
+  otro idioma se detecta con claridad.
 - Clasificar sentimiento (`POS`/`NEU`/`NEG`) y emoción (6 Ekman + `others`).
 - Aplicar la regla de urgencia y mostrar su motivo.
-- Enmascarar correos, teléfonos y documentos antes de persistir.
-- Guardar historial SQLite, filtrar urgentes y calcular estadísticas.
-- UI mobile-first con Jinja2, modo claro/oscuro, foco visible y teclado.
+- Enmascarar correos, teléfonos, nombres, direcciones y documentos antes de persistir.
+- Guardar historial SQLite, filtrar urgentes, pendientes y revisados, marcar un
+  análisis como revisado (con deshacer), calcular estadísticas y exportar todo el
+  historial a CSV seguro para Excel (solo UI).
+- Borrar todo el historial desde la UI con confirmación, POST y token CSRF.
+- UI mobile-first con Jinja2 y Atkinson Hyperlegible, selector de tema
+  claro/oscuro/sistema persistido, foco visible y teclado.
+- Cabeceras de seguridad, validación de `Origin` y CSRF en acciones destructivas.
 - API JSON, Docker, CI y suite de 200+ pruebas.
 
 ### Fuera del alcance (por ahora)
@@ -100,16 +108,18 @@ EmoScope/
 │   ├── mlflow_model.py   # pyfunc registrable en MLflow
 │   ├── urgent.py         # regla de urgencia y motivo
 │   ├── privacy.py        # enmascarado de PII
-│   ├── csv_ingest.py     # validación de CSV y límites
-│   ├── repository.py     # SQLite, estadísticas y retención
+│   ├── language.py       # detección de español con Lingua (todos los idiomas)
+│   ├── csv_ingest.py     # validación de CSV, texto pegado y límites
+│   ├── history_export.py # CSV del historial: BOM, anti-fórmulas y streaming
+│   ├── repository.py     # SQLite, estadísticas, revisión y retención
 │   ├── model_card.py     # metadatos y licencia de los modelos
 │   ├── domain.py         # Analysis, Emotion, Sentiment, Urgency
 │   ├── config.py         # Settings con prefijo EMOSCOPE_
 │   └── __main__.py       # entrada local
 ├── frontend/             # Streamlit que consume solo HTTP
-├── templates/            # base.html, index.html
-├── static/app.css        # mesa de triage mobile-first, dark mode, focus-visible
-├── tests/                # 329 pruebas AAA
+├── templates/            # base.html, index.html, confirm_clear.html
+├── static/               # app.css, theme.js y fuentes Atkinson locales
+├── tests/                # 558 pruebas AAA
 ├── specs/                # especificaciones Spec Kit
 ├── data/evaluation/      # muestra sintética etiquetada (60 filas)
 ├── docs/                 # Model Card, contrato, auditoría, MLflow, PDF/Word M2
@@ -139,8 +149,15 @@ EmoScope/
   - `Analysis` es inmutable (`frozen=True`) y valida id, texto, scores y `urgent`.
   - Los scores siempre están en `[0, 1]`; un booleano no es un score válido.
   - La urgencia es determinista y explicable: nunca se infiere “porque sí”.
-  - El texto persistido se enmascara salvo que `EMOSCOPE_REDACT_PII=false`.
+  - El texto persistido se enmascara salvo que `EMOSCOPE_REDACT_PII=false`:
+    correos, teléfonos, direcciones, cédulas con puntos/espacios/sin separadores y
+    nombres tras «soy», «me llamo» o «mi nombre es». Las cifras de precio, hora o
+    espera no se ocultan cuando el contexto lo indica.
   - El repositorio no guarda CSV ni archivos originales.
+  - La validación de idioma ocurre en el servicio, antes de la inferencia. Lingua
+    compara todos sus idiomas y solo se rechaza cuando otro idioma se detecta con
+    claridad; los marcadores léxicos de español protegen préstamos como «el
+    delivery». Los textos rechazados no se guardan ni alteran estadísticas.
 - **Prohibido:** lógica de negocio en templates, acceso a SQLite desde la API,
   secretos o datos reales en Git, y descargar modelos durante las pruebas.
 
@@ -194,6 +211,17 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 2026-12-11 | Lingua con todos los idiomas y carga perezosa | Evita aceptar alemán, ruso, japonés u otros; los marcadores de español protegen anglicismos y el RSS se mantiene contenido |
+| 2026-12-11 | Tema claro/oscuro/sistema persistido en `localStorage` | Accesibilidad y preferencia del usuario; `theme.js` aplica el tema antes del render para evitar destellos |
+| 2026-12-11 | Atkinson Hyperlegible 400/700 con fuentes locales | Legibilidad de baja visión y cero dependencia de CDN; el cuerpo usa Atkinson y los títulos conservan la serif editorial |
+| 2026-12-11 | Cabeceras CSP/anti-clickjacking y validación de `Origin` | Defensa en profundidad para la UI local; `/docs` omite CSP por el CDN de Swagger |
+| 2026-12-11 | Exportación CSV en streaming y re-redacción de PII | Evita duplicar el historial en memoria y cubre registros antiguos |
+| 2026-12-10 | Exportación CSV solo-UI con BOM UTF-8 y anti-fórmulas | Excel abre tildes y eñes; se exporta todo el historial enmascarado y se prefijan las celdas peligrosas sin cambiar el contrato v1 |
+| 2026-12-10 | Estado «revisado» solo en la UI, con migración aditiva | Permite triage pendiente/revisado sin cambiar el contrato v1; `ALTER TABLE` deja los registros antiguos como pendientes |
+| 2026-12-10 | Pegado de varios comentarios reutiliza la ingesta del lote | Cada línea es un comentario con id automático y las mismas validaciones, límites y enmascarado de PII que el CSV; ruta de UI, sin cambiar el contrato |
+| 2026-12-10 | Gráficos del historial en SVG/CSS sin librerías ni JS obligatorio | Dona y barra legibles y accesibles, con leyenda textual y sin dependencias nuevas; el contrato no cambia |
+| 2026-12-10 | Borrado del historial solo por POST con token CSRF | Evita acciones destructivas por GET y bloquea disparos desde otra página |
+| 2026-12-10 | Validación de idioma con `lingua` en el servicio | Rechaza solo otros idiomas claros; cubre web, API, CSV y ambos modos |
 | 2026-12-07 | `uv` como gestor único | Reproducibilidad; prohibido `pip`/`requirements.txt` |
 | 2026-12-07 | Ruff + ty + pre-commit | Calidad automatizada y tipos verificables |
 | 2026-12-07 | Conventional Commits | Historial legible y automatizable |
@@ -227,8 +255,15 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 - **Sesgo de dominio:** los modelos se entrenaron con tuits, no con PQRS; se evalúa
   en una muestra de clientes y se reportan errores.
 - **Falsos negativos urgentes:** la regla prioriza recall; siempre hay revisión humana.
-- **PII:** se enmascara antes de guardar; no se suben CSV reales.
-- **Retención:** 90 días por defecto; borrado manual disponible.
+- **PII:** se enmascara antes de guardar y se vuelve a redactar al exportar; no
+  se suben CSV reales. Nombres sin marcador, alias y direcciones sin palabra
+  clave siguen fuera de cobertura.
+- **Cabeceras:** `/docs` no aplica CSP porque Swagger UI usa un CDN; si se exige
+  CSP estricta también allí, hay que autoalojar Swagger UI.
+- **Docker:** el CI construye la imagen, pero la verificación local requiere un
+  daemon Docker disponible.
+- **Retención:** 90 días por defecto; borrado manual desde la UI vía POST con
+  confirmación y token CSRF. No se borran archivos ni la muestra de evaluación.
 - **Reproducibilidad:** commits de modelos y `uv.lock` fijados; `model_version` en
   cada análisis.
 - **Auditoría:** Model Card versionada, PR con evidencia y decisión registrada aquí.

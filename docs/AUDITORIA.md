@@ -3,6 +3,9 @@
 **Fecha:** 2026-12-08 · **Alcance:** API FastAPI, frontend, contrato, pruebas y
 herramientas de agente. Sin cambios en el repositorio remoto.
 
+> La revisión de seguridad, cabeceras, idioma, PII y evidencia de 2026-12-11 está
+> en [`AUDITORIA_FORENSE.md`](./AUDITORIA_FORENSE.md).
+
 ## 1. Auditoría del estándar (jan-project-standard)
 
 Comando no destructivo:
@@ -62,7 +65,7 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 
 ## 4. Pruebas y evidencia
 
-- **329 pruebas** en verde (`make check`).
+- **558 pruebas** en verde (`make check`).
 - 15 pruebas nuevas de contrato/lifespan en `tests/test_contract.py`.
 - `make audit` verifica estructura, rutas OpenAPI y 200+ pruebas.
 - `make contract` regenera el JSON sin edición manual.
@@ -86,7 +89,7 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 - Experimento `emoscope-urgency-v1` con **3 runs comparables** sobre 60 comentarios sintéticos.
 - Parámetros, métricas, predicciones, matrices de confusión, subgrupos y dataset registrados.
 - Candidato `sensible-055` registrado como `emoscope-analyzer` versión 1, alias `candidate`.
-- `predictions.csv` guarda el texto después de `redact_pii`; no se versionan correos, teléfonos ni cédulas.
+- `predictions.csv` guarda el texto después de `redact_pii`; no se versionan correos, teléfonos, nombres, direcciones ni cédulas.
 - La UI lee `/api/v1/experiments`; no accede al sistema de archivos ni importa MLflow.
 - El candidato tiene recall urgente 0,824 y no cumple el objetivo 0,85; se queda en
   `candidate`, no en `production`.

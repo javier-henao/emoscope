@@ -113,7 +113,7 @@ La línea base de negocio es una hipótesis a validar; las métricas de modelo s
 | Sentimiento y emoción | Comparar dos modelos | Generación de texto o LLM generativo |
 | Regla de urgencia y motivo | Tendencias por semana | Integración en vivo con redes sociales |
 | Historial SQLite y estadísticas | Alertas por correo/Slack | Multiusuario, login y multi-tenant |
-| UI mobile-first responsive | Modo oscuro explícito | App móvil nativa |
+| UI mobile-first responsive | Tema claro/oscuro/sistema persistido | App móvil nativa |
 | Docker, CI y 200+ pruebas | Panel de calibración | Producción comercial con licencia TASS |
 | Model Card, licencia y límites | Pequeño conjunto de evaluación | Idiomas distintos al español |
 
@@ -198,8 +198,11 @@ Los errores de entrada devuelven 422 (400 en alias legados); un archivo mayor a 
 
 ## 3.6 Privacidad y seguridad
 
-- El texto se analiza en memoria y se guarda con correos, teléfonos y cédulas enmascarados.
+- El texto se analiza en memoria y se guarda con correos, teléfonos, nombres, direcciones y cédulas enmascarados (con puntos, espacios o sin separadores).
+- La exportación CSV vuelve a aplicar el enmascarado para cubrir registros antiguos y se genera en streaming desde SQLite.
+- El enmascarado no oculta precios, horas ni tiempos de espera cuando el contexto lo indica; los nombres sin marcador, alias y direcciones sin palabra clave quedan fuera de cobertura.
 - No se envían comentarios a un servicio externo; el modo real descarga pesos desde Hugging Face y ejecuta en CPU.
+- La validación de idioma usa todos los idiomas de Lingua con carga perezosa; los marcadores léxicos de español evitan rechazar préstamos como «el delivery».
 - No se guardan archivos CSV; solo se procesan sus filas.
 - No hay secretos en el repositorio; `.env` está ignorado.
 - El repositorio no contiene comentarios reales; las pruebas usan datos sintéticos.
@@ -208,6 +211,8 @@ Los errores de entrada devuelven 422 (400 en alias legados); un archivo mayor a 
 ## 3.7 Controles de seguridad
 
 - **Entrada:** límites de longitud, UTF-8 estricto, rechazo de NUL y duplicados; el CSV se procesa en memoria.
+- **Navegador:** CSP con `script-src 'self'`, `X-Frame-Options: DENY`, `Referrer-Policy`, `no-store` en HTML/API y validación de `Origin` en formularios.
+- **Acciones destructivas:** POST + token CSRF, cookie `HttpOnly`/`SameSite=Strict` y confirmación previa.
 - **Ejecución:** modo `demo` sin descargas; modo real local en CPU, sin enviar comentarios a terceros.
 - **Cadena de suministro:** `uv.lock`, Dependabot y CI; commits de los modelos fijados y pesos fuera de Git.
 - **Uso:** aviso de licencia visible, retención de 90 días y revisión humana antes de cualquier acción.
@@ -347,7 +352,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 | Licencia no comercial/TASS | Alta | Alto | Aviso académico; si el docente exige MIT/Apache, cambiar de modelo | Javier | Sprint 1 |
 | Sesgo de dominio (tuits vs clientes) | Alta | Alto | Evaluar en muestra de clientes; reportar subgrupos y errores; revisión humana | Jorge | Sprint 4 |
 | Falso negativo en queja urgente | Media | Alto | Recall >= 0,85; umbral conservador; revisión humana | Jorge | Sprint 2 |
-| PII en comentarios | Media | Alto | Enmascarar correos/teléfonos/cédulas; no guardar CSV; retención 90 días | Daniela | Sprint 1 |
+| PII en comentarios | Media | Alto | Enmascarar correos, teléfonos, nombres, direcciones y cédulas; no guardar CSV; retención 90 días | Daniela | Sprint 1 |
 | Dos modelos consumen RAM | Media | Medio | Cargar una vez; CPU; límite de lote; 4 GB RAM | Javier | Sprint 2 |
 | Retraso de datos/entrevistas | Media | Alto | Gate 0; muestra sintética para pruebas; declarar métricas no verificadas | Javier | Sprint 1 |
 | Streamlit/mobile-first | Baja | Medio | UI server-side mobile-first; pruebas 320/375; no depender de Streamlit | Daniela | Sprint 3 |
@@ -357,7 +362,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 
 - **Human-in-the-loop:** el sistema prioriza, no sanciona ni responde automáticamente.
 - **Transparencia:** se muestra el motivo de urgencia, la versión del modelo y la limitación de dominio.
-- **Minimización:** solo se guarda el texto redactado; no se guardan CSV ni archivos originales.
+- **Minimización:** solo se guarda el texto redactado; no se guardan CSV ni archivos originales. El redactor prioriza precisión contextual: distingue cédulas de precios, horas y esperas, pero no detecta nombres sin marcador, alias ni direcciones sin palabra clave.
 - **Consentimiento:** si se usan comentarios reales, se anonimizan y se cuenta con autorización; en el repo solo hay datos sintéticos.
 - **No comercial:** la licencia de los pesos se respeta; el proyecto no se vende ni se despliega en una empresa sin autorización.
 - **Sesgos:** se reportan errores por emoción, sentimiento y subgrupo; no se afirma que el modelo sea justo.
@@ -374,7 +379,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 ## 7.1 Repositorio y evidencias
 
 - Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
-- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **329** (`pytest --collect-only`); contrato en `docs/openapi.json`.
+- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **558** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.
 - MLflow: 3 runs en `docs/MLFLOW.md`; candidato `sensible-055` registrado como `emoscope-analyzer@candidate`, con recall 0,824 (no alcanza 0,85).

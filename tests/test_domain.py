@@ -73,6 +73,19 @@ class TestAnalysis:
         with pytest.raises(ValueError, match="urgent"):
             Analysis("a", "texto", Sentiment.NEU, 0.5, Emotion.OTHERS, 0.5, "sí")
 
+    def test_validates_reviewed_bool(self):
+        with pytest.raises(ValueError, match="reviewed"):
+            Analysis(
+                "a",
+                "texto",
+                Sentiment.NEU,
+                0.5,
+                Emotion.OTHERS,
+                0.5,
+                False,
+                reviewed="sí",
+            )
+
     @pytest.mark.parametrize("score", [-0.01, 1.01])
     def test_validates_sentiment_score_range(self, score):
         with pytest.raises(ValueError, match="sentiment_score"):
@@ -108,3 +121,4 @@ class TestAnalysis:
         analysis = Analysis("a", "texto", Sentiment.NEU, 0.5, Emotion.OTHERS, 0.5, False)
         assert analysis.urgency_reason == ""
         assert analysis.model_version == ""
+        assert analysis.reviewed is False

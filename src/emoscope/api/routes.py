@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import csv
 import json
+import secrets
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, TypedDict
 
-from fastapi import APIRouter, File, Form, Query, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
 from emoscope.api.contracts import (
@@ -22,9 +23,22 @@ from emoscope.api.contracts import (
     StatsResponse,
 )
 from emoscope.api.errors import ApiError, invalid_input, payload_too_large
-from emoscope.csv_ingest import CsvRow, CsvValidationError, parse_csv
+from emoscope.csv_ingest import (
+    CsvRow,
+    CsvValidationError,
+    parse_csv,
+    parse_pasted_comments,
+)
 from emoscope.domain import Analysis
+from emoscope.history_export import (
+    content_disposition,
+    default_export_filename,
+    iter_history_csv,
+    resolve_export_filter,
+    sanitize_filename,
+)
 from emoscope.model_card import MODEL_CARDS, license_notice
+from emoscope.repository import RepositoryStats
 from emoscope.service import EmoScopeService
 
 BASE_DIR = Path(__file__).resolve().parents[3]
@@ -33,23 +47,202 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 router = APIRouter()
 
+CSRF_COOKIE = "emoscope_csrf"
+CSRF_FIELD = "csrf_token"
+CSRF_MAX_AGE = 600
+UI_QUEUE_LIMIT = 50
+CLEAR_SCOPES = {"all", "reviewed"}
+
 
 def _service(request: Request) -> EmoScopeService:
     return request.app.state.service
 
 
+def _new_csrf_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def _set_csrf_cookie(response: Response, token: str) -> None:
+    """Asocia el token al navegador con cookie estricta de mismo sitio."""
+    response.set_cookie(
+        CSRF_COOKIE,
+        token,
+        max_age=CSRF_MAX_AGE,
+        httponly=True,
+        samesite="strict",
+        path="/",
+    )
+
+
+def _valid_csrf(request: Request, token: str) -> bool:
+    stored = request.cookies.get(CSRF_COOKIE, "")
+    return bool(stored and token) and secrets.compare_digest(stored, token)
+
+
+SENTIMENT_ORDER = ("POS", "NEU", "NEG")
+SENTIMENT_LABELS = {"POS": "Positivo", "NEU": "Neutro", "NEG": "Negativo"}
+
+
+class ChartSlice(TypedDict):
+    """Cantidad y porcentaje de una categoría de la dona."""
+
+    count: int
+    percent: float
+
+
+class ChartSegment(TypedDict):
+    """Segmento etiquetado de la barra de sentimiento."""
+
+    key: str
+    label: str
+    count: int
+    percent: float
+
+
+class ChartContext(TypedDict):
+    """Datos de presentación de los gráficos del historial."""
+
+    has_data: bool
+    total: int
+    urgent: ChartSlice
+    normal: ChartSlice
+    sentiment: list[ChartSegment]
+
+
+def _percent(part: int, total: int) -> float:
+    """Convierte un conteo en porcentaje seguro ante un total vacío."""
+    return round(part / total * 100, 1) if total else 0.0
+
+
+def _distribute_percentages(counts: list[int], total: int) -> list[float]:
+    """Redondea una serie a un decimal ajustando el residual para sumar 100."""
+    if total <= 0 or not any(counts):
+        return [0.0 for _ in counts]
+    percentages = [_percent(count, total) for count in counts]
+    residual = round(100.0 - sum(percentages), 1)
+    if residual:
+        largest = max(range(len(counts)), key=lambda position: counts[position])
+        percentages[largest] = round(percentages[largest] + residual, 1)
+    return percentages
+
+
+def chart_context(stats: RepositoryStats) -> ChartContext:
+    """Deriva conteos y porcentajes para la dona y la barra de sentimiento."""
+    total = stats.total
+    urgent = stats.urgent
+    normal = max(total - urgent, 0)
+    sentiment_counts = [stats.by_sentiment.get(key, 0) for key in SENTIMENT_ORDER]
+    sentiment_percentages = _distribute_percentages(sentiment_counts, total)
+    sentiment: list[ChartSegment] = []
+    for key, count, percent in zip(
+        SENTIMENT_ORDER,
+        sentiment_counts,
+        sentiment_percentages,
+        strict=True,
+    ):
+        sentiment.append(
+            {
+                "key": key,
+                "label": SENTIMENT_LABELS[key],
+                "count": count,
+                "percent": percent,
+            }
+        )
+    return {
+        "has_data": total > 0,
+        "total": total,
+        "urgent": {"count": urgent, "percent": _percent(urgent, total)},
+        "normal": {"count": normal, "percent": _percent(normal, total)},
+        "sentiment": sentiment,
+    }
+
+
 def _context(request: Request, service: EmoScopeService, **extra: object) -> dict[str, object]:
     settings = request.app.state.settings
+    stats = service.stats()
+    pending_stats = service.stats(reviewed=False)
     return {
         "request": request,
         "app_name": settings.app_name,
         "model_mode": settings.model_mode,
         "model_cards": MODEL_CARDS,
         "license_notice": license_notice(),
-        "stats": service.stats().to_dict(),
-        "recent": service.recent(limit=12),
+        "stats": stats.to_dict(),
+        "pending_stats": pending_stats.to_dict(),
+        "reviewed_count": max(stats.total - pending_stats.total, 0),
+        "charts": chart_context(stats),
+        "recent": service.recent(limit=UI_QUEUE_LIMIT),
+        "export_default_filename": default_export_filename(),
         **extra,
     }
+
+
+def _render_dashboard(
+    request: Request,
+    service: EmoScopeService,
+    *,
+    status_code: int = 200,
+    **extra: object,
+) -> HTMLResponse:
+    """Renderiza el tablero asegurando un token CSRF válido en cookie y formularios."""
+    token = request.cookies.get(CSRF_COOKIE) or _new_csrf_token()
+    context = _context(
+        request,
+        service,
+        csrf_token=token,
+        csrf_field=CSRF_FIELD,
+        **extra,
+    )
+    response = templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context=context,
+        status_code=status_code,
+    )
+    _set_csrf_cookie(response, token)
+    return response
+
+
+def _normalize_clear_scope(value: str | None) -> str:
+    """Normaliza el alcance de borrado; cualquier valor desconocido cae en todo."""
+    scope = (value or "").strip().lower()
+    return scope if scope in CLEAR_SCOPES else "all"
+
+
+def _clear_count(service: EmoScopeService, scope: str) -> int:
+    """Cuenta los registros que se eliminarían para el alcance solicitado."""
+    stats = service.stats()
+    if scope == "reviewed":
+        return max(stats.total - service.stats(reviewed=False).total, 0)
+    return stats.total
+
+
+def _render_clear_confirmation(
+    request: Request,
+    service: EmoScopeService,
+    scope: str,
+    *,
+    status_code: int = 200,
+    error: str | None = None,
+) -> HTMLResponse:
+    """Renderiza la confirmación de borrado con un token CSRF nuevo."""
+    token = _new_csrf_token()
+    response = templates.TemplateResponse(
+        request=request,
+        name="confirm_clear.html",
+        context=_context(
+            request,
+            service,
+            csrf_token=token,
+            csrf_field=CSRF_FIELD,
+            clear_scope=scope,
+            clear_count=_clear_count(service, scope),
+            error=error,
+        ),
+        status_code=status_code,
+    )
+    _set_csrf_cookie(response, token)
+    return response
 
 
 def _prediction(
@@ -84,8 +277,46 @@ async def _rows_from_upload(file: UploadFile, request: Request) -> list[CsvRow]:
 def index(request: Request) -> HTMLResponse:
     """Renderiza el tablero principal."""
     service = _service(request)
-    return templates.TemplateResponse(
-        request=request, name="index.html", context=_context(request, service)
+    history = request.query_params.get("history")
+    return _render_dashboard(
+        request,
+        service,
+        history_cleared=history == "cleared",
+        history_reviewed=history == "reviewed",
+        history_reviewed_cleared=history == "reviewed_cleared",
+    )
+
+
+@router.get("/history/export.csv", include_in_schema=False)
+def export_history_csv(request: Request) -> Response:
+    """Descarga el historial filtrado o completo como CSV seguro para Excel."""
+    service = _service(request)
+    scope = request.query_params.get("scope", "filter").strip().lower()
+    if scope == "all":
+        records = service.iter_export_history()
+        filter_key = "todos"
+    else:
+        selected = resolve_export_filter(
+            request.query_params.get("queue-filter") or request.query_params.get("filter")
+        )
+        records = service.iter_export_history(
+            urgent=selected.urgent,
+            reviewed=selected.reviewed,
+            sentiment=selected.sentiment,
+        )
+        filter_key = selected.key
+    filename = sanitize_filename(
+        request.query_params.get("filename"),
+        default_export_filename(filter_key),
+    )
+    return StreamingResponse(
+        iter_history_csv(records),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": content_disposition(filename),
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 
@@ -96,17 +327,8 @@ def analyze_form(request: Request, text: Annotated[str, Form()]) -> HTMLResponse
     try:
         result = service.analyze_text(text)
     except ValueError as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="index.html",
-            context=_context(request, service, error=str(exc)),
-            status_code=400,
-        )
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context=_context(request, service, result=result),
-    )
+        return _render_dashboard(request, service, status_code=400, error=str(exc))
+    return _render_dashboard(request, service, result=result)
 
 
 @router.post("/batch", response_class=HTMLResponse, include_in_schema=False)
@@ -117,24 +339,110 @@ async def batch_form(request: Request, file: Annotated[UploadFile, File()]) -> H
         rows = await _rows_from_upload(file, request)
         results = service.analyze_rows(rows)
     except (CsvValidationError, ValueError) as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="index.html",
-            context=_context(request, service, error=str(exc)),
-            status_code=400,
-        )
+        return _render_dashboard(request, service, status_code=400, error=str(exc))
     except ApiError as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="index.html",
-            context=_context(request, service, error=exc.detail),
-            status_code=exc.status_code,
+        return _render_dashboard(request, service, status_code=exc.status_code, error=exc.detail)
+    return _render_dashboard(request, service, batch=results)
+
+
+@router.post("/paste", response_class=HTMLResponse, include_in_schema=False)
+def paste_form(request: Request, comments: Annotated[str, Form()]) -> HTMLResponse:
+    """Procesa varios comentarios pegados, uno por línea."""
+    service = _service(request)
+    settings = request.app.state.settings
+    try:
+        rows = parse_pasted_comments(
+            comments,
+            max_rows=settings.max_batch_rows,
+            max_text_length=settings.max_text_length,
         )
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context=_context(request, service, batch=results),
+        results = service.analyze_rows(rows)
+    except (CsvValidationError, ValueError) as exc:
+        return _render_dashboard(request, service, status_code=400, error=str(exc))
+    except ApiError as exc:
+        return _render_dashboard(request, service, status_code=exc.status_code, error=exc.detail)
+    return _render_dashboard(request, service, batch=results)
+
+
+@router.post("/history/review", response_class=HTMLResponse, include_in_schema=False)
+def review_history(
+    request: Request,
+    analysis_id: Annotated[str, Form()],
+    reviewed: Annotated[str, Form()] = "1",
+    csrf_token: Annotated[str, Form()] = "",
+) -> Response:
+    """Marca o desmarca un análisis como revisado."""
+    service = _service(request)
+    if not _valid_csrf(request, csrf_token):
+        return _render_dashboard(
+            request,
+            service,
+            status_code=403,
+            error="La solicitud no es válida o expiró. Inténtalo de nuevo.",
+        )
+    target = reviewed.strip().lower() in {"1", "true", "si", "sí", "on"}
+    if not service.set_reviewed(analysis_id, target):
+        return _render_dashboard(
+            request,
+            service,
+            status_code=404,
+            error="El análisis no existe o ya fue borrado.",
+        )
+    return RedirectResponse(url="/?history=reviewed", status_code=303)
+
+
+@router.get(
+    "/history/clear/confirm",
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+def clear_history_confirm(
+    request: Request,
+    scope: Annotated[str, Query()] = "all",
+) -> HTMLResponse:
+    """Muestra la confirmación del alcance de borrado solicitado."""
+    service = _service(request)
+    return _render_clear_confirmation(
+        request,
+        service,
+        _normalize_clear_scope(scope),
     )
+
+
+@router.post("/history/clear", response_class=HTMLResponse, include_in_schema=False)
+def clear_history(
+    request: Request,
+    csrf_token: Annotated[str, Form()] = "",
+    scope: Annotated[str, Form()] = "all",
+) -> Response:
+    """Borra revisados o todo el historial con POST y CSRF validados."""
+    service = _service(request)
+    selected = (scope or "").strip().lower()
+    if selected not in CLEAR_SCOPES:
+        return _render_clear_confirmation(
+            request,
+            service,
+            "all",
+            status_code=400,
+            error="La acción de borrado solicitada no es válida.",
+        )
+    if not _valid_csrf(request, csrf_token):
+        return _render_clear_confirmation(
+            request,
+            service,
+            selected,
+            status_code=403,
+            error="La solicitud no es válida o expiró. Inténtalo de nuevo.",
+        )
+    if selected == "reviewed":
+        service.clear_reviewed()
+        location = "/?history=reviewed_cleared"
+    else:
+        service.clear_history()
+        location = "/?history=cleared"
+    response = RedirectResponse(url=location, status_code=303)
+    response.delete_cookie(CSRF_COOKIE, path="/")
+    return response
 
 
 # ---------------------------------------------------------------------------

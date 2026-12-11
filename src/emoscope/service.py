@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
 
 from emoscope.config import Settings
 from emoscope.csv_ingest import CsvRow
 from emoscope.domain import Analysis
 from emoscope.inference import TextAnalyzer
+from emoscope.language import SPANISH_ERROR, ensure_spanish, is_spanish
 from emoscope.privacy import redact_pii
-from emoscope.repository import AnalysisRepository, RepositoryStats
+from emoscope.repository import AnalysisRepository, RepositoryStats, StoredAnalysis
 from emoscope.urgent import decide_urgency
 
 
@@ -37,6 +39,7 @@ class EmoScopeService:
             raise ValueError(
                 f"El texto supera el máximo de {self.settings.max_text_length} caracteres"
             )
+        ensure_spanish(clean)
         if analysis_id is not None:
             if not isinstance(analysis_id, str) or not analysis_id.strip():
                 raise ValueError("El id no puede estar vacío")
@@ -73,10 +76,55 @@ class EmoScopeService:
             raise ValueError("No hay filas para analizar")
         if len(rows) > self.settings.max_batch_rows:
             raise ValueError(f"El lote supera el máximo de {self.settings.max_batch_rows} filas")
+        rejected = [row.id for row in rows if not is_spanish(row.text)]
+        if rejected:
+            raise ValueError(f"{SPANISH_ERROR} Filas rechazadas: {', '.join(rejected)}.")
         return [self.analyze_text(row.text, analysis_id=row.id) for row in rows]
 
-    def recent(self, *, limit: int = 20, urgent: bool | None = None) -> list[Analysis]:
-        return self.repository.list_recent(limit=limit, urgent=urgent)
+    def recent(
+        self,
+        *,
+        limit: int = 20,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+    ) -> list[Analysis]:
+        return self.repository.list_recent(limit=limit, urgent=urgent, reviewed=reviewed)
 
-    def stats(self) -> RepositoryStats:
-        return self.repository.stats()
+    def stats(self, *, reviewed: bool | None = None) -> RepositoryStats:
+        return self.repository.stats(reviewed=reviewed)
+
+    def set_reviewed(self, analysis_id: str, reviewed: bool) -> bool:
+        """Marca o desmarca un análisis; devuelve si existía."""
+        return self.repository.set_reviewed(analysis_id, reviewed)
+
+    def export_history(
+        self,
+        *,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+        sentiment: str | None = None,
+    ) -> list[StoredAnalysis]:
+        """Devuelve el historial persistido, opcionalmente filtrado, para exportarlo."""
+        return self.repository.list_all(urgent=urgent, reviewed=reviewed, sentiment=sentiment)
+
+    def iter_export_history(
+        self,
+        *,
+        urgent: bool | None = None,
+        reviewed: bool | None = None,
+        sentiment: str | None = None,
+    ) -> Iterator[StoredAnalysis]:
+        """Itera el historial para exportarlo sin cargarlo completo en memoria."""
+        return self.repository.iter_all(
+            urgent=urgent,
+            reviewed=reviewed,
+            sentiment=sentiment,
+        )
+
+    def clear_reviewed(self) -> int:
+        """Borra solo los análisis revisados y conserva los pendientes."""
+        return self.repository.delete_reviewed()
+
+    def clear_history(self) -> None:
+        """Borra todos los análisis guardados y deja las estadísticas en cero."""
+        self.repository.clear()

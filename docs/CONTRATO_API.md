@@ -40,7 +40,61 @@ flowchart LR
 | `POST` | `/api/batch` | Alias legado | Deprecado |
 | `GET` | `/health`, `/api/stats`, `/api/analyses` | Compatibilidad | Deprecado |
 | `GET` | `/` | UI server-side | UI |
+| `GET` | `/history/clear/confirm` | Confirmación de borrado (no borra) | UI |
+| `POST` | `/history/clear` | Borra todo el historial con token CSRF | UI |
+| `POST` | `/paste` | Analiza comentarios pegados (uno por línea) | UI |
+| `POST` | `/history/review` | Marca o desmarca un análisis como revisado | UI |
+| `GET` | `/history/export.csv` | Descarga todo el historial en CSV | UI |
 | `GET` | `/docs` | Swagger UI | Documentación |
+
+### Borrado del historial (solo UI)
+
+Borrar el historial es una acción de la interfaz Jinja, **no** un endpoint del
+contrato v1: no aparece en `docs/openapi.json` ni lo consume el cliente Streamlit.
+
+- `GET /history/clear/confirm` solo muestra la confirmación y entrega un token
+  CSRF en campo oculto; no modifica datos.
+- `POST /history/clear` exige el token y una cookie `HttpOnly` con
+  `SameSite=Strict`. Si falta o no coincide, responde `403` y no borra nada.
+- Un borrado válido elimina todas las filas de `analyses`, deja los contadores en
+  cero y redirige con `303` a `/?history=cleared`.
+- No se borran archivos del proyecto ni la muestra `data/evaluation/`.
+
+### Revisión del historial (solo UI)
+
+Marcar un análisis como revisado, o deshacerlo, es una acción de la interfaz
+Jinja, **no** un endpoint del contrato v1: no aparece en `docs/openapi.json`.
+
+- `POST /history/review` recibe `analysis_id`, `reviewed` (`1`/`0`) y el token
+  CSRF; usa la misma cookie `HttpOnly` con `SameSite=Strict` que el borrado.
+- Sin token válido responde `403`; un id inexistente responde `404`.
+- El estado `reviewed` es local para la UI: `GET /api/v1/stats` conserva sus
+  agregados de todos los análisis y `GET /api/v1/analyses` no lo expone.
+- La UI muestra en el contador solo los urgentes pendientes y ordena primero los
+  pendientes urgentes.
+- En bases existentes, la columna `reviewed` se agrega con `DEFAULT 0`, por lo
+  que los registros antiguos quedan pendientes.
+
+### Exportación del historial (solo UI)
+
+`GET /history/export.csv` descarga **todo** el historial como CSV. Es una ruta de
+la interfaz Jinja, no un endpoint del contrato v1: no aparece en
+`docs/openapi.json`.
+
+- Columnas: `id`, `fecha`, `texto`, `sentimiento`, `emoción`, `urgente`, `motivo`
+  y `revisado`, del registro más reciente al más antiguo.
+- `texto` es el valor persistido, ya enmascarado antes de guardar; el original no
+  se almacena ni se exporta. Al exportar se vuelve a aplicar `redact_pii` para
+  cubrir registros antiguos creados antes de ampliar la cobertura.
+- Etiquetas en español (`Positivo`, `Enojo`, ...) y `Sí`/`No` para urgencia y
+  revisión. `fecha` conserva el ISO 8601 UTC almacenado.
+- UTF-8 con BOM y fin de línea `\r\n` para que Excel muestre tildes y eñes.
+- Las celdas que empiezan por `=`, `+`, `-`, `@`, tabulador o retorno se prefijan
+  con `'` para neutralizar fórmulas.
+- Sin datos, el CSV contiene solo la cabecera y la página muestra “Aún no hay
+  datos para exportar.”.
+- La respuesta se genera en streaming desde SQLite y usa `Cache-Control:
+  no-store`; al ser una descarga GET de solo lectura no requiere token CSRF.
 
 ## 3. Predicción individual
 
@@ -73,8 +127,24 @@ Content-Type: application/json
 Reglas:
 
 - `text` es obligatorio, máximo **2.000 caracteres**.
+- El texto debe estar en **español**. Se acepta español informal, con errores o
+  con anglicismos frecuentes; solo se rechaza cuando otro idioma se detecta con
+  claridad. Lingua compara **todos** sus idiomas y usa carga perezosa; además de
+  las señales estadísticas, se reconocen marcadores léxicos de español para no
+  rechazar préstamos como «el delivery llegó tarde». El rechazo devuelve `422`
+  con `code="invalid_input"` y el mensaje
+  `Solo se aceptan comentarios en español.`
 - `id` es opcional, máximo **64 caracteres**; si se repite, actualiza el registro.
-- El texto se enmascara antes de persistir.
+- El texto se enmascara antes de persistir, tanto en el comentario individual como
+  en el lote CSV y en los alias de API.
+- Se enmascaran correos, teléfonos, cédulas (con puntos, espacios o sin separadores),
+  direcciones que empiezan con Calle/Carrera/Cra/Cl/Av/Transversal/Diagonal y nombres
+  que siguen a «soy», «me llamo» o «mi nombre es».
+- No se ocultan cifras de precio, hora o espera cuando el contexto lo indica
+  (`$`, `precio`, `pesos`, `minutos`, `horas`); un número aislado con forma de cédula
+  aún puede ser ambiguo.
+- Límites: no se detectan nombres sin marcador o en minúscula, alias, direcciones sin
+  palabra clave o sin número, ni documentos alfanuméricos.
 - `urgent` es una recomendación; la decisión final es humana.
 
 ## 4. Lote CSV
@@ -89,6 +159,12 @@ file=@comentarios.csv
 El CSV debe tener encabezados `id,text` (orden indistinto), UTF-8 y máximo
 **500 filas**. El archivo no se guarda; se procesan sus filas y se devuelve una
 lista de predicciones.
+
+Cada fila se valida como un comentario individual. Si alguna fila no está en
+español, la petición se rechaza completa con el mismo `code="invalid_input"`
+(422 en v1, 400 en alias legados) y un mensaje que incluye los `id` rechazados,
+por ejemplo `Solo se aceptan comentarios en español. Filas rechazadas: 2, 5.`
+Las filas rechazadas no se guardan en el historial ni alteran las estadísticas.
 
 ## 5. Evidencia de experimentos
 
@@ -128,7 +204,7 @@ GET /api/v1/health
 |---|---|---|
 | `200` | Predicción correcta | `PredictionResponse` |
 | `413` | Archivo mayor a 10 MB | `{"detail","code":"payload_too_large"}` |
-| `422` | Esquema inválido, texto vacío o CSV inválido | `{"detail","code":"invalid_input"}` |
+| `422` | Esquema inválido, texto vacío, idioma distinto al español o CSV inválido | `{"detail","code":"invalid_input"}` |
 | `503` | Pesos/modelo no disponibles | `{"detail","code":"model_unavailable"}` |
 | `500` | Fallo no controlado | Log del servidor; no se expone traza |
 
@@ -136,6 +212,20 @@ Regla: **una entrada inválida nunca devuelve 500**. La validación de esquema y
 de servicio devuelve 422 con `code="invalid_input"`; en los alias legados, un
 texto con espacios puede devolver 400 para no romper clientes antiguos. El
 cliente recibe un mensaje que explica qué corregir.
+
+### Cabeceras de seguridad
+
+Todas las respuestas incluyen `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
+`Permissions-Policy: camera=(), microphone=(), geolocation=()` y
+`Cross-Origin-Opener-Policy: same-origin`. Las páginas HTML y la API añaden
+`Cache-Control: no-store`; la UI y la API añaden una CSP con
+`default-src 'self'`, `script-src 'self'` y `frame-ancestors 'none'`.
+
+`/docs` y `/redoc` omiten la CSP porque Swagger UI carga recursos de un CDN. Los
+formularios de UI validan `Origin`; si el origen no coincide con el host, la
+respuesta es `403` con `code="cross_origin"`. Las acciones destructivas y la
+marca de revisado usan además token CSRF.
 
 ## 7. Versionado
 

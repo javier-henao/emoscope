@@ -7,6 +7,7 @@
   <meta name="description" content="EmoScope clasifica sentimiento y emoción de comentarios en español y prioriza las quejas urgentes para revisión humana.">
   <meta name="theme-color" content="#6b1a2a">
   <title>{% block title %}EmoScope · termómetro emocional{% endblock %}</title>
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
@@ -19,8 +20,16 @@
       </a>
       <nav class="topnav" aria-label="Navegación principal">
         <a href="#analizar">Analizar</a>
-        <a href="#historial">Historial</a>
+        <a href="#historial">Cola</a>
         <a href="/docs">API</a>
+        <label class="theme-control" for="theme-select">
+          <span class="theme-control__label">Tema</span>
+          <select id="theme-select" name="theme" aria-label="Tema de la interfaz">
+            <option value="system">Sistema</option>
+            <option value="light">Claro</option>
+            <option value="dark">Oscuro</option>
+          </select>
+        </label>
         <span class="badge {% if model_mode == 'transformers' %}badge--ok{% else %}badge--demo{% endif %}">
           {% if model_mode == "transformers" %}Modelo real{% else %}Modo demo{% endif %}
         </span>

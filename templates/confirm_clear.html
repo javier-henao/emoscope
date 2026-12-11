@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}EmoScope · Borrar historial{% endblock %}
+{% block content %}
+<section class="panel confirm" aria-labelledby="confirm-title">
+  <div class="panel__head">
+    <p class="kicker">Acción irreversible</p>
+    {% if clear_scope == "reviewed" %}
+      <h1 id="confirm-title">Borrar análisis revisados</h1>
+    {% else %}
+      <h1 id="confirm-title">Borrar todo el historial</h1>
+    {% endif %}
+  </div>
+
+  {% if error %}
+    <p class="alert alert--error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if clear_scope == "reviewed" %}
+    <p class="lead">
+      Se eliminarán {{ clear_count }} análisis marcados como revisados. Los pendientes se conservarán.
+    </p>
+    <p class="help">
+      Antes de borrar, puedes
+      <a href="/history/export.csv?scope=filter&amp;queue-filter=revisados">exportar los revisados a CSV</a>.
+    </p>
+    <div class="confirm__actions">
+      <form method="post" action="/history/clear" class="form confirm__form">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input type="hidden" name="scope" value="reviewed">
+        <button class="btn btn--danger" type="submit">Sí, borrar revisados</button>
+      </form>
+      <a class="btn btn--secondary" href="/#historial">Cancelar</a>
+    </div>
+  {% else %}
+    <p class="alert alert--error" role="alert">
+      <strong>Advertencia:</strong> se eliminará todo el historial guardado. Esta acción no se puede deshacer
+      y los contadores quedarán en cero.
+    </p>
+    <p class="lead">
+      Se eliminarán los {{ clear_count }} análisis guardados en total.
+    </p>
+    <p class="help">
+      Antes de borrar, puedes
+      <a href="/history/export.csv?scope=all">exportar todo el historial a CSV</a>.
+    </p>
+    <p class="help">No se borran archivos del proyecto ni la muestra de evaluación.</p>
+    <div class="confirm__actions">
+      <form method="post" action="/history/clear" class="form confirm__form">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input type="hidden" name="scope" value="all">
+        <button class="btn btn--danger" type="submit">Sí, borrar todo</button>
+      </form>
+      <a class="btn btn--secondary" href="/#historial">Cancelar</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

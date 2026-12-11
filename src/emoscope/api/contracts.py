@@ -18,7 +18,10 @@ class PredictRequest(BaseModel):
     text: str = Field(
         min_length=1,
         max_length=2000,
-        description="Comentario de cliente en español.",
+        description=(
+            "Comentario de cliente en español. Se rechaza con 422 si otro idioma "
+            "se detecta con claridad."
+        ),
         examples=["Llevo 40 minutos en la fila y nadie atiende la caja."],
     )
     id: str | None = Field(

@@ -1,14 +1,19 @@
-"""Ingesta y validación de comentarios por CSV.
+"""Ingesta y validación de comentarios por CSV o pegados.
 
-El contrato es mínimo y explícito: dos columnas obligatorias, ``id`` y ``text``.
-El archivo se decodifica como UTF-8 (con BOM opcional), se rechazan duplicados y
-se aplican límites de filas y de longitud para proteger la demo.
+El contrato del CSV es mínimo y explícito: dos columnas obligatorias, ``id`` y
+``text``. El archivo se decodifica como UTF-8 (con BOM opcional), se rechazan
+duplicados y se aplican límites de filas y de longitud para proteger la demo.
+
+Los comentarios pegados reutilizan las mismas validaciones y ``CsvRow``: cada
+línea es un comentario, las líneas vacías se ignoran y el ``id`` se genera de
+forma automática.
 """
 
 from __future__ import annotations
 
 import csv
 import io
+import uuid
 from dataclasses import dataclass
 
 
@@ -113,4 +118,42 @@ def parse_csv(
 
     if not rows:
         raise CsvValidationError("El CSV no contiene filas de datos")
+    return rows
+
+
+def parse_pasted_comments(
+    data: str,
+    *,
+    max_rows: int = 500,
+    max_text_length: int = 2000,
+) -> list[CsvRow]:
+    """Convierte comentarios pegados (uno por línea) en filas validadas.
+
+    Las líneas vacías o con solo espacios se ignoran. Cada comentario recibe un
+    ``id`` automático y único para no sobrescribir análisis anteriores.
+    """
+    if not isinstance(data, str):
+        raise CsvValidationError("Los comentarios deben ser texto")
+    if max_rows <= 0:
+        raise CsvValidationError("max_rows debe ser positivo")
+    if max_text_length <= 0:
+        raise CsvValidationError("max_text_length debe ser positivo")
+
+    rows: list[CsvRow] = []
+    for line_number, raw in enumerate(data.splitlines(), start=1):
+        text = raw.strip()
+        if not text:
+            continue
+        if len(text) > max_text_length:
+            raise CsvValidationError(
+                f"Línea {line_number}: text supera {max_text_length} caracteres"
+            )
+        if "\x00" in text:
+            raise CsvValidationError(f"Línea {line_number}: contiene un byte NUL")
+        if len(rows) >= max_rows:
+            raise CsvValidationError(f"Los comentarios superan el máximo de {max_rows} filas")
+        rows.append(CsvRow(id=uuid.uuid4().hex, text=text))
+
+    if not rows:
+        raise CsvValidationError("No hay comentarios para analizar")
     return rows
