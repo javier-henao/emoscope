@@ -54,3 +54,11 @@
 | ES-10 | Docker/CI | `.github/workflows/ci.yml` |
 | ES-11 | PDF | `docs/M2_EmoScope_Documento_Tecnico.pdf` |
 | ES-12 | Kanban | `docs/KANBAN.csv` |
+
+## Extensión posterior al M2
+
+Fuera de los 50 puntos del M2; no altera el tablero de 12 tarjetas.
+
+| ID | Historia / ticket | Criterio de aceptación verificable | Pts / h | Depende de | Evidencia |
+|---|---|---|---|---|---|
+| EXT-01 | Radar de Relación (`/relacionamiento`) | Kappa del NPS emocional ≥ 0,60 en la muestra etiquetada; causas solo con n ≥ 10 y Fisher p < 0,05; alerta con Wilson; supuestos rotulados; `make check` verde. | 8 / 32 | ES-04, ES-05, ES-07 | `specs/002-radar-relacion/`, `docs/experiments/nps-proxy/`, `tests/test_insights*.py` |

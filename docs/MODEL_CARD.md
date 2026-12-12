@@ -76,6 +76,23 @@ Estas métricas **no son comparables** con el macro F1 0,560/0,705 del modelo
 RoBERTuito: provienen del léxico demo sobre una muestra sintética. Sirven para
 probar el proceso de experimentación, no para afirmar calidad del modelo real.
 
+### 5.2 NPS emocional (Radar de Relación)
+
+El Radar traduce sentimiento y emoción en postura tipo NPS (promotor, pasivo,
+detractor). Se evaluó su fidelidad frente a las etiquetas humanas de la misma
+muestra (`scripts/evaluate_nps_proxy.py`, detalle en
+[`docs/experiments/nps-proxy/`](./experiments/nps-proxy/)):
+
+| Modelo | Umbral promotor | Exactitud | Kappa de Cohen | Sesgo del índice |
+|---|---:|---:|---:|---:|
+| demo-lexicon-0.1 | 0,60 | 0,967 | 0,950 | +3 pts |
+| demo-lexicon-0.1 | 0,70 | 0,633 | 0,450 | −30 pts |
+
+El umbral 0,60 está calibrado sobre el léxico demo; con RoBERTuito debe repetirse
+el barrido. Esto mide fidelidad, **no** validez externa: no prueba que el NPS
+emocional coincida con la nota 0-10 de un cliente. Esa validación requiere una
+encuesta real cargada en `/relacionamiento`.
+
 ## 6. Sesgos y limitaciones
 
 - Dominio: tuits, no reseñas de clientes; sarcasmo, ironía y lenguaje corporativo.
@@ -90,6 +107,8 @@ probar el proceso de experimentación, no para afirmar calidad del modelo real.
 - La muestra de evaluación es sintética y pequeña (60 casos); no representa la
   distribución real de PQRS.
 - El modelo real no se ha evaluado todavía en este proyecto.
+- El NPS emocional es una estimación desde el texto, no una encuesta NPS; el
+  Radar muestra su margen de error y oculta las causas con menos de 10 comentarios.
 
 ## 7. Hardware y rendimiento
 
@@ -117,4 +136,7 @@ probar el proceso de experimentación, no para afirmar calidad del modelo real.
 - Pérez et al. (2022). *RoBERTuito: a pre-trained language model for social media text in Spanish*. LREC 2022.
 - Plaza del Arco et al. (2020). *EmoEvent: A multilingual emotion corpus based on different events*. LREC 2020.
 - Hugging Face: [emotion](https://huggingface.co/pysentimiento/robertuito-emotion-analysis), [sentiment](https://huggingface.co/pysentimiento/robertuito-sentiment-analysis).
+- Reichheld, F. F. (2003). The one number you need to grow. *Harvard Business Review, 81*(12), 46–54.
+- Landis, J. R., y Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*(1), 159–174.
+- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *JASA, 22*(158), 209–212.
 - TASS 2020: [licencia y datos](http://tass.sepln.org/tass_data/download.php).

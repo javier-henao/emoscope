@@ -41,6 +41,15 @@ EmoScope recibe un comentario de cliente y devuelve:
   `prefers-color-scheme`, sin destello al cargar.
 - **Paginación real:** el historial se navega de 12 en 12 con filtros y orden
   persistentes; analizar redirige al detalle y los lotes al historial.
+- **Radar de Relación (`/relacionamiento`):** capa estratégica para el jefe de
+  experiencia, de solo lectura sobre el historial: NPS emocional estimado
+  (promotores, pasivos y detractores), cuatro segmentos con su jugada de
+  relacionamiento, ciclo cerrado de detractores, palabras que generan dolor o
+  lealtad, tendencia diaria, simulador de valor en riesgo y vista para imprimir.
+  Incluye filtro de periodo (7/30/90 días contra la ventana anterior), alerta de
+  pico de detractores con escalamiento por informe interno y carga de encuestas
+  NPS (`id,text,nps`) para comparar la nota real con el NPS emocional y detectar
+  riesgo oculto (buena nota, palabras de detractor).
 - **Email transaccional con Resend:** informe interno o respuesta al cliente,
   siempre manual, con consentimiento, CSRF, rate limit e idempotencia. No se
   guarda el correo crudo ni el cuerpo; solo metadatos enmascarados.

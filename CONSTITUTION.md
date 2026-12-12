@@ -224,6 +224,9 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 | 2026-12-11 | Atkinson Hyperlegible 400/700 con fuentes locales | Legibilidad de baja visión y cero dependencia de CDN; el cuerpo usa Atkinson y los títulos conservan la serif editorial |
 | 2026-12-11 | Cabeceras CSP/anti-clickjacking y validación de `Origin` | Defensa en profundidad para la UI local; `/docs` omite CSP por el CDN de Swagger |
 | 2026-12-11 | Exportación CSV en streaming y re-redacción de PII | Evita duplicar el historial en memoria y cubre registros antiguos |
+| 2026-12-12 | Radar de Relación como capa aditiva (`insights/`, router y estáticos propios) | Sirve al jefe de experiencia sin tocar inferencia, urgencia ni la tabla `analyses`; las reglas de NPS emocional y de alerta son explícitas y auditables |
+| 2026-12-12 | Nota NPS de encuesta en tabla lateral `nps_scores` | Cruza nota declarada con emoción escrita para detectar riesgo oculto; se poda cuando el análisis ya no existe |
+| 2026-12-12 | Las cifras del Radar muestran su incertidumbre: margen del índice, alerta con intervalo de Wilson y causas con prueba exacta de Fisher (n ≥ 10); el NPS emocional se evalúa con kappa de Cohen. | Evitar conclusiones sobre muestras pequeñas y presentar el proxy como estimación, no como NPS. |
 | 2026-12-10 | Exportación CSV solo-UI con BOM UTF-8 y anti-fórmulas | Excel abre tildes y eñes; se exporta todo el historial enmascarado y se prefijan las celdas peligrosas sin cambiar el contrato v1 |
 | 2026-12-10 | Estado «revisado» solo en la UI, con migración aditiva | Permite triage pendiente/revisado sin cambiar el contrato v1; `ALTER TABLE` deja los registros antiguos como pendientes |
 | 2026-12-10 | Pegado de varios comentarios reutiliza la ingesta del lote | Cada línea es un comentario con id automático y las mismas validaciones, límites y enmascarado de PII que el CSV; ruta de UI, sin cambiar el contrato |
