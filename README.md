@@ -147,11 +147,15 @@ modelos se cargan una sola vez por proceso; no se entrenan ni se ajustan.
 ### Docker
 
 ```bash
+make docker-check   # build + run + smoke test de /health
+
 docker compose up --build
 # http://127.0.0.1:8000/health
 ```
 
-El volumen `emoscope-data` conserva el historial SQLite entre reinicios.
+`make docker-check` usa el puerto `8001` para no chocar con la API local y
+elimina el contenedor al terminar. El volumen `emoscope-data` conserva el
+historial SQLite entre reinicios.
 
 ### Email
 
