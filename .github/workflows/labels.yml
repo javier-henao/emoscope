@@ -24,6 +24,6 @@ jobs:
       - name: Apply labels
         uses: crazy-max/ghaction-github-labeler@v7
         with:
-          yaml: .github/labels.yml
+          files: .github/labels.yml
           # No borra etiquetas que no estén en el archivo (evita sorpresas).
           skip-delete: true
