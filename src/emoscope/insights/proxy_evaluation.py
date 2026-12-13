@@ -1,10 +1,10 @@
-"""Evaluación del NPS emocional como estimador (proxy).
+"""Evaluación del proxy de recomendación como estimador.
 
-Pregunta que responde: si aplico la regla de NPS emocional a lo que predice el
+Pregunta que responde: si aplico la regla del proxy a lo que predice el
 modelo, ¿obtengo la misma postura que si la aplicara a las etiquetas humanas?
 Mide cuánto del error del modelo se propaga al Radar.
 
-Lo que **no** responde: si el NPS emocional coincide con la nota 0-10 que daría
+Lo que **no** responde: si el proxy coincide con la nota 0-10 que daría
 el cliente. Para eso se necesita una encuesta real con nota y comentario; el
 Radar ya la recibe (``/relacionamiento/encuesta``) y la compara con
 ``compare_survey``. Mientras no exista, la validez externa es una hipótesis.
