@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from emoscope.api.errors import AnalyzerUnavailable, ApiError
 from emoscope.api.routes import router
+from emoscope.api.ui.relationship import router as relationship_router
 from emoscope.api.ui.router import router as ui_router
 from emoscope.config import Settings, get_settings
 from emoscope.emailer import EmailSender, EmailService, NullEmailSender, ResendEmailSender
@@ -209,6 +210,7 @@ def create_app(
 
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     app.include_router(ui_router)
+    app.include_router(relationship_router)
     app.include_router(router)
     return app
 

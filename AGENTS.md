@@ -67,7 +67,7 @@ git push
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 576 pruebas
+make check     # lint + formato + tipos + 703 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
@@ -110,8 +110,9 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 576 pruebas con `pytest` (patrón AAA).
+- `tests/` — 703 pruebas con `pytest` (patrón AAA).
 - `src/emoscope/api/` — contrato, API v1 y paquete `ui/` de páginas server-side.
+- `src/emoscope/insights/` — Radar de Relación, NPS lateral y estadística.
 - `src/emoscope/emailer.py` — Resend, render, rate limit e idempotencia.
 - `frontend/` — cliente Streamlit que solo consume HTTP.
 - `specs/` — especificaciones Spec Kit de la feature.

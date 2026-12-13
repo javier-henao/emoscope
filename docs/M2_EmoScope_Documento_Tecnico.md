@@ -226,6 +226,12 @@ Los errores de entrada devuelven 422 (400 en alias legados); un archivo mayor a 
 - **Cadena de suministro:** `uv.lock`, Dependabot y CI; commits de los modelos fijados y pesos fuera de Git.
 - **Uso:** aviso de licencia visible, retención de 90 días y revisión humana antes de cualquier acción.
 
+## 3.8 Radar de Relación (extensión)
+
+El Radar de Relación (`/relacionamiento`) es una capa aditiva para el jefe de experiencia. Convierte el historial en un **proxy de recomendación** (promotores, pasivos y detractores), cuatro segmentos accionables, ciclo cerrado de detractores, causas con Fisher, alerta de pico con Wilson y un simulador de valor en riesgo. No reemplaza una encuesta NPS: su intervalo es referencial y el proxy se valida con encuestas reales `id,text,nps`.
+
+La encuesta usa una tabla lateral `nps_scores`; no modifica `analyses`. Los IDs de encuesta se hashean para no persistir PII ni sobrescribir análisis normales. El informe interno no cuenta como contacto al cliente en el ciclo cerrado; solo las respuestas enviadas.
+
 # 4. Cronograma y ruta crítica
 
 ## 4.1 Sprints
@@ -388,7 +394,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 ## 7.1 Repositorio y evidencias
 
 - Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
-- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **576** (`pytest --collect-only`); contrato en `docs/openapi.json`.
+- Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **703** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.
 - MLflow: 3 runs en `docs/MLFLOW.md`; candidato `sensible-055` registrado como `emoscope-analyzer@candidate`, con recall 0,824 (no alcanza 0,85).

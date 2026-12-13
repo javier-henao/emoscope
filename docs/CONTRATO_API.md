@@ -47,6 +47,8 @@ flowchart LR
 | `POST` | `/analisis/{id}/email` | Enviar email con CSRF e idempotencia | UI |
 | `GET` | `/experimentos` | Evidencia MLflow | UI |
 | `GET` | `/modelo` | Model Card y licencia | UI |
+| `GET` | `/relacionamiento` | Radar de Relación (proxy, no NPS oficial) | UI |
+| `POST` | `/relacionamiento/encuesta` | Carga encuesta NPS `id,text,nps` con CSRF | UI |
 | `GET` | `/history/clear/confirm` | Confirmación de borrado (no borra) | UI |
 | `POST` | `/history/clear` | Borra todo el historial con token CSRF | UI |
 | `POST` | `/paste` | Analiza comentarios pegados (uno por línea) | UI |
