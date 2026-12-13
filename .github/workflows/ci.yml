@@ -67,3 +67,6 @@ jobs:
           done
           docker logs emoscope-ci
           exit 1
+
+      - name: Verificar script make docker-check
+        run: make docker-check
