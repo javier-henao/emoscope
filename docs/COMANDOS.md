@@ -376,9 +376,11 @@ gh pr checks <número>
 make pr-merge PR=<número>
 ```
 
-`main` está protegida: exige PR, una aprobación y el check **Calidad**. El
-repositorio usado para el merge es **squash only** y borra la rama automáticamente
-al fusionar. La guía completa está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).
+`main` debe tratarse como protegida: PR, una aprobación y check **Calidad** son
+obligatorios por equipo. El plan actual de GitHub no permite branch protection
+técnica en repos privados; al pasar a Pro o hacerlo público, activarla. El
+repositorio es **squash only** y borra la rama automáticamente al fusionar. La
+guía completa está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).
 
 ## 13. Variables de entorno
 

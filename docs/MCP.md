@@ -70,7 +70,8 @@ para formularios y token CSRF en acciones destructivas.
   locales a ningún MCP.
 - Las consultas fueron de documentación y referencias públicas.
 - No se ejecutaron acciones de escritura en GitHub, Railway ni Hex.
-- La sesión sigue sin remoto: `git remote -v` está vacío y no se hace `git push`.
+- En el momento de la auditoría no había remoto. Después se publicó el repositorio
+  privado `javier-henao/emoscope`; las consultas MCP siguieron siendo de solo lectura.
 - Los resultados se contrastaron con las pruebas locales (`make check`,
   `make audit`) antes de declararlos corregidos.
 

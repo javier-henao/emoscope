@@ -63,7 +63,13 @@ make stack
 
 ## 3. Modelo de ramas
 
-`main` es la rama estable y está protegida. Cada cambio sale de una rama corta:
+`main` es la rama estable y debe tratarse como protegida. Cada cambio sale de
+una rama corta.
+
+> **Limitación del plan actual:** GitHub Free no permite branch protection en
+> repositorios privados. La regla de PR + 1 aprobación + CI es obligatoria por
+> equipo. Si el repositorio pasa a GitHub Pro o se hace público, se activa la
+> protección técnica con `Calidad` como check obligatorio.
 
 | Prefijo | Uso |
 |---|---|

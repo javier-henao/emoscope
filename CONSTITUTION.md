@@ -191,7 +191,7 @@ EmoScope/
 ## 7. Repositorio y Git
 
 - **Remoto:** `https://github.com/javier-henao/emoscope` (privado).
-- **Rama principal:** `main` protegida: PR obligatorio, 1 aprobación y CI `Calidad`.
+- **Rama principal:** `main` estable, con PR, 1 aprobación y CI `Calidad` como regla de equipo. El plan actual de GitHub no permite branch protection técnica en repos privados; al pasar a Pro o hacer el repo público, activarla.
 - **Ramas:** `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`.
 - **Integración:** Pull Request con la plantilla, revisión de otro integrante y CI verde.
 - **Merge:** squash only; la rama se elimina automáticamente y con `make pr-merge PR=...`.
@@ -254,7 +254,7 @@ que el PDF cambió en el mismo commit. La guía operativa está en
 | 2026-12-08 | Carga única en `lifespan` y health degradado | Evita cargar pesos por request y permite 503 controlado |
 | 2026-12-08 | Streamlit opcional como cliente HTTP | Demuestra desacople UI/servicio sin perder la UI mobile-first |
 | 2026-12-08 | Engram + Spec Kit + GGA | Memoria, especificación y revisión verificables |
-| 2026-12-13 | Repositorio privado `javier-henao/emoscope` con PRs y `main` protegida | El equipo trabaja desde GitHub; squash merge y borrado automático de ramas |
+| 2026-12-13 | Repositorio privado `javier-henao/emoscope` con PRs y regla de `main` protegida | El equipo trabaja desde GitHub; squash merge y borrado automático de ramas. La protección técnica requiere GitHub Pro en repo privado |
 | 2026-12-13 | `docs/TRABAJO_EN_EQUIPO.md` como guía operativa | Acceso, ramas, issues, PRs, revisión y Definition of Done en un solo lugar |
 | 2026-12-08 | MLflow con 3 runs y Model Registry | Evidencia reproducible de experimentos y candidato |
 | 2026-12-08 | Candidato `sensible-055` con alias `candidate` | Mejor F1 urgente; no cumple recall 0,85 y no se promueve |

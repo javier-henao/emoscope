@@ -103,5 +103,5 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 - Benchmark real de Transformers (protocolo en `docs/BENCHMARK.md`).
 - Muestra etiquetada de una empresa real; la línea base sigue siendo hipótesis.
 - gRPC: documentado como evolución M3; el MVP usa REST.
-- Publicación en GitHub: repositorio privado `javier-henao/emoscope` con PRs, CI y `main` protegida.
+- Publicación en GitHub: repositorio privado `javier-henao/emoscope` con PRs y CI. La protección técnica de `main` queda pendiente porque GitHub Free no la permite en privado; se aplica por proceso.
 - Revisión GGA con un agente autenticado antes de un PR real.
