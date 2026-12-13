@@ -181,7 +181,7 @@ class TestScript:
 
 
 class TestRadarComparison:
-    def test_compare_survey_reports_kappa_and_interval(self):
+    def test_comparison_includes_kappa_and_interval(self):
         # Arrange
         analyzer = DemoAnalyzer()
         analyzer.load()
