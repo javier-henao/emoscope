@@ -53,7 +53,7 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make format-check` | Verifica formato sin escribir. |
 | `make typecheck` | `ty check`. |
 | `make test` | pytest. |
-| `make test-cov` | pytest con cobertura. |
+| `make test-cov` | pytest con cobertura y umbral mínimo de 90 %. |
 | `make check` | lint + formato + tipos + pruebas. |
 | `make audit` | auditoría del estándar + contrato + pruebas + comandos. |
 | `make contract` | Regenera `docs/openapi.json`. |
@@ -237,6 +237,9 @@ make pre-commit
 uv run pytest tests/test_contract.py -q
 uv run pytest --collect-only
 ```
+
+`make test-cov` exige un mínimo de **90 %** de cobertura; si baja, el comando y
+el job `Calidad` fallan. La cobertura actual es 95 %.
 
 `make audit` ejecuta `scripts/audit_repo.py` y
 `scripts/check_commands_doc.py`. `make commands` ejecuta solo el segundo. La suite usa

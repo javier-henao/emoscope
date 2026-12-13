@@ -79,12 +79,14 @@ La rama **`main`** es la rama estable: **no se trabaja directamente sobre ella**
 - **Tipado:** anotaciones en funciones y firmas públicas.
 - **Nomenclatura:** `snake_case`, `PascalCase` (clases), `UPPER_CASE` (constantes).
 - **Pruebas:** `pytest` con patrón **AAA** (*Arrange · Act · Assert*).
+- **Cobertura:** mínimo **90 %**; CI falla si baja.
 - **Lint y formato:** Ruff.
 
 ```bash
-make lint     # uv run ruff check .
-make format   # uv run ruff format .
-make test     # uv run pytest
+make lint      # uv run ruff check .
+make format    # uv run ruff format .
+make test      # uv run pytest
+make test-cov  # pytest + cobertura + umbral del 90 %
 ```
 
 > ❌ **Nunca** subas secretos (`.env`, tokens, llaves), datos pesados ni entornos

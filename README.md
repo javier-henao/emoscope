@@ -240,7 +240,7 @@ make email-check # diagnóstico de Resend sin enviar
 make mlflow    # MLflow UI en http://127.0.0.1:5050
 make experiments # 3 runs comparables + Model Registry
 make test      # solo pruebas
-make test-cov  # pruebas con cobertura
+make test-cov  # pruebas con cobertura y umbral del 90 %
 make frontend  # Streamlit en 8501
 make pdf       # regenera el documento técnico M2 en PDF
 make docx      # regenera el documento técnico M2 en Word
