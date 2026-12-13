@@ -114,7 +114,17 @@ make dev          # instala hooks de pre-commit
 make run          # API en http://127.0.0.1:8000
 ```
 
-Para la UI desacoplada, en otra terminal:
+Para levantar **API, Streamlit y MLflow a la vez**:
+
+```bash
+make stack
+# API:       http://127.0.0.1:8000
+# Streamlit: http://127.0.0.1:8501
+# MLflow:    http://127.0.0.1:5050
+```
+
+El comando comprueba los puertos, muestra los logs en `.run/` y detiene los tres
+servicios con `Ctrl+C`. También puedes levantarlos por separado:
 
 ```bash
 uv sync --extra frontend

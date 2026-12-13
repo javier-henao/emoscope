@@ -61,6 +61,7 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make run` | API FastAPI en `:8000`. |
 | `make frontend` | Streamlit en `:8501`. |
 | `make mlflow` | MLflow UI en `:5050`. |
+| `make stack` | API + Streamlit + MLflow a la vez en `8000`, `8501` y `5050`. |
 | `make experiments` | Ejecuta los 3 runs y actualiza `docs/experiments/`. |
 | `make guardian` | GGA sobre archivos staged. |
 | `make guardian-install` | Instala el hook de GGA. |
@@ -70,6 +71,30 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make uao-cover` | Regenera la portada UAO. |
 | `make build` | Construye sdist + wheel. |
 | `make clean` | Limpia cachés y artefactos locales. |
+
+### Stack completo
+
+```bash
+make stack
+```
+
+Levanta los tres servicios en primer plano:
+
+| Servicio | URL | Log |
+|---|---|---|
+| API + UI Jinja | `http://127.0.0.1:8000` | `.run/api.log` |
+| Streamlit | `http://127.0.0.1:8501` | `.run/frontend.log` |
+| MLflow | `http://127.0.0.1:5050` | `.run/mlflow.log` |
+
+`make stack` comprueba que los puertos estén libres, espera a que la API
+responda y detiene los tres procesos al pulsar **Ctrl+C**. Para cambiar puertos:
+
+```bash
+EMOSCOPE_API_PORT=8010 \
+EMOSCOPE_FRONTEND_PORT=8510 \
+EMOSCOPE_MLFLOW_PORT=5060 \
+make stack
+```
 
 ## 4. API
 
@@ -369,6 +394,9 @@ La rama principal es `main`.
 | `EMOSCOPE_EMAIL_RETENTION_DAYS` | `30` | Retención de metadatos de email. |
 | `EMOSCOPE_PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | URL usada en enlaces de email. |
 | `EMOSCOPE_API_URL` | `http://127.0.0.1:8000` | URL que usa Streamlit. |
+| `EMOSCOPE_API_PORT` | `8000` | Puerto de API/UI Jinja con `make stack`. |
+| `EMOSCOPE_FRONTEND_PORT` | `8501` | Puerto de Streamlit con `make stack`. |
+| `EMOSCOPE_MLFLOW_PORT` | `5050` | Puerto de MLflow con `make stack`. |
 | `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5050` | Servidor MLflow. |
 | `MLFLOW_DISABLE_AGENT_HINT` | `1` en targets | Silencia el hint de MLflow. |
 | `GGA_PROVIDER` | `opencode` | Proveedor de Guardian Angel. |
@@ -379,6 +407,7 @@ La rama principal es `main`.
 |---|---|
 | `Address already in use` en `:8000` | `lsof -i :8000` y detén el proceso, o usa otro puerto. |
 | `Address already in use` en `:5050` | Detén el MLflow anterior con `pkill -f "mlflow server"` o cambia `--port`. |
+| `make stack` avisa que un puerto está ocupado | Detén el servicio o usa `EMOSCOPE_API_PORT`, `EMOSCOPE_FRONTEND_PORT` o `EMOSCOPE_MLFLOW_PORT`. |
 | `El modo transformers requiere uv sync --extra ml` | `uv sync --extra ml` y revisa la descarga de pesos. |
 | `/health` degradado y `/predict` 503 | Revisa pesos/red; el servicio sigue vivo por diseño. |
 | MLflow no responde | `make mlflow` en otra terminal y revisa `MLFLOW_TRACKING_URI`. |

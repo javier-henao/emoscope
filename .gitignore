@@ -58,5 +58,8 @@ data/*
 # MLflow local
 mlruns/
 
+# Logs y PIDs del stack local
+.run/
+
 # Temporales de Word
 ~$*.docx
