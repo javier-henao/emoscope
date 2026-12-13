@@ -1,4 +1,4 @@
-run,emotion_threshold,sentiment_threshold,samples,sentiment_macro_f1,sentiment_accuracy,emotion_macro_f1,urgent_recall,urgent_precision,urgent_f1,latency_p50_ms,latency_p95_ms,run_id
-baseline-070,0.7,0.7,60.0,0.9497,0.95,0.9107,0.2941,1.0,0.4545,0.007,0.01,3c49d15e2bf047b09d844c4c90526b38
-sensible-055,0.55,0.55,60.0,0.9497,0.95,0.9107,0.8235,0.8235,0.8235,0.009,0.012,a2b8b1de22334b5280dcbbbb2743680e
-conservadora-085,0.85,0.85,60.0,0.9497,0.95,0.9107,0.0,0.0,0.0,0.011,0.014,473c14d83f164a298d8ec2ae4cfa2be1
+run,emotion_threshold,sentiment_threshold,samples,sentiment_macro_f1,sentiment_accuracy,emotion_macro_f1,urgent_recall,urgent_precision,urgent_f1,latency_p50_ms,latency_p95_ms,run_id,experiment_id
+baseline-070,0.7,0.7,60.0,0.9497,0.95,0.9107,0.2941,1.0,0.4545,0.007,0.01,3c49d15e2bf047b09d844c4c90526b38,1
+sensible-055,0.55,0.55,60.0,0.9497,0.95,0.9107,0.8235,0.8235,0.8235,0.009,0.012,a2b8b1de22334b5280dcbbbb2743680e,1
+conservadora-085,0.85,0.85,60.0,0.9497,0.95,0.9107,0.0,0.0,0.0,0.011,0.014,473c14d83f164a298d8ec2ae4cfa2be1,1

@@ -622,6 +622,7 @@ th {
 .page-head h1 { max-width: 18ch; }
 .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .text-link { color: var(--brand); font-weight: 700; text-underline-offset: 0.16em; }
+.run-link { display: block; margin-block-start: 0.3rem; font-size: 0.72rem; }
 .pending-count {
   display: inline-flex;
   align-items: center;

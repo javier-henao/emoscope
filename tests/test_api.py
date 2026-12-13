@@ -7,6 +7,7 @@ from io import StringIO
 
 import pytest
 
+from emoscope.api.ui.router import mlflow_run_url
 from emoscope.domain import Analysis, Emotion, Sentiment
 from emoscope.history_export import EXPORT_COLUMNS
 
@@ -149,12 +150,37 @@ class TestPageSeparation:
         assert response.status_code == 404
         assert "No encontramos esa página" in response.text
 
-    def test_experiments_page_renders_evidence(self, client):
+    def test_experiments_page_renders_evidence(self, client, monkeypatch):
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5050")
         response = client.get("/experimentos")
 
         assert response.status_code == 200
         assert "Experimentos MLflow" in response.text
         assert "sensible-055" in response.text
+        assert 'href="http://127.0.0.1:5050"' in response.text
+        assert 'target="_blank"' in response.text
+        assert 'rel="noopener noreferrer"' in response.text
+        assert (
+            'href="http://127.0.0.1:5050/#/experiments/1/runs/'
+            'a2b8b1de22334b5280dcbbbb2743680e"' in response.text
+        )
+
+    def test_experiments_page_rejects_invalid_mlflow_url(self, client, monkeypatch):
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "javascript:alert(1)")
+        response = client.get("/experimentos")
+
+        assert response.status_code == 200
+        assert 'href="javascript:' not in response.text
+        assert "Configura" in response.text
+
+    def test_mlflow_run_url_validation(self):
+        assert (
+            mlflow_run_url("http://127.0.0.1:5050/", "1", "abc")
+            == "http://127.0.0.1:5050/#/experiments/1/runs/abc"
+        )
+        assert mlflow_run_url("javascript:alert(1)", "1", "abc") is None
+        assert mlflow_run_url("http://127.0.0.1:5050", "no-numerico", "abc") is None
+        assert mlflow_run_url("http://127.0.0.1:5050", "1", None) is None
 
     def test_model_page_renders_license(self, client):
         response = client.get("/modelo")

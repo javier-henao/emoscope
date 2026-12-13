@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import uuid
 from typing import Annotated
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
@@ -462,16 +463,47 @@ def export_history_csv(request: Request) -> Response:
     )
 
 
-def _load_experiments() -> tuple[list[ExperimentRun], CandidateDecision | None]:
+def mlflow_ui_url() -> str | None:
+    """Devuelve una URL http(s) válida para la UI de MLflow, o None."""
+    raw = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5050").strip().rstrip("/")
+    parsed = urlparse(raw)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    return raw
+
+
+def mlflow_run_url(base: str | None, experiment_id: str | None, run_id: str | None) -> str | None:
+    """Construye el enlace directo al run original en la UI de MLflow."""
+    if not base or not experiment_id or not run_id:
+        return None
+    normalized = base.rstrip("/")
+    parsed = urlparse(normalized)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    experiment = experiment_id.strip()
+    if not experiment.isdigit():
+        return None
+    return f"{normalized}/#/experiments/{experiment}/runs/{quote(run_id.strip(), safe='')}"
+
+
+def _load_experiments() -> tuple[
+    list[ExperimentRun],
+    CandidateDecision | None,
+    str | None,
+    dict[str, str],
+]:
     directory = BASE_DIR / "docs" / "experiments"
     comparison = directory / "comparison.csv"
     candidate_path = directory / "candidate.json"
+    base = mlflow_ui_url()
     if not comparison.is_file():
-        return [], None
+        return [], None, base, {}
     with comparison.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    runs = [
-        ExperimentRun(
+    runs: list[ExperimentRun] = []
+    run_links: dict[str, str] = {}
+    for row in rows:
+        run = ExperimentRun(
             run=row["run"],
             emotion_threshold=float(row["emotion_threshold"]),
             sentiment_threshold=float(row["sentiment_threshold"]),
@@ -483,23 +515,27 @@ def _load_experiments() -> tuple[list[ExperimentRun], CandidateDecision | None]:
             latency_p95_ms=float(row["latency_p95_ms"]),
             run_id=row.get("run_id"),
         )
-        for row in rows
-    ]
+        runs.append(run)
+        link = mlflow_run_url(base, row.get("experiment_id"), run.run_id)
+        if link and run.run_id:
+            run_links[run.run_id] = link
     candidate = None
     if candidate_path.is_file():
         candidate = CandidateDecision.model_validate(json.loads(candidate_path.read_text()))
-    return runs, candidate
+    return runs, candidate, base, run_links
 
 
 @router.get("/experimentos", response_class=HTMLResponse, include_in_schema=False)
 def experiments_page(request: Request) -> HTMLResponse:
-    runs, candidate = _load_experiments()
+    runs, candidate, base, run_links = _load_experiments()
     return render(
         request,
         "experiments.html",
         active_page="experiments",
         runs=runs,
         candidate=candidate,
+        mlflow_ui_url=base,
+        run_links=run_links,
     )
 
 

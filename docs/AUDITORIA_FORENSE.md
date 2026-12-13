@@ -16,7 +16,7 @@ ni publicación en GitHub.
 | Media | CRLF en el contrato; conteos de pruebas desincronizados; permisos de scripts `.specify`; exportación en memoria | Corregidos |
 | Baja | CSRF solo en acciones destructivas; CSP de Swagger; peso de Lingua; Docker no verificable localmente | Mitigados o documentados |
 
-Resultado de la verificación final: **703 pruebas en verde**, `ruff check` y
+Resultado de la verificación final: **705 pruebas en verde**, `ruff check` y
 `ty check` sin hallazgos, `make commands` en verde y `git diff --check` limpio.
 
 ## 2. Metodología
@@ -151,7 +151,7 @@ el diff era enorme.
 **Evidencia:** el árbol real tenía 536 pruebas, pero README decía 488, el
 Markdown M2 377, la auditoría 406 y el PDF/Word 329.
 
-**Corrección:** se unificó el conteo final en **703 pruebas** en README, AGENTS,
+**Corrección:** se unificó el conteo final en **705 pruebas** en README, AGENTS,
 CONSTITUTION, M2, auditoría, specs y constitución de Spec Kit. El PDF y el Word
 se regeneran desde el Markdown.
 
@@ -209,8 +209,8 @@ promueve el candidato.
 ## 4. Evidencia de verificación
 
 ```text
-pytest --collect-only  → 703 tests collected
-pytest                 → 703 passed
+pytest --collect-only  → 705 tests collected
+pytest                 → 705 passed
 ruff check .           → All checks passed
 ty check               → All checks passed
 make commands          → docs/COMANDOS.md cubre targets, scripts, extras y endpoints
@@ -262,7 +262,7 @@ Hallazgos y estado:
   consentimiento para clientes y errores seguros.
 - **Privacidad:** la respuesta al cliente no incluye scores internos ni enlace al
   dashboard; el informe interno usa el texto ya enmascarado.
-- **Evidencia:** 703 pruebas en verde, incluyendo paginación, email, rate limit,
+- **Evidencia:** 705 pruebas en verde, incluyendo paginación, email, rate limit,
   idempotencia, rutas de la UI y la capa Radar de Relación.
 
 Riesgo residual: no hay recepción de respuestas ni webhooks de rebotes; la API key
@@ -282,7 +282,7 @@ los bloqueadores detectados en la revisión:
   análisis existentes.
 - El ciclo cerrado solo cuenta emails de respuesta al cliente (`reply`), no
   informes internos (`report`).
-- Se probaron 703 casos, incluido historial grande, memoria, colisión de IDs y
+- Se probaron 705 casos, incluido historial grande, memoria, colisión de IDs y
   lectura sin escrituras.
 
 ## 8. Referencias

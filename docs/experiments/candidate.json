@@ -18,5 +18,6 @@
   },
   "meets_urgent_recall": false,
   "justification": "Se elige sensible-055 con umbrales 0.55/0.55: recall urgente 0.824, precisión 0.824, F1 urgente 0.824, p95 0.01 ms. No alcanza el recall objetivo 0,85; se documenta como limitación.",
-  "model_version": "2"
+  "model_version": "2",
+  "experiment_id": "1"
 }

@@ -3,6 +3,19 @@
 **Estado:** implementado y ejecutado · **Experimento:** `emoscope-urgency-v1`
 **UI local:** `http://127.0.0.1:5050`
 
+## Acceso desde EmoScope
+
+La página `/experimentos` tiene dos accesos a la UI original de MLflow:
+
+- **Abrir MLflow:** lleva a `MLFLOW_TRACKING_URI` (por defecto
+  `http://127.0.0.1:5050`).
+- **Ver run:** cada fila con `run_id` y `experiment_id` abre directamente
+  `/#/experiments/<experiment_id>/runs/<run_id>`.
+
+El enlace general se muestra siempre que la URL configurada sea `http(s)`; los
+enlaces por run solo aparecen si la evidencia incluye ambos identificadores. La
+UI de MLflow debe estar en ejecución (`make mlflow`).
+
 ## 1. Instalación y arranque
 
 MLflow se declara en el extra `experiments`:

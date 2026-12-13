@@ -9,6 +9,18 @@
       Tres runs comparables sobre una muestra sintética de 60 comentarios. El
       candidato no se promueve si no alcanza el objetivo de recall urgente.
     </p>
+    <p class="help">La UI original de MLflow requiere <code>make mlflow</code> en otra terminal.</p>
+  </div>
+  <div class="page-actions">
+    {% if mlflow_ui_url %}
+      <a class="btn btn--secondary" href="{{ mlflow_ui_url }}" target="_blank" rel="noopener noreferrer">
+        Abrir MLflow
+        <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    {% else %}
+      <p class="help">Configura <code>MLFLOW_TRACKING_URI</code> con una URL http(s) válida.</p>
+    {% endif %}
   </div>
 </section>
 
@@ -30,7 +42,17 @@
         <tbody>
           {% for run in runs %}
             <tr>
-              <td data-label="Run"><code>{{ run.run }}</code></td>
+              <td data-label="Run">
+                <code>{{ run.run }}</code>
+                {% set run_link = run_links.get(run.run_id) %}
+                {% if run_link %}
+                  <a class="text-link run-link" href="{{ run_link }}" target="_blank" rel="noopener noreferrer">
+                    Ver run
+                    <span class="visually-hidden">original en MLflow (se abre en una pestaña nueva)</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                {% endif %}
+              </td>
               <td data-label="Umbral emoción">{{ "%.2f"|format(run.emotion_threshold) }}</td>
               <td data-label="Umbral sentimiento">{{ "%.2f"|format(run.sentiment_threshold) }}</td>
               <td data-label="Recall urgente">{{ "%.3f"|format(run.urgent_recall) }}</td>

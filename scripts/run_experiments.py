@@ -164,7 +164,8 @@ def main() -> None:
 
     mlflow.set_tracking_uri(args.tracking_uri)
     try:
-        mlflow.set_experiment(EXPERIMENT)
+        experiment = mlflow.set_experiment(EXPERIMENT)
+        experiment_id = str(experiment.experiment_id)
     except Exception as exc:
         raise SystemExit(
             "No puedo contactar MLflow. Inicia `make mlflow` y revisa "
@@ -221,6 +222,7 @@ def main() -> None:
                 "sentiment_threshold": config_by_name[name][1],
                 **result.metrics,
                 "run_id": run_id,
+                "experiment_id": experiment_id,
             }
             for name, result, run_id in results
         ]
@@ -248,6 +250,7 @@ def main() -> None:
     candidate = {
         "run_name": best_name,
         "run_id": best_run_id,
+        "experiment_id": experiment_id,
         "thresholds": {"emotion": best_thresholds[0], "sentiment": best_thresholds[1]},
         "metrics": best_result.metrics,
         "meets_urgent_recall": meets_recall,
