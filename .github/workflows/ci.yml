@@ -35,8 +35,8 @@ jobs:
       - name: Verificación de tipos (ty)
         run: uv run ty check
 
-      - name: Pruebas
-        run: uv run pytest
+      - name: Pruebas y cobertura
+        run: uv run pytest --cov=emoscope --cov-report=term-missing --cov-fail-under=90
 
       - name: Contrato OpenAPI sincronizado
         run: |

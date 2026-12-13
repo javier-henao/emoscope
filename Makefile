@@ -36,8 +36,8 @@ typecheck: ## Verifica los tipos con ty (Astral)
 test: ## Ejecuta las pruebas
 	uv run pytest
 
-test-cov: ## Ejecuta las pruebas con cobertura
-	uv run pytest --cov=emoscope --cov-report=term-missing
+test-cov: ## Ejecuta las pruebas con cobertura y exige 90%
+	uv run pytest --cov=emoscope --cov-report=term-missing --cov-fail-under=90
 
 check: lint format-check typecheck test ## Verificación completa (lint + formato + tipos + pruebas)
 
