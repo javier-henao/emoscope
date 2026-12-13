@@ -113,5 +113,6 @@ make check      # lint + formato + tipos + pruebas
 ## Regla de convivencia
 
 Ninguna de estas herramientas debe borrar configuración existente. Los cambios
-se hacen de forma aditiva y se revisan antes de commit. El repositorio sigue
-siendo **local**: no se crea remoto en GitHub todavía.
+se hacen de forma aditiva y se revisan antes de commit. El repositorio remoto es
+privado: <https://github.com/javier-henao/emoscope>. El flujo de ramas, PRs y
+merge está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).

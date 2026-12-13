@@ -17,7 +17,7 @@
 |---|---|
 | **Nombre** | EmoScope |
 | **Descripción** | Análisis de sentimiento y emoción para priorizar comentarios de clientes en español. |
-| **Repositorio** | `https://github.com/javier-henao/emoscope` (publicación pendiente) |
+| **Repositorio** | `https://github.com/javier-henao/emoscope` (privado) |
 | **Equipo** | Daniela Olave Alarcón (Scrum Master/UX), Jorge Enrique Gutiérrez Ramírez (ML/Data), Javier Henao Hernández (PO/lead). |
 | **Autoría del código** | Daniela Olave Alarcón, Jorge Enrique Gutiérrez Ramírez y Javier Henao Hernández. |
 | **Licencia del código** | MIT |
@@ -190,10 +190,11 @@ EmoScope/
 
 ## 7. Repositorio y Git
 
-- **Remoto previsto:** `git@github.com:javier-henao/emoscope.git`.
-- **Rama principal:** `main`; protección pendiente al publicar.
+- **Remoto:** `https://github.com/javier-henao/emoscope` (privado).
+- **Rama principal:** `main` protegida: PR obligatorio, 1 aprobación y CI `Calidad`.
 - **Ramas:** `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`.
 - **Integración:** Pull Request con la plantilla, revisión de otro integrante y CI verde.
+- **Merge:** squash only; la rama se elimina automáticamente y con `make pr-merge PR=...`.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/).
 - **Identidad:** se resuelve con `includeIf` para la carpeta de proyectos personales;
   la configuración local no se versiona.
@@ -201,16 +202,27 @@ EmoScope/
 ## 8. Flujo diario
 
 ```bash
-git status
+git switch main
+git pull --prune
+git switch -c feat/mi-cambio
+
 make check
+make audit
+make commands
+
 git add -A
 git commit -m "tipo: mensaje descriptivo"
-# git push  # solo cuando exista remoto y el equipo lo autorice
+git push -u origin feat/mi-cambio
+
+gh pr create --base main --fill
+make pr-merge PR=<número>
 ```
 
-Para una funcionalidad nueva: rama corta → prueba que falla → implementación →
-`make check` → PR → revisión → merge. Para el PDF: editar el Markdown fuente,
-`make pdf`, revisar páginas y confirmar que el PDF cambió en el mismo commit.
+Para una funcionalidad nueva: issue → rama corta → prueba que falla →
+implementación → `make check` → PR → revisión → squash merge con borrado de rama.
+Para el PDF: editar el Markdown fuente, `make pdf`, revisar páginas y confirmar
+que el PDF cambió en el mismo commit. La guía operativa está en
+[`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md).
 
 ## 9. Decisiones técnicas
 
@@ -242,7 +254,8 @@ Para una funcionalidad nueva: rama corta → prueba que falla → implementació
 | 2026-12-08 | Carga única en `lifespan` y health degradado | Evita cargar pesos por request y permite 503 controlado |
 | 2026-12-08 | Streamlit opcional como cliente HTTP | Demuestra desacople UI/servicio sin perder la UI mobile-first |
 | 2026-12-08 | Engram + Spec Kit + GGA | Memoria, especificación y revisión verificables |
-| 2026-12-08 | Sin remoto GitHub todavía | El usuario pidió no crear repositorio aún |
+| 2026-12-13 | Repositorio privado `javier-henao/emoscope` con PRs y `main` protegida | El equipo trabaja desde GitHub; squash merge y borrado automático de ramas |
+| 2026-12-13 | `docs/TRABAJO_EN_EQUIPO.md` como guía operativa | Acceso, ramas, issues, PRs, revisión y Definition of Done en un solo lugar |
 | 2026-12-08 | MLflow con 3 runs y Model Registry | Evidencia reproducible de experimentos y candidato |
 | 2026-12-08 | Candidato `sensible-055` con alias `candidate` | Mejor F1 urgente; no cumple recall 0,85 y no se promueve |
 | 2026-12-07 | SQLite con repositorio | Cero infraestructura en el MVP; migrable a PostgreSQL |

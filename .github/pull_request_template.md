@@ -86,7 +86,8 @@ Consulta **[`CONSTITUTION.md`](../CONSTITUTION.md)** para los estándares detall
 - [ ] La **rama está actualizada** respecto a `main` (sin conflictos).
 - [ ] Fusionar con **Squash & Merge**.
 - [ ] **Cerrar** el issue asociado (`Closes #`).
-- [ ] **Eliminar** la rama de trabajo.
+- [ ] **Eliminar** la rama: `make pr-merge PR=<número>` o `gh pr merge <número> --squash --delete-branch`.
+- [ ] Confirmar que la rama desapareció con `git fetch --prune`.
 
 ---
 

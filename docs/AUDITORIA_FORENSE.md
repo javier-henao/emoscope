@@ -2,8 +2,9 @@
 
 **Fecha:** 2026-12-11 · **Alcance:** API FastAPI, UI Jinja, frontend Streamlit,
 contrato OpenAPI, persistencia SQLite, exportación CSV, dependencias y cadena de
-suministro local. **Modo:** solo lectura sobre servicios externos; sin despliegue
-ni publicación en GitHub.
+suministro local. **Modo:** solo lectura sobre servicios externos; sin despliegue.
+La auditoría se realizó antes de publicar el repositorio privado; la publicación
+posterior no cambia los hallazgos, pero el remoto ya existe.
 
 > "Forense" se interpreta aquí como **auditoría de seguridad, trazabilidad y
 > evidencia reproducible**, no como análisis médico-legal.

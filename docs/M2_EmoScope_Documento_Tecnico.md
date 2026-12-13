@@ -393,7 +393,7 @@ Ceremonias: planning al inicio del sprint, daily de 15 minutos, review con demo 
 
 ## 7.1 Repositorio y evidencias
 
-- Repositorio local: `~/Desktop/EmoScope` (git, rama `main`); publicación remota pendiente de autorización, URL prevista `https://github.com/javier-henao/emoscope`.
+- Repositorio privado: `https://github.com/javier-henao/emoscope` (git, rama `main` protegida, PRs y CI); clon local en `~/Desktop/EmoScope`.
 - Comandos: `uv sync`, `make check`, `make audit`, `make run`, `make pdf`. Pruebas: **705** (`pytest --collect-only`); contrato en `docs/openapi.json`.
 - CI: `.github/workflows/ci.yml` (pre-commit, ty, pytest); contenedores: `Dockerfile` y `docker-compose.yml`.
 - Evidencias: `docs/KANBAN.csv`, `docs/BACKLOG_12_TICKETS.md`, `docs/M2_EmoScope_Documento_Tecnico.pdf`, `docs/MODEL_CARD.md` y `docs/CRONOGRAMA.md`.

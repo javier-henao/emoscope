@@ -1,0 +1,10 @@
+# Revisión sugerida por área. La protección de main exige una aprobación,
+# no una aprobación de code owner.
+* @javier-henao
+
+/docs/ @danielaolave-dot
+/templates/ @danielaolave-dot
+/static/ @danielaolave-dot
+
+/src/emoscope/insights/ @jorgeenrgutierrez-gif
+/docs/experiments/ @jorgeenrgutierrez-gif

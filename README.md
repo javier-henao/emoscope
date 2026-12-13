@@ -85,7 +85,7 @@ las acciones destructivas usan token CSRF.
 | Model Card, licencia, cronograma, backlog y Kanban | ✅ |
 | Documento técnico M2 en PDF | ✅ |
 | Docker / Compose | ✅ |
-| Publicación en GitHub | ⏸ fuera de alcance (sin remoto ni push) |
+| Publicación en GitHub | ✅ repositorio privado con PRs y CI |
 
 ## Stack
 
@@ -105,10 +105,12 @@ las acciones destructivas usan token CSRF.
 
 Requisitos: Python 3.13+, [uv](https://docs.astral.sh/uv/getting-started/installation/) y Git.
 
-Repositorio local en `~/Desktop/EmoScope`; todavía no tiene remoto en GitHub.
+Repositorio privado: <https://github.com/javier-henao/emoscope>.
 
 ```bash
-cd ~/Desktop/EmoScope
+gh repo clone javier-henao/emoscope
+cd emoscope
+
 uv sync
 make dev          # instala hooks de pre-commit
 make run          # API en http://127.0.0.1:8000
@@ -289,6 +291,7 @@ EmoScope/
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
 | [`docs/COMANDOS.md`](./docs/COMANDOS.md) | Comandos vivos para todo el proyecto |
 | [`docs/EMAIL.md`](./docs/EMAIL.md) | Resend, DNS, privacidad y diagnóstico de email |
+| [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md) | Acceso, ramas, PRs, revisión y nuevas implementaciones |
 | [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
 | [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
 | [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |

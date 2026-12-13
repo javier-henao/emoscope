@@ -31,24 +31,35 @@ Plataforma de análisis de sentimiento y emoción para priorizar comentarios de 
 - **Evidencia:** `make check` y `make audit` antes de cerrar un cambio.
 - **Comandos vivos:** si cambia un target, script, extra, endpoint o variable de entorno,
   actualiza `docs/COMANDOS.md` en el mismo commit; `make commands` lo verifica.
-- **Remoto:** todavía no hay repositorio GitHub; no ejecutes `git push`.
+- **Remoto:** `javier-henao/emoscope` es privado. No hagas push directo a `main`;
+  trabaja en una rama y abre un PR.
 
-## Flujo Diario (commit + push cuando exista remoto)
+## Flujo Diario (rama + PR)
 
 ```bash
-# 1. Ver cambios
-git status
+# 1. Sincronizar main
+git switch main
+git pull --prune
 
-# 2. Verificación completa (lint + formato + pruebas)
+# 2. Crear rama
+git switch -c feat/mi-cambio
+
+# 3. Verificación completa
 make check
+make audit
+make commands
 
-# 3. Agregar y commitear (los hooks de pre-commit se ejecutan solos)
+# 4. Commit y push de la rama
 git add -A
 git commit -m "tipo: mensaje descriptivo"
+git push -u origin feat/mi-cambio
 
-# 4. Subir a GitHub
-git push
+# 5. PR y merge con borrado de rama
+gh pr create --base main --fill
+make pr-merge PR=<número>
 ```
+
+La guía completa está en [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md).
 
 **Convención de commits:** [Conventional Commits](https://www.conventionalcommits.org/):
 
@@ -73,6 +84,8 @@ make format    # Ruff (formato)
 make test      # pytest
 make run       # API en http://127.0.0.1:8000 (modo demo)
 make frontend  # UI Streamlit en http://127.0.0.1:8501
+make stack     # API + Streamlit + MLflow en 8000/8501/5050
+make pr-merge  # squash merge de un PR y borra la rama (PR=123)
 make contract  # regenera docs/openapi.json
 make email-check # diagnostica Resend sin enviar correos
 make audit     # auditoría de estructura, contrato y pruebas

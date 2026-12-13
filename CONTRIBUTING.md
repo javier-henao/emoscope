@@ -3,9 +3,11 @@
 ¡Gracias por tu interés en contribuir a **EmoScope**!
 
 La documentación central del proyecto vive en [`CONSTITUTION.md`](./CONSTITUTION.md).
+La operación diaria en GitHub está en [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md).
 
 > 📘 **Antes de tu primera contribución**, lee [`CONSTITUTION.md`](./CONSTITUTION.md)
-> (stack, decisiones y convenciones) y el [Código de conducta](./CODE_OF_CONDUCT.md).
+> (stack, decisiones y convenciones), la [guía de trabajo en equipo](./docs/TRABAJO_EN_EQUIPO.md)
+> y el [Código de conducta](./CODE_OF_CONDUCT.md).
 
 ---
 
@@ -112,7 +114,17 @@ Se usa la especificación de [Conventional Commits](https://www.conventionalcomm
 2. Abre el PR y completa la plantilla oficial.
 3. Usa un título con prefijo convencional y mantén el PR **acotado a un solo propósito**.
 4. Marca los checklist aplicables (pruebas, lint, `uv.lock`, `CONSTITUTION.md`, etc.).
-5. La integración se realiza por **Squash & Merge** (salvo indicación contraria).
+5. La integración se realiza por **Squash & Merge** y la rama se elimina.
+6. Fusiona con borrado de rama:
+
+```bash
+make pr-merge PR=<número>
+# o:
+gh pr merge <número> --squash --delete-branch
+```
+
+La configuración del repositorio también elimina la rama automáticamente al
+fusionar desde la web.
 
 ## 🐞 Reportar issues
 

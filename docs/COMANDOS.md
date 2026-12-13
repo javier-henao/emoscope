@@ -62,6 +62,7 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make frontend` | Streamlit en `:8501`. |
 | `make mlflow` | MLflow UI en `:5050`. |
 | `make stack` | API + Streamlit + MLflow a la vez en `8000`, `8501` y `5050`. |
+| `make pr-merge` | Squash merge de un PR y borra la rama (`PR=123`). |
 | `make experiments` | Ejecuta los 3 runs y actualiza `docs/experiments/`. |
 | `make guardian` | GGA sobre archivos staged. |
 | `make guardian-install` | Instala el hook de GGA. |
@@ -356,17 +357,28 @@ npx skills add educlopez/ui-craft@ui-craft -g -a opencode -y
 
 Detalle en [`HERRAMIENTAS.md`](./HERRAMIENTAS.md).
 
-## 12. Git
+## 12. Git y GitHub
+
+Repositorio privado: <https://github.com/javier-henao/emoscope>.
 
 ```bash
 git status
+git switch main
+git pull --prune
+
+git switch -c feat/mi-cambio
 git add -A
 git commit -m "tipo: mensaje"
-git log --oneline -5
+git push -u origin feat/mi-cambio
+
+gh pr create --base main --fill
+gh pr checks <número>
+make pr-merge PR=<número>
 ```
 
-Todavía **no hay remoto GitHub**; `git push` queda pendiente de autorización.
-La rama principal es `main`.
+`main` está protegida: exige PR, una aprobación y el check **Calidad**. El
+repositorio usado para el merge es **squash only** y borra la rama automáticamente
+al fusionar. La guía completa está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).
 
 ## 13. Variables de entorno
 
