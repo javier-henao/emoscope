@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract email-check run frontend mlflow stack experiments guardian guardian-install engram pdf docx uao-cover build clean pr-merge
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract email-check run frontend mlflow stack docker-check experiments guardian guardian-install engram pdf docx uao-cover build clean pr-merge
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -70,6 +70,9 @@ stack: ## Levanta API (8000), Streamlit (8501) y MLflow (5050) a la vez
 pr-merge: ## Squash merge de un PR y borra la rama (PR=123)
 	@test -n "$(PR)" || (echo "Uso: make pr-merge PR=123" && exit 1)
 	gh pr merge "$(PR)" --squash --delete-branch
+
+docker-check: ## Construye la imagen, levanta el contenedor y verifica /health
+	./scripts/check_docker.sh
 
 experiments: ## Ejecuta los 3 runs de MLflow y actualiza docs/experiments
 	MLFLOW_DISABLE_AGENT_HINT=1 uv run --extra experiments python scripts/run_experiments.py

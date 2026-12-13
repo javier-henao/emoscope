@@ -63,6 +63,7 @@ EMOSCOPE_MODEL_MODE=transformers make run
 | `make mlflow` | MLflow UI en `:5050`. |
 | `make stack` | API + Streamlit + MLflow a la vez en `8000`, `8501` y `5050`. |
 | `make pr-merge` | Squash merge de un PR y borra la rama (`PR=123`). |
+| `make docker-check` | Construye la imagen, levanta el contenedor y verifica `/health`. |
 | `make experiments` | Ejecuta los 3 runs y actualiza `docs/experiments/`. |
 | `make guardian` | GGA sobre archivos staged. |
 | `make guardian-install` | Instala el hook de GGA. |
@@ -328,6 +329,9 @@ Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`.
 ## 10. Docker
 
 ```bash
+make docker-check
+
+# Equivalente manual:
 docker build -t emoscope:0.2.0 .
 docker run --rm -p 8000:8000 emoscope:0.2.0
 curl -s http://127.0.0.1:8000/health
@@ -336,6 +340,10 @@ docker compose up --build
 docker compose logs -f emoscope
 docker compose down
 ```
+
+`make docker-check` construye `emoscope:local`, levanta el contenedor en el
+puerto `8001`, espera `/health` y lo elimina siempre al terminar. Variables:
+`EMOSCOPE_DOCKER_IMAGE`, `EMOSCOPE_DOCKER_CONTAINER` y `EMOSCOPE_DOCKER_PORT`.
 
 El Dockerfile usa usuario no-root, healthcheck y volumen `emoscope-data` para
 SQLite. La imagen no incluye los extras `ml`, `frontend` ni `experiments`.
