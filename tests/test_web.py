@@ -22,6 +22,12 @@ class TestTemplates:
         assert "Saltar al contenido" in text
         assert 'name="color-scheme"' in text
 
+    def test_base_skip_link_target_is_focusable(self):
+        text = _template("base.html")
+        assert 'href="#contenido"' in text
+        assert 'id="contenido"' in text
+        assert 'tabindex="-1"' in text
+
     def test_base_links_stylesheet_and_theme_script(self):
         text = _template("base.html")
         assert "/static/app.css" in text
@@ -124,6 +130,14 @@ class TestTemplates:
         assert "Modelo y licencia" in model
         assert "No responde automáticamente" in model
 
+    def test_tables_have_scoped_headers(self):
+        detail = _template("analysis_detail.html")
+        experiments = _template("experiments.html")
+        model = _template("model.html")
+        assert '<th scope="col">Fecha</th>' in detail
+        assert '<th scope="col">Run</th>' in experiments
+        assert '<th scope="col">Modelo</th>' in model
+
     def test_confirm_clear_uses_post_and_cancel(self):
         text = _template("confirm_clear.html")
         assert 'method="post"' in text
@@ -163,6 +177,11 @@ class TestTemplates:
         assert ':root[data-theme="dark"]' in text
         assert "color-scheme: light dark" in text
         assert "prefers-reduced-motion: reduce" in text
+
+    def test_css_mobile_nav_wraps_without_hidden_overflow(self):
+        text = (ROOT / "static" / "app.css").read_text(encoding="utf-8")
+        assert "scrollbar-width: none" not in text
+        assert ".topnav__tools { grid-column: 1 / -1; grid-row: 3; justify-self: end; }" in text
 
     def test_css_has_pagination_filters_and_detail_components(self):
         text = (ROOT / "static" / "app.css").read_text(encoding="utf-8")

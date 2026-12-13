@@ -112,6 +112,20 @@ class TestRelationshipPage:
         assert client.get("/static/relationship.css").status_code == 200
         assert client.get("/static/relationship.js").status_code == 200
 
+    def test_survey_matrix_accessibility_safeguards(self):
+        text = (ROOT / "templates" / "relationship.html").read_text(encoding="utf-8")
+        assert 'class="table-wrap"' in text
+        assert '<th scope="col">' in text
+        assert '<th scope="row">' in text
+        assert '<span class="visually-hidden">{{ state }}: </span>' in text
+
+    def test_relationship_css_contrast_and_focus_tokens(self):
+        text = (ROOT / "static" / "relationship.css").read_text(encoding="utf-8")
+        assert "--rr-gold-text" in text
+        assert "--rr-passive: light-dark(#6f6253, #b7a894)" in text
+        assert ", 35%)" in text
+        assert ".rr-spike :focus-visible" in text
+
 
 class TestPresentationHelpers:
     def test_money_uses_dot_thousands(self):
