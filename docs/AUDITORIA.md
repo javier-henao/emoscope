@@ -65,7 +65,7 @@ por mezcla de color; si se cambia la paleta, volver a medir.
 
 ## 4. Pruebas y evidencia
 
-- **705 pruebas** en verde (`make check`).
+- **734 pruebas** en verde (`make check`).
 - 15 pruebas nuevas de contrato/lifespan en `tests/test_contract.py`.
 - `make audit` verifica estructura, rutas OpenAPI y 200+ pruebas.
 - `make contract` regenera el JSON sin edición manual.

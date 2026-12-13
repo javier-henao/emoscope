@@ -408,13 +408,45 @@ def fisher_greater(focus_hits: int, focus_total: int, other_hits: int, other_tot
     successes = focus_hits + other_hits
     if population == 0:
         return 1.0
-    denominator = math.comb(population, focus_total)
-    upper = min(successes, focus_total)
-    numerator = sum(
-        math.comb(successes, x) * math.comb(population - successes, focus_total - x)
-        for x in range(focus_hits, upper + 1)
-    )
-    return min(1.0, numerator / denominator)
+    # Antes se sumaban combinatorias con enteros gigantes (math.comb), que con
+    # miles de comentarios tardaba segundos (issue #9). Ahora cada término sale
+    # de lgamma o de la razón con el vecino, en coma flotante. Para no perder
+    # precisión se suma siempre la cola que se aleja de la moda (la pequeña):
+    # mismo p-valor hasta el redondeo (~1e-12 relativo).
+    k, n, rest = successes, focus_total, population - successes
+    support_low = max(0, n - rest)
+    lower = max(focus_hits, support_low)
+    upper = min(k, n)
+    if lower > upper:
+        return 0.0
+    mode = (n + 1) * (k + 1) // (population + 2)
+
+    def pmf(x: int) -> float:
+        return math.exp(_log_comb(k, x) + _log_comb(rest, n - x) - _log_comb(population, n))
+
+    if lower >= mode:  # cola superior: los términos decrecen al subir
+        term = total = pmf(lower)
+        for x in range(lower, upper):
+            term *= (k - x) * (n - x) / ((x + 1) * (rest - n + x + 1))
+            total += term
+            if term <= total * 1e-17:
+                break
+        return min(1.0, total)
+    # cola inferior P(X < lower): los términos decrecen al bajar
+    tail = 0.0
+    if lower > support_low:
+        term = tail = pmf(lower - 1)
+        for x in range(lower - 1, support_low, -1):
+            term *= x * (rest - n + x) / ((k - x + 1) * (n - x + 1))
+            tail += term
+            if term <= tail * 1e-17:
+                break
+    return min(1.0, max(0.0, 1.0 - tail))
+
+
+def _log_comb(n: int, k: int) -> float:
+    """Logaritmo natural de C(n, k) para 0 <= k <= n."""
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
 
 
 def _drivers(
