@@ -1,0 +1,62 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "sqlite": "3.49.1",
+    "platform": "Windows-11"
+  },
+  "seed": 7,
+  "repeats": 7,
+  "results": [
+    {
+      "n": 300,
+      "page_all_ms": 22.3,
+      "page_30d_ms": 17.2,
+      "load_ms": 2.8,
+      "build_report_ms": 10.8,
+      "detect_spike_ms": 0.9
+    },
+    {
+      "n": 1000,
+      "page_all_ms": 56.1,
+      "page_30d_ms": 43.2,
+      "load_ms": 9.9,
+      "build_report_ms": 35.6,
+      "detect_spike_ms": 2.6
+    },
+    {
+      "n": 5000,
+      "page_all_ms": 252.3,
+      "page_30d_ms": 179.1,
+      "load_ms": 45.6,
+      "build_report_ms": 167.7,
+      "detect_spike_ms": 14.0
+    }
+  ],
+  "baseline": [
+    {
+      "n": 300,
+      "page_all_ms": 21.5,
+      "page_30d_ms": 17.1,
+      "load_ms": 2.8,
+      "build_report_ms": 11.3,
+      "detect_spike_ms": 0.8
+    },
+    {
+      "n": 1000,
+      "page_all_ms": 100.5,
+      "page_30d_ms": 39.9,
+      "load_ms": 10.3,
+      "build_report_ms": 89.2,
+      "detect_spike_ms": 3.3
+    },
+    {
+      "n": 5000,
+      "page_all_ms": 3903.2,
+      "page_30d_ms": 265.0,
+      "load_ms": 41.2,
+      "build_report_ms": 3679.4,
+      "detect_spike_ms": 16.3
+    }
+  ],
+  "baseline_label": "`main` en 4ee380e, misma máquina y semilla, corrida justo antes"
+}

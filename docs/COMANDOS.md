@@ -278,6 +278,13 @@ UI: <http://127.0.0.1:5050>. El experimento es `emoscope-urgency-v1`; los
 resultados versionados están en [`experiments/`](./experiments) y la guía en
 [`MLFLOW.md`](./MLFLOW.md). `mlruns/` es local y no se versiona.
 
+Benchmark del Radar de Relación (300, 1.000 y 5.000 análisis sintéticos en una
+SQLite temporal; no toca `data/`):
+
+```bash
+uv run python scripts/benchmark_radar.py   # -> docs/experiments/radar-benchmark/
+```
+
 La página `/experimentos` enlaza a esa UI con **Abrir MLflow** y, cuando la
 evidencia incluye `run_id` y `experiment_id`, con **Ver run** por fila. La URL
 sale de `MLFLOW_TRACKING_URI`; si MLflow no está levantado, el enlace no
