@@ -95,6 +95,20 @@ coincida con la nota 0-10 de un cliente. Esa validación requiere una encuesta
 real cargada en `/relacionamiento`. La kappa 0,95 es en muestra sintética y
 está influida por el mismo conjunto usado para calibrar el léxico.
 
+**Validación con encuesta (issue #8).** `scripts/validate_nps_survey.py` cruza
+la nota 0-10 de una encuesta `id,text,nps` con el proxy del mismo comentario y
+reporta, por ola (nombre, fechas de recolección y fuente real o sintética), la
+brecha encuesta − proxy con IC 95 % de diferencias pareadas, la kappa de Cohen
+y la matriz de confusión. El Radar muestra el mismo IC y la kappa al cargar una
+encuesta. Solo se versionan agregados, nunca comentarios ni identificadores.
+
+| Ola | Fuente | n | Brecha (IC 95 %) | Kappa |
+|---|---|---:|---:|---:|
+| demo | sintética | 24 | +0,0 (−37,3 a +37,3) | 0,473 |
+
+Con la encuesta sintética la kappa **no** alcanza 0,60. **Aún no hay una ola
+real**: hasta cargarla, el proxy es orientativo y no debe presentarse como NPS.
+
 ## 6. Sesgos y limitaciones
 
 - Dominio: tuits, no reseñas de clientes; sarcasmo, ironía y lenguaje corporativo.

@@ -310,11 +310,12 @@
         <span>Brecha</span>
         <strong>{{ '%+d'|format(survey.gap) }}</strong>
         <small>{% if survey.gap > 0 %}la nota es más optimista que las palabras{% elif survey.gap < 0 %}las palabras son más optimistas que la nota{% else %}nota y palabras coinciden{% endif %}</small>
+        {% if survey.gap_low is not none %}<small>IC 95 %: {{ '%+d'|format(survey.gap_low|round|int) }} a {{ '%+d'|format(survey.gap_high|round|int) }} pts</small>{% endif %}
       </div>
       <div class="rr-survey__score">
         <span>Coincidencia</span>
         <strong>{{ survey.agreement|round|int }}%</strong>
-        <small>de {{ survey.total }} respuestas</small>
+        <small>de {{ survey.total }} respuestas{% if survey.kappa is not none %} · kappa {{ '%.2f'|format(survey.kappa) }}{% endif %}</small>
       </div>
     </div>
 

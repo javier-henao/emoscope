@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from emoscope.csv_ingest import CsvRow, CsvValidationError, parse_csv
+from emoscope.insights.proxy_evaluation import NPS_LABELS, cohen_kappa, paired_gap_interval
 from emoscope.insights.relationship import NpsClass, classify_nps
 from emoscope.repository import AnalysisRepository, StoredAnalysis
 
@@ -157,6 +158,9 @@ class SurveyComparison:
     silent_fans: list[Discrepancy]
     hidden_risk_total: int
     silent_fan_total: int
+    kappa: float | None = None
+    gap_low: float | None = None
+    gap_high: float | None = None
 
     @property
     def has_data(self) -> bool:
@@ -208,6 +212,12 @@ def compare_survey(
     hidden.sort(key=lambda d: -d.score)
     fans.sort(key=lambda d: d.score)
     agree = sum(matrix[c.value][c.value] for c in NpsClass)
+    real_labels = [real.value for _, real, _ in pairs]
+    proxy_labels = [emo.value for _, _, emo in pairs]
+    kappa = cohen_kappa(real_labels, proxy_labels, NPS_LABELS) if total else None
+    gap_low = gap_high = None
+    if total >= 2:
+        _, gap_low, gap_high = paired_gap_interval(real_labels, proxy_labels)
     return SurveyComparison(
         total=total,
         real_index=_index(real_counts, total),
@@ -218,4 +228,7 @@ def compare_survey(
         silent_fans=fans[:examples],
         hidden_risk_total=len(hidden),
         silent_fan_total=len(fans),
+        kappa=kappa,
+        gap_low=gap_low,
+        gap_high=gap_high,
     )

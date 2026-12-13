@@ -1,4 +1,4 @@
-"""Evalúa el NPS emocional del Radar de Relación y deja la evidencia en docs/.
+"""Evalúa el proxy de recomendación del Radar de Relación y deja la evidencia en docs/.
 
 Compara la postura (promotor / pasivo / detractor) calculada con las etiquetas
 humanas de ``data/evaluation/comments_labeled.csv`` contra la calculada con las
@@ -42,7 +42,7 @@ def render_report(result: ProxyEvaluation, dataset: Path) -> str:
         else "**no** cumple el objetivo; el Radar debe leerse como orientativo"
     )
     lines = [
-        "# Evaluación del NPS emocional (Radar de Relación)",
+        "# Evaluación del proxy de recomendación (Radar de Relación)",
         "",
         f"- Datos: `{dataset.relative_to(ROOT).as_posix()}` ({result.n} comentarios sintéticos).",
         f"- Modelo: `{result.model_version}`.",
@@ -88,15 +88,16 @@ def render_report(result: ProxyEvaluation, dataset: Path) -> str:
         "## Lectura crítica",
         "",
         "- Esto mide **fidelidad** del proxy a las etiquetas, no **validez externa**: no",
-        "  prueba que el NPS emocional coincida con la nota 0-10 de un cliente real.",
+        "  prueba que el proxy coincida con la nota 0-10 de un cliente real.",
         "- El kappa alto está inflado: la muestra sintética se escribió con el mismo",
         "  vocabulario que reconoce el léxico demo (F1 de sentimiento 0,95). Es un piso",
         "  de verificación del pipeline, no una medida de calidad en producción.",
         "- La muestra es sintética y pequeña; el léxico demo concentra la confianza",
         "  positiva en 0,62-0,69, por eso umbrales ≥ 0,70 colapsan los promotores.",
         "  Con RoBERTuito (`--mode transformers`) el barrido debe repetirse.",
-        "- Validación externa pendiente: cargar una encuesta real `id,text,nps` en",
-        "  `/relacionamiento` y reportar kappa entre la nota y el texto.",
+        "- Validación externa: `scripts/validate_nps_survey.py` compara el proxy con",
+        "  la nota de una encuesta `id,text,nps` (brecha con IC 95 %, kappa y matriz)",
+        "  y deja un informe `survey-<ola>.md` por ola en esta carpeta.",
         "",
     ]
     return "\n".join(lines)
@@ -145,7 +146,7 @@ def main() -> int:
 
     s = result.selected
     print(
-        f"NPS emocional ({result.model_version}, n={result.n}, umbral {s.promoter_min:.2f}): "
+        f"Proxy de recomendación ({result.model_version}, n={result.n}, umbral {s.promoter_min:.2f}): "
         f"exactitud {s.accuracy:.3f} · kappa {s.kappa:.3f} · macro F1 {s.macro_f1:.3f} · "
         f"sesgo del índice {s.index_bias:+d} pts"
     )

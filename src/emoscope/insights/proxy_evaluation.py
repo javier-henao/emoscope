@@ -12,6 +12,7 @@ Radar ya la recibe (``/relacionamiento/encuesta``) y la compara con
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -43,6 +44,31 @@ def cohen_kappa(true: Sequence[str], pred: Sequence[str], labels: Sequence[str])
     if expected == 1.0:
         return 1.0 if observed == 1.0 else 0.0
     return (observed - expected) / (1 - expected)
+
+
+_POSTURE_POINTS = {"promoter": 100, "passive": 0, "detractor": -100}
+
+
+def paired_gap_interval(
+    real: Sequence[str], proxy: Sequence[str], *, z: float = 1.96
+) -> tuple[float, float, float]:
+    """Brecha real - proxy en puntos de índice, con IC normal de diferencias pareadas.
+
+    Cada respuesta aporta ``d = puntos(real) - puntos(proxy)`` (promotor 100,
+    pasivo 0, detractor -100). La media de ``d`` es exactamente la diferencia de
+    índices; su error estándar es ``sd(d)/√n`` porque la nota y el proxy salen
+    del mismo cliente (muestras pareadas, no independientes).
+    """
+    if len(real) != len(proxy):
+        raise ValueError("real y proxy deben tener el mismo largo")
+    n = len(real)
+    if n < 2:
+        raise ValueError("Se necesitan al menos 2 respuestas para el intervalo")
+    diffs = [_POSTURE_POINTS[r] - _POSTURE_POINTS[p] for r, p in zip(real, proxy, strict=True)]
+    mean = sum(diffs) / n
+    variance = sum((d - mean) ** 2 for d in diffs) / (n - 1)
+    half = z * math.sqrt(variance / n)
+    return mean, mean - half, mean + half
 
 
 def _nps_index(classes: Iterable[str]) -> int:
