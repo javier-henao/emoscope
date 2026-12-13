@@ -35,7 +35,7 @@ Cualquier uso comercial requiere cambiar de modelo y revisar la licencia.
 
 ## Quality Gates
 
-- 734 pruebas y `make check` en verde.
+- 741 pruebas y `make check` en verde.
 - `make audit` en verde.
 - `docs/openapi.json` sincronizado.
 - Sin secretos, datos personales ni artefactos pesados.

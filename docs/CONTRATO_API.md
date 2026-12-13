@@ -261,8 +261,14 @@ marca de revisado usan además token CSRF.
 
 ## 8. Cliente Streamlit
 
-`frontend/streamlit_app.py` consume exclusivamente `/api/v1/*`. Si la API está
-caída, muestra un mensaje claro y no una pantalla en blanco:
+`frontend/streamlit_app.py` consume exclusivamente `/api/v1/*`. La barra lateral
+enlaza a Inicio, Analizar, Historial, Experimentos y Modelo de la UI Jinja, y a
+MLflow mediante `MLFLOW_TRACKING_URI` (por defecto `http://127.0.0.1:5050`). La
+URL base de la API y de la UI Jinja sale de `EMOSCOPE_API_URL` (por defecto
+`http://127.0.0.1:8000`).
+
+Si la API está caída o la conexión expira, muestra un mensaje claro en español
+con el comando `make run` y no una pantalla en blanco:
 
 ```bash
 make run       # API en 8000

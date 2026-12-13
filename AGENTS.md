@@ -78,7 +78,7 @@ La guía completa está en [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIP
 ```bash
 make help      # lista los objetivos disponibles
 make dev       # entornos + hooks de pre-commit
-make check     # lint + formato + tipos + 734 pruebas
+make check     # lint + formato + tipos + 741 pruebas
 make lint      # Ruff (lint)
 make format    # Ruff (formato)
 make test      # pytest
@@ -123,7 +123,7 @@ En OpenCode la preferencia se aplica automáticamente mediante la regla
 ## Estructura y convenciones
 
 - `src/emoscope/` — código del paquete (src-layout).
-- `tests/` — 734 pruebas con `pytest` (patrón AAA).
+- `tests/` — 741 pruebas con `pytest` (patrón AAA).
 - `src/emoscope/api/` — contrato, API v1 y paquete `ui/` de páginas server-side.
 - `src/emoscope/insights/` — Radar de Relación, NPS lateral y estadística.
 - `src/emoscope/emailer.py` — Resend, render, rate limit e idempotencia.

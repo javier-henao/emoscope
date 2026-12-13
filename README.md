@@ -11,7 +11,7 @@ que necesitan atención humana primero.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![uv](https://img.shields.io/badge/managed%20with-uv-de5fe9.svg)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-d7ff64.svg)](https://github.com/astral-sh/ruff)
-[![Tests](https://img.shields.io/badge/tests-734-brightgreen.svg)](./tests)
+[![Tests](https://img.shields.io/badge/tests-741-brightgreen.svg)](./tests)
 [![License: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](./LICENSE)
 [![Model use: academic](https://img.shields.io/badge/model%20use-academic%20%2F%20non--commercial-A63A17.svg)](./docs/MODEL_CARD.md)
 
@@ -133,6 +133,13 @@ uv sync --extra frontend
 make frontend     # Streamlit en http://127.0.0.1:8501
 ```
 
+Streamlit comparte la navegación del producto: Inicio, Analizar, Historial,
+Experimentos y Modelo apuntan a la UI Jinja de la API, y **Abrir MLflow** usa
+`MLFLOW_TRACKING_URI`. La URL base sale de `EMOSCOPE_API_URL`. Si la API está
+caída o hay timeout, muestra un aviso en español con el comando `make run`, sin
+traceback ni pantalla en blanco; los estados sin análisis y sin experimentos
+tienen mensajes explícitos. La UI solo consume HTTP.
+
 El modo por defecto es `demo`: no descarga pesos, es determinista y sirve para
 pruebas, CI y demos sin consumir RAM. Para usar los modelos reales:
 
@@ -252,7 +259,7 @@ make uao-cover # regenera la portada institucional UAO
 make build     # sdist + wheel
 ```
 
-- **734 pruebas** organizadas por módulo (dominio, configuración, Model Card,
+- **741 pruebas** organizadas por módulo (dominio, configuración, Model Card,
   urgencia, privacidad, CSV, inferencia, repositorio, servicio, API, contrato, web y docs).
 - `filterwarnings = ["error"]`: una advertencia rompe la suite.
 - CI ejecuta pre-commit, `ty check` y `pytest` en cada push/PR.
@@ -266,7 +273,7 @@ EmoScope/
 ├── frontend/              # Streamlit que consume solo HTTP
 ├── templates/             # páginas separadas + parciales de UI
 ├── static/                # CSS, tema claro/oscuro, Atkinson y fuentes locales
-├── tests/                 # 734 pruebas AAA
+├── tests/                 # 741 pruebas AAA
 ├── specs/                 # especificación Spec Kit de la feature
 ├── docs/                  # Model Card, cronograma, contrato, auditoría, MLflow, PDF/Word M2
 ├── data/evaluation/       # muestra sintética etiquetada (60 filas)
