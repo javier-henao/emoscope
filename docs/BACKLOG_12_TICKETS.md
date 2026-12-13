@@ -61,4 +61,4 @@ Fuera de los 50 puntos del M2; no altera el tablero de 12 tarjetas.
 
 | ID | Historia / ticket | Criterio de aceptación verificable | Pts / h | Depende de | Evidencia |
 |---|---|---|---|---|---|
-| EXT-01 | Radar de Relación (`/relacionamiento`) | Kappa del NPS emocional ≥ 0,60 en la muestra etiquetada; causas solo con n ≥ 10 y Fisher p < 0,05; alerta con Wilson; supuestos rotulados; `make check` verde. | 8 / 32 | ES-04, ES-05, ES-07 | `specs/002-radar-relacion/`, `docs/experiments/nps-proxy/`, `tests/test_insights*.py` |
+| EXT-01 | Radar de Relación (`/relacionamiento`) | Kappa del proxy de recomendación ≥ 0,60 en la muestra etiquetada; causas solo con n ≥ 10 y Fisher p < 0,05; alerta con Wilson; supuestos rotulados; `make check` verde. | 8 / 32 | ES-04, ES-05, ES-07 | `specs/002-radar-relacion/`, `docs/experiments/nps-proxy/`, `tests/test_insights*.py` |

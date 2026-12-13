@@ -3,10 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from emoscope.api import create_app
 from emoscope.api.ui.relationship import PeriodWindow, _gauge, _trend_chart, money
 from emoscope.domain import Analysis, Emotion, Sentiment
 from emoscope.insights.relationship import TrendPoint
+from emoscope.repository import AnalysisRepository
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,13 +50,14 @@ class TestRelationshipPage:
         response = client.get("/relacionamiento")
         assert response.status_code == 200
         body = response.text
-        assert "NPS emocional" in body
+        assert "Proxy de recomendación" in body
+        assert "No es un NPS oficial" in body
         assert "+25" in body
         for name in ("Críticos", "En riesgo", "Satisfechos silenciosos", "Embajadores"):
             assert name in body
         assert "Lo que duele" in body
         assert "Se necesitan al menos 10 detractores" in body
-        assert "IC 95%" in body
+        assert "intervalo referencial" in body
         assert "Supuestos ilustrativos" in body
         assert "/static/relationship.css" in body
         assert "/static/relationship.js" in body
@@ -74,8 +78,27 @@ class TestRelationshipPage:
 
     def test_is_read_only(self, client, populated, repository):
         before = repository.stats().to_dict()
+        changes_before = repository._connection.total_changes
         client.get("/relacionamiento")
         assert repository.stats().to_dict() == before
+        assert repository._connection.total_changes == changes_before
+
+    def test_large_history_renders(self, client, repository):
+        for index in range(300):
+            sentiment = Sentiment.NEG if index % 3 == 0 else Sentiment.POS
+            _save(
+                repository,
+                f"bulk-{index}",
+                f"Comentario sintético {index} sobre el servicio",
+                sentiment,
+                Emotion.ANGER if sentiment is Sentiment.NEG else Emotion.JOY,
+            )
+
+        response = client.get("/relacionamiento?periodo=todo")
+
+        assert response.status_code == 200
+        assert "Radar de Relación" in response.text
+        assert "300" in response.text
 
     def test_has_security_headers(self, client):
         response = client.get("/relacionamiento")
@@ -149,10 +172,63 @@ class TestSurveyUpload:
         assert response.headers["location"].startswith("/relacionamiento?encuesta=")
         page = client.get(response.headers["location"]).text
         assert "Encuesta cargada" in page
-        assert "NPS real (encuesta)" in page
+        assert "Encuesta NPS (nota real)" in page
         assert "Riesgo oculto" in page
         assert "Estoy harto de llamar" in page  # nota 9 con texto de enojo
         assert repository.stats().total >= 1
+
+    def test_survey_scores_work_with_memory_database(self, settings, analyzer):
+        repository = AnalysisRepository(":memory:")
+        app = create_app(
+            settings=settings.model_copy(update={"database_path": ":memory:"}),
+            analyzer=analyzer,
+            repository=repository,
+        )
+        try:
+            with TestClient(app) as memory_client:
+                token = _csrf(memory_client.get("/relacionamiento").text)
+                response = memory_client.post(
+                    "/relacionamiento/encuesta",
+                    data={"csrf_token": token},
+                    files={"file": ("encuesta.csv", SMALL_SURVEY, "text/csv")},
+                    follow_redirects=False,
+                )
+                page = memory_client.get(response.headers["location"]).text
+            assert response.status_code == 303
+            assert "Encuesta NPS (nota real)" in page
+        finally:
+            repository.close()
+
+    def test_survey_does_not_overwrite_analysis_with_same_id(self, client, repository):
+        _save(
+            repository,
+            "1",
+            "Comentario original del historial",
+            Sentiment.NEG,
+            Emotion.ANGER,
+        )
+        token = _csrf(client.get("/relacionamiento").text)
+        response = client.post(
+            "/relacionamiento/encuesta",
+            data={"csrf_token": token},
+            files={
+                "file": (
+                    "encuesta.csv",
+                    b"id,text,nps\n1,Comentario de la encuesta,9\n",
+                    "text/csv",
+                )
+            },
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        original = repository.get("1")
+        assert original is not None
+        assert original.text == "Comentario original del historial"
+        scores = repository.all_nps_scores()
+        assert len(scores) == 1
+        assert next(iter(scores)).startswith("nps-")
+        assert repository.stats().total == 2
 
     def test_upload_requires_csrf(self, client):
         client.get("/relacionamiento")

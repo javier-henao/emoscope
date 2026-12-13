@@ -85,7 +85,7 @@
 .rr-gauge__value { stroke: var(--rr-zone); stroke-dasharray: var(--rr-fill) 100; }
 .rr-gauge__tick { stroke: var(--muted); stroke-width: 1.5; }
 .rr-gauge__dot { fill: var(--surface); stroke: var(--ink); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
-.rr-gauge__scale { fill: var(--muted); font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rr-gauge__scale { fill: var(--muted); font-size: 0.62rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rr-gauge__number {
   margin: -3.6rem 0 0;
   font-family: var(--rr-serif);
@@ -97,7 +97,17 @@
 }
 .rr-gauge__margin { margin: 0.35rem 0 0; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rr-gauge__margin b { color: var(--accent); }
-.rr-gauge__reading { margin: 0.6rem auto 1.1rem; max-width: 32ch; color: var(--muted); font-size: 0.92rem; }
+.rr-gauge__reading { margin: 0.6rem auto 0.5rem; max-width: 32ch; color: var(--muted); font-size: 0.92rem; }
+.rr-caveat {
+  max-width: 44ch;
+  margin: 0 auto 1.1rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.7rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
 
 .rr-mix {
   display: flex;
@@ -233,7 +243,7 @@
 .rr-ring__track, .rr-ring__value { fill: none; stroke-width: 5; }
 .rr-ring__track { stroke: var(--soft); }
 .rr-ring__value { stroke: var(--rr-promoter); stroke-linecap: round; stroke-dasharray: var(--rr-fill) 100; }
-.rr-ring__text { font-family: var(--rr-serif); font-size: 8px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.rr-ring__text { font-family: var(--rr-serif); font-size: 0.58rem; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .rr-stats { margin: 0; display: grid; gap: 0.35rem; flex: 1 1 12rem; }
 .rr-stats div { display: flex; justify-content: space-between; gap: 0.6rem; padding-block-end: 0.35rem; border-block-end: 1px dashed var(--line); }
 .rr-stats dt { font-size: 0.84rem; color: var(--muted); }

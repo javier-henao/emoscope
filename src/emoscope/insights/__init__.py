@@ -1,8 +1,8 @@
 """Inteligencia de relacionamiento construida sobre el historial existente.
 
-Este paquete es de solo lectura: no cambia la inferencia, la regla de urgencia
-ni el esquema de SQLite. Recibe análisis ya guardados y los traduce a señales
-de negocio para el jefe de experiencia.
+Este paquete no cambia la inferencia ni la regla de urgencia. Recibe análisis
+ya guardados y los traduce a señales de negocio para el jefe de experiencia;
+la capa de encuestas usa la tabla lateral `nps_scores` del repositorio.
 """
 
 from emoscope.insights.relationship import (

@@ -1,4 +1,4 @@
-# Evaluación del NPS emocional (Radar de Relación)
+# Evaluación del proxy de recomendación (Radar de Relación)
 
 - Datos: `data/evaluation/comments_labeled.csv` (60 comentarios sintéticos).
 - Modelo: `demo-lexicon-0.1`.
@@ -43,7 +43,7 @@ Objetivo: kappa ≥ 0.60 (acuerdo sustancial, Landis y Koch, 1977). Con este mod
 ## Lectura crítica
 
 - Esto mide **fidelidad** del proxy a las etiquetas, no **validez externa**: no
-  prueba que el NPS emocional coincida con la nota 0-10 de un cliente real.
+  prueba que el proxy coincida con la nota 0-10 de un cliente real.
 - El kappa alto está inflado: la muestra sintética se escribió con el mismo
   vocabulario que reconoce el léxico demo (F1 de sentimiento 0,95). Es un piso
   de verificación del pipeline, no una medida de calidad en producción.

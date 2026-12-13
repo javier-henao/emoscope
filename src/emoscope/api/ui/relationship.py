@@ -19,10 +19,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from emoscope.api.errors import ApiError, payload_too_large
 from emoscope.api.ui.common import render, service, valid_csrf
-from emoscope.csv_ingest import CsvValidationError
+from emoscope.csv_ingest import CsvRow, CsvValidationError
 from emoscope.insights import NpsClass, build_report, classify_nps
 from emoscope.insights.alerts import detect_spike
-from emoscope.insights.nps_survey import NpsScoreStore, compare_survey, parse_survey_csv
+from emoscope.insights.nps_survey import (
+    compare_survey,
+    parse_survey_csv,
+    survey_analysis_id,
+)
 from emoscope.insights.relationship import TrendPoint, value_at_risk
 from emoscope.repository import StoredAnalysis
 
@@ -173,16 +177,12 @@ def split_period(
 
 
 def _deliveries(request: Request, history: Sequence[StoredAnalysis]):
-    current = service(request)
-    return {
-        stored.analysis.id: current.email_deliveries(stored.analysis.id)
+    ids = [
+        stored.analysis.id
         for stored in history
         if classify_nps(stored.analysis) is NpsClass.DETRACTOR
-    }
-
-
-def _score_store(request: Request) -> NpsScoreStore:
-    return NpsScoreStore(request.app.state.settings.database_path)
+    ]
+    return service(request).email_deliveries_for(ids)
 
 
 def _render_page(
@@ -208,9 +208,7 @@ def _render_page(
         previous_margin=previous_report.index_margin if previous_report else 0.0,
     )
 
-    with _score_store(request) as store:
-        store.keep_only(stored.analysis.id for stored in history)
-        scores = store.all_scores()
+    scores = service(request).nps_scores()
     survey = compare_survey(current_history, scores)
 
     assumptions = _assumptions(request)
@@ -247,7 +245,7 @@ def _render_page(
 
 @router.get("/relacionamiento", response_class=HTMLResponse, include_in_schema=False)
 def relationship_page(request: Request) -> HTMLResponse:
-    """Radar de Relación: NPS emocional, segmentos, ciclo cerrado y valor en riesgo."""
+    """Radar de Relación: proxy de recomendación, segmentos, ciclo cerrado y valor en riesgo."""
     return _render_page(request)
 
 
@@ -269,18 +267,28 @@ async def upload_survey(
         data = await file.read(settings.max_upload_bytes + 1)
         if len(data) > settings.max_upload_bytes:
             raise payload_too_large(settings.max_upload_bytes)
-        rows = parse_survey_csv(
+        survey_rows = parse_survey_csv(
             data,
             max_rows=settings.max_batch_rows,
             max_text_length=settings.max_text_length,
         )
-        results = service(request).analyze_rows([survey.row for survey in rows])
+        # El id de la encuesta puede ser PII. Se analiza con un id opaco para
+        # no sobrescribir análisis normales y no persistir el identificador.
+        analysis_rows = [
+            CsvRow(
+                id=survey_analysis_id(survey.row.id),
+                text=survey.row.text,
+            )
+            for survey in survey_rows
+        ]
+        results = service(request).analyze_rows(analysis_rows)
+        service(request).save_nps_scores(
+            {survey_analysis_id(survey.row.id): survey.score for survey in survey_rows}
+        )
     except (CsvValidationError, ValueError) as exc:
         return _render_page(request, status_code=400, survey_error=str(exc))
     except ApiError as exc:
         return _render_page(request, status_code=exc.status_code, survey_error=exc.detail)
-    with _score_store(request) as store:
-        store.save_many({survey.row.id: survey.score for survey in rows})
     return RedirectResponse(
         url=f"/relacionamiento?encuesta={len(results)}#nps-real", status_code=303
     )

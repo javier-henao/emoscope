@@ -14,9 +14,10 @@ from emoscope.insights.nps_survey import (
     classify_score,
     compare_survey,
     parse_survey_csv,
+    survey_analysis_id,
 )
 from emoscope.insights.relationship import NpsClass
-from emoscope.repository import StoredAnalysis
+from emoscope.repository import AnalysisRepository, StoredAnalysis
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_CSV = ROOT / "static" / "ejemplos" / "encuesta_nps_demo.csv"
@@ -105,6 +106,15 @@ class TestParseSurveyCsv:
         rows = parse_survey_csv(DEMO_CSV.read_bytes(), max_rows=500, max_text_length=1000)
         assert len(rows) == 24
 
+    def test_survey_id_is_opaque_and_deterministic(self):
+        first = survey_analysis_id("ana@example.com")
+        second = survey_analysis_id("ana@example.com")
+        assert first == second
+        assert first.startswith("nps-")
+        assert "ana" not in first
+        assert "@" not in first
+        assert survey_analysis_id("otro@example.com") != first
+
 
 class TestNpsScoreStore:
     def test_save_read_update_and_prune(self, tmp_path):
@@ -119,6 +129,17 @@ class TestNpsScoreStore:
     def test_rejects_invalid_score(self, tmp_path):
         with NpsScoreStore(tmp_path / "db.sqlite3") as store, pytest.raises(ValueError):
             store.save_many({"a": 12})
+
+    def test_uses_injected_repository_connection(self):
+        repository = AnalysisRepository(":memory:")
+        try:
+            store = NpsScoreStore(repository)
+            store.save_many({"nps-1": 9})
+            assert repository.all_nps_scores() == {"nps-1": 9}
+            store.close()  # no debe cerrar el repositorio ajeno
+            assert repository.all_nps_scores() == {"nps-1": 9}
+        finally:
+            repository.close()
 
 
 class TestCompareSurvey:

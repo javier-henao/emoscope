@@ -1,10 +1,10 @@
-"""Radar de Relación: NPS emocional, segmentos, ciclo cerrado y valor en riesgo.
+"""Radar de Relación: proxy de recomendación, segmentos, ciclo cerrado y valor en riesgo.
 
 El NPS clásico pregunta «¿nos recomendarías?» en una escala 0-10. EmoScope no
 tiene esa nota, pero sí tiene lo que el cliente escribió. Este módulo estima la
 postura de cada comentario (promotor, pasivo o detractor) a partir del
 sentimiento y la emoción ya calculados, con reglas explícitas y auditables. Es
-una **estimación**, no reemplaza una encuesta, y así se rotula en la UI.
+un **proxy de recomendación**, no reemplaza una encuesta, y así se rotula en la UI.
 
 Todo es puro y determinista: recibe análisis guardados y devuelve números.
 """
@@ -32,6 +32,7 @@ NEGATIVE_EMOTION_MIN_SCORE = 0.50
 
 NEGATIVE_EMOTIONS = frozenset({Emotion.ANGER, Emotion.DISGUST})
 WARM_EMOTIONS = frozenset({Emotion.JOY, Emotion.SURPRISE})
+CUSTOMER_EMAIL_KINDS = frozenset({"reply", "customer_reply"})
 TREND_DAYS = 14
 DRIVER_LIMIT = 6
 MIN_DRIVER_SAMPLE = 10
@@ -195,7 +196,11 @@ def _closed_loop(
     reviewed = contacted = attended = 0
     hours: list[float] = []
     for stored in detractors:
-        sent = [d for d in deliveries.get(stored.analysis.id, ()) if d.status == "sent"]
+        sent = [
+            delivery
+            for delivery in deliveries.get(stored.analysis.id, ())
+            if delivery.status == "sent" and delivery.kind in CUSTOMER_EMAIL_KINDS
+        ]
         is_reviewed = stored.analysis.reviewed
         reviewed += is_reviewed
         contacted += bool(sent)

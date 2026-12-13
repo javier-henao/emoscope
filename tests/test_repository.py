@@ -292,6 +292,18 @@ class TestPaginationAndEmail:
         assert repository.get_email_delivery("send-1") is None
 
 
+class TestNpsScores:
+    def test_save_and_clear_removes_sidebar_scores(self, repository, analysis):
+        repository.save(analysis)
+        repository.save_nps_scores({analysis.id: 9})
+
+        assert repository.all_nps_scores() == {analysis.id: 9}
+
+        repository.clear()
+
+        assert repository.all_nps_scores() == {}
+
+
 class TestReviewMigration:
     def test_old_database_gets_reviewed_column_with_pending_rows(self, tmp_path):
         path = tmp_path / "legacy.sqlite3"

@@ -1,4 +1,4 @@
-"""NPS real de encuesta frente al NPS emocional estimado.
+"""NPS real de encuesta frente al proxy de recomendación emocional.
 
 Una encuesta NPS trae dos cosas: la nota 0-10 («¿nos recomendarías?») y el
 comentario libre. EmoScope ya entiende el comentario; aquí se guarda la nota y
@@ -6,26 +6,36 @@ se cruzan ambas lecturas. El valor está en las discrepancias: el cliente que
 pone 9 pero escribe con enojo es un riesgo oculto que ninguna de las dos
 métricas detecta por separado.
 
-La nota se guarda en una tabla propia (``nps_scores``) dentro del mismo archivo
-SQLite. No se modifica la tabla ``analyses`` ni el repositorio existente.
+La nota se guarda en una tabla lateral (``nps_scores``) a través de
+``AnalysisRepository``; no se modifica la tabla ``analyses``.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
-import sqlite3
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 
 from emoscope.csv_ingest import CsvRow, CsvValidationError, parse_csv
 from emoscope.insights.relationship import NpsClass, classify_nps
-from emoscope.repository import StoredAnalysis
+from emoscope.repository import AnalysisRepository, StoredAnalysis
 
 SCORE_COLUMN = "nps"
+SURVEY_ID_PREFIX = "nps-"
+
+
+def survey_analysis_id(raw_id: str) -> str:
+    """Convierte el id de encuesta en un identificador opaco y sin colisiones.
+
+    El id original puede ser un correo, una cédula o un ticket. Se guarda solo
+    su hash; así no se persiste PII y no se sobrescribe un análisis normal.
+    """
+    digest = hashlib.sha256(raw_id.strip().encode("utf-8")).hexdigest()
+    return f"{SURVEY_ID_PREFIX}{digest[:32]}"
 
 
 def classify_score(score: int) -> NpsClass:
@@ -94,55 +104,24 @@ def parse_survey_csv(
 
 
 class NpsScoreStore:
-    """Tabla lateral ``nps_scores``: una nota por análisis, nada más."""
+    """Compatibilidad para pruebas; delega en el repositorio principal."""
 
-    def __init__(self, path: str | Path):
-        self.path = str(path)
-        if self.path != ":memory:":
-            Path(self.path).expanduser().parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(self.path, check_same_thread=False)
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS nps_scores (
-                analysis_id TEXT PRIMARY KEY,
-                score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 10),
-                created_at TEXT NOT NULL
-            )
-            """
-        )
-        self._connection.commit()
+    def __init__(self, repository: AnalysisRepository | str | Path):
+        self._owns_repository = not isinstance(repository, AnalysisRepository)
+        self.repository = AnalysisRepository(repository) if self._owns_repository else repository
 
     def save_many(self, scores: Mapping[str, int]) -> None:
-        now = datetime.now(UTC).isoformat()
-        for score in scores.values():
-            classify_score(score)
-        self._connection.executemany(
-            """
-            INSERT INTO nps_scores (analysis_id, score, created_at) VALUES (?, ?, ?)
-            ON CONFLICT(analysis_id) DO UPDATE SET score=excluded.score,
-                created_at=excluded.created_at
-            """,
-            [(analysis_id, score, now) for analysis_id, score in scores.items()],
-        )
-        self._connection.commit()
+        self.repository.save_nps_scores(scores)
 
     def all_scores(self) -> dict[str, int]:
-        rows = self._connection.execute("SELECT analysis_id, score FROM nps_scores").fetchall()
-        return {analysis_id: int(score) for analysis_id, score in rows}
+        return self.repository.all_nps_scores()
 
     def keep_only(self, analysis_ids: Iterable[str]) -> int:
-        """Borra notas de análisis que ya no existen (historial borrado o retención)."""
-        keep = set(analysis_ids)
-        orphans = [aid for aid in self.all_scores() if aid not in keep]
-        if orphans:
-            self._connection.executemany(
-                "DELETE FROM nps_scores WHERE analysis_id = ?", [(aid,) for aid in orphans]
-            )
-            self._connection.commit()
-        return len(orphans)
+        return self.repository.prune_nps_scores(analysis_ids)
 
     def close(self) -> None:
-        self._connection.close()
+        if self._owns_repository:
+            self.repository.close()
 
     def __enter__(self) -> NpsScoreStore:
         return self

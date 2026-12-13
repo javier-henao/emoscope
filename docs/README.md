@@ -22,6 +22,7 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`HERRAMIENTAS.md`](./HERRAMIENTAS.md) | Engram, Spec Kit, Guardian Angel y Gentle-AI. |
 | [`MLFLOW.md`](./MLFLOW.md) | MLflow, 3 runs, subgrupos y Model Registry. |
 | [`experiments/`](./experiments) | Comparación CSV/Markdown/PNG y métricas de los runs. |
+| [`experiments/nps-proxy/`](./experiments/nps-proxy) | Evidencia del proxy de recomendación y sus límites. |
 | [`figures/`](./figures) | Pipeline, Gantt, banner UAO y portada institucional usados en el PDF/Word. |
 
 ## Regenerar el PDF

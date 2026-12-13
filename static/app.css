@@ -827,6 +827,15 @@ th {
   .chart-legend { inline-size: 100%; }
 }
 
+@media (max-width: 22em) {
+  .topnav__links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.25rem 0.7rem;
+    overflow-x: visible;
+  }
+}
+
 @media (min-width: 48em) {
   .page-head { grid-template-columns: minmax(0, 1fr) auto; }
   .overview { grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.48fr); }

@@ -74,7 +74,7 @@
 
 <section class="rr-hero" aria-label="Índice emocional de recomendación">
   <figure class="rr-card rr-gauge rr-zone--{{ report.zone }}">
-    <figcaption class="rr-label">NPS emocional <abbr title="Estimado a partir del texto, no de una encuesta">estimado</abbr></figcaption>
+    <figcaption class="rr-label">Proxy de recomendación <abbr title="Estimado a partir del texto; no es un NPS oficial">estimado</abbr></figcaption>
     <svg viewBox="0 -10 200 128" role="img"
       aria-label="Índice {{ '%+d'|format(report.index) }} en una escala de menos 100 a más 100. {{ report.zone_reading }}">
       <path class="rr-gauge__track" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"></path>
@@ -87,8 +87,12 @@
       <text class="rr-gauge__scale" x="180" y="116" text-anchor="middle">+100</text>
     </svg>
     <p class="rr-gauge__number">{{ '%+d'|format(report.index) }}</p>
-    <p class="rr-gauge__margin">± {{ report.index_margin }} pts · IC 95%: {{ '%+d'|format(report.index_low) }} a {{ '%+d'|format(report.index_high) }}{% if report.small_sample %} · <b>muestra pequeña (n = {{ report.total }})</b>{% endif %}</p>
+    <p class="rr-gauge__margin">± {{ report.index_margin }} pts · intervalo referencial: {{ '%+d'|format(report.index_low) }} a {{ '%+d'|format(report.index_high) }}{% if report.small_sample %} · <b>muestra pequeña (n = {{ report.total }})</b>{% endif %}</p>
     <p class="rr-gauge__reading">{{ report.zone_reading }}</p>
+    <p class="rr-caveat">
+      No es un NPS oficial: es un proxy construido desde el texto. El intervalo es
+      referencial, no corrige el sesgo de auto-selección ni reemplaza una encuesta.
+    </p>
     {% if period.delta is not none %}
       <p class="rr-delta {% if period.delta > 0 %}rr-delta--up{% elif period.delta < 0 %}rr-delta--down{% endif %}">
         {% if period.delta > 0 %}▲{% elif period.delta < 0 %}▼{% else %}={% endif %}
@@ -295,11 +299,11 @@
   {% if survey.has_data %}
     <div class="rr-survey__scores">
       <div class="rr-survey__score">
-        <span>NPS real (encuesta)</span>
+        <span>Encuesta NPS (nota real)</span>
         <strong>{{ '%+d'|format(survey.real_index) }}</strong>
       </div>
       <div class="rr-survey__score">
-        <span>NPS emocional (texto)</span>
+        <span>Proxy emocional (texto)</span>
         <strong>{{ '%+d'|format(survey.emotional_index) }}</strong>
       </div>
       <div class="rr-survey__score rr-survey__score--gap">
@@ -384,7 +388,7 @@
     <li><b>Causas:</b> se buscan solo con 10 o más comentarios en el grupo; cada palabra debe repetirse y pasar la prueba exacta de Fisher (p &lt; 0,05) frente al resto.</li>
     <li><b>Periodo:</b> 7, 30 o 90 días contados desde ahora, comparados con la ventana anterior de igual duración.</li>
   </ul>
-  <p>Es una estimación a partir del texto: no reemplaza una encuesta NPS. Úsala para priorizar y para preguntar mejor.</p>
+  <p>Es un proxy a partir del texto: no reemplaza una encuesta NPS. Úsalo para priorizar y para preguntar mejor; valida los umbrales con encuestas reales antes de llevarlo a una decisión comercial.</p>
 </details>
 </div>
 {% endblock %}

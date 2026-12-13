@@ -76,11 +76,12 @@ Estas métricas **no son comparables** con el macro F1 0,560/0,705 del modelo
 RoBERTuito: provienen del léxico demo sobre una muestra sintética. Sirven para
 probar el proceso de experimentación, no para afirmar calidad del modelo real.
 
-### 5.2 NPS emocional (Radar de Relación)
+### 5.2 Proxy de recomendación (Radar de Relación)
 
-El Radar traduce sentimiento y emoción en postura tipo NPS (promotor, pasivo,
-detractor). Se evaluó su fidelidad frente a las etiquetas humanas de la misma
-muestra (`scripts/evaluate_nps_proxy.py`, detalle en
+El Radar traduce sentimiento y emoción en una postura tipo NPS (promotor,
+pasivo, detractor). **No es un NPS oficial**: es un proxy desde el texto. Se
+evaluó su fidelidad frente a las etiquetas humanas de la misma muestra
+(`scripts/evaluate_nps_proxy.py`, detalle en
 [`docs/experiments/nps-proxy/`](./experiments/nps-proxy/)):
 
 | Modelo | Umbral promotor | Exactitud | Kappa de Cohen | Sesgo del índice |
@@ -89,9 +90,10 @@ muestra (`scripts/evaluate_nps_proxy.py`, detalle en
 | demo-lexicon-0.1 | 0,70 | 0,633 | 0,450 | −30 pts |
 
 El umbral 0,60 está calibrado sobre el léxico demo; con RoBERTuito debe repetirse
-el barrido. Esto mide fidelidad, **no** validez externa: no prueba que el NPS
-emocional coincida con la nota 0-10 de un cliente. Esa validación requiere una
-encuesta real cargada en `/relacionamiento`.
+el barrido. Esto mide fidelidad, **no** validez externa: no prueba que el proxy
+coincida con la nota 0-10 de un cliente. Esa validación requiere una encuesta
+real cargada en `/relacionamiento`. La kappa 0,95 es en muestra sintética y
+está influida por el mismo conjunto usado para calibrar el léxico.
 
 ## 6. Sesgos y limitaciones
 
@@ -107,8 +109,9 @@ encuesta real cargada en `/relacionamiento`.
 - La muestra de evaluación es sintética y pequeña (60 casos); no representa la
   distribución real de PQRS.
 - El modelo real no se ha evaluado todavía en este proyecto.
-- El NPS emocional es una estimación desde el texto, no una encuesta NPS; el
-  Radar muestra su margen de error y oculta las causas con menos de 10 comentarios.
+- El proxy de recomendación es una estimación desde el texto, no una encuesta
+  NPS; el Radar muestra un intervalo referencial y oculta las causas con menos
+  de 10 comentarios. El intervalo no corrige el sesgo de auto-selección.
 
 ## 7. Hardware y rendimiento
 

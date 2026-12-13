@@ -140,8 +140,8 @@ Páginas de la UI:
 | `/historial?page=1&filtro=pendientes&orden=prioridad` | Cola paginada de 12 elementos |
 | `/analisis/{id}` | Detalle y revisión |
 | `/analisis/{id}/email` | Informe interno o respuesta al cliente |
-| `/relacionamiento?periodo=30` | Radar de Relación: NPS emocional, segmentos, ciclo cerrado, alerta de pico y valor en riesgo |
-| `/relacionamiento/encuesta` | POST: carga una encuesta `id,text,nps` y la cruza con el NPS emocional |
+| `/relacionamiento?periodo=30` | Radar de Relación: proxy de recomendación, segmentos, ciclo cerrado, alerta de pico y valor en riesgo |
+| `/relacionamiento/encuesta` | POST: carga una encuesta `id,text,nps` y la cruza con el proxy de recomendación |
 | `/static/ejemplos/encuesta_nps_demo.csv` | Encuesta sintética de ejemplo (24 filas) |
 | `/experimentos` | Runs MLflow y candidato |
 | `/modelo` | Model Card, licencia y límites |
@@ -276,7 +276,7 @@ uv run python scripts/build_uao_cover.py
 uv run python scripts/build_m2_pdf.py
 uv run python scripts/build_m2_docx.py
 uv run python scripts/check_email.py
-uv run python scripts/evaluate_nps_proxy.py   # kappa del NPS emocional -> docs/experiments/nps-proxy/
+uv run python scripts/evaluate_nps_proxy.py   # kappa del proxy de recomendación -> docs/experiments/nps-proxy/
 ```
 
 Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`.

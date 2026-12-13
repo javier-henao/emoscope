@@ -36,11 +36,16 @@ def _stored(analysis: Analysis, created_at: str = "2026-12-10T15:00:00+00:00") -
     return StoredAnalysis(created_at=created_at, analysis=analysis)
 
 
-def _delivery(analysis_id: str, created_at: str, status: str = "sent") -> EmailDelivery:
+def _delivery(
+    analysis_id: str,
+    created_at: str,
+    status: str = "sent",
+    kind: str = "reply",
+) -> EmailDelivery:
     return EmailDelivery(
-        id=f"d-{analysis_id}-{created_at}",
+        id=f"d-{analysis_id}-{created_at}-{kind}",
         analysis_id=analysis_id,
-        kind="customer_reply",
+        kind=kind,
         recipient_masked="c***@x.com",
         status=status,
         provider_id="p",
@@ -184,6 +189,21 @@ class TestBuildReport:
 
     def test_failed_email_does_not_close_the_loop(self):
         deliveries = {"d1": [_delivery("d1", "2026-12-10T16:00:00+00:00", status="failed")]}
+        loop = build_report(self._history(), deliveries).closed_loop
+        assert loop.contacted == 0
+        assert loop.open == 1
+        assert loop.median_hours_to_contact is None
+
+    def test_internal_report_does_not_count_as_customer_contact(self):
+        deliveries = {
+            "d1": [
+                _delivery(
+                    "d1",
+                    "2026-12-10T16:00:00+00:00",
+                    kind="report",
+                )
+            ]
+        }
         loop = build_report(self._history(), deliveries).closed_loop
         assert loop.contacted == 0
         assert loop.open == 1

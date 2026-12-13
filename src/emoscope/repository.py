@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -148,6 +148,15 @@ class AnalysisRepository:
         self._connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_email_deliveries_created "
             "ON email_deliveries(created_at DESC)"
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS nps_scores (
+                analysis_id TEXT PRIMARY KEY,
+                score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 10),
+                created_at TEXT NOT NULL
+            )
+            """
         )
         self._connection.commit()
 
@@ -421,6 +430,55 @@ class AnalysisRepository:
             ).fetchone()[0]
         )
 
+    def email_deliveries_for(self, analysis_ids: Iterable[str]) -> dict[str, list[EmailDelivery]]:
+        """Carga las entregas de varios análisis en una sola consulta."""
+        ids = list(dict.fromkeys(analysis_ids))
+        if not ids:
+            return {}
+        placeholders = ",".join("?" for _ in ids)
+        rows = self._connection.execute(
+            "SELECT * FROM email_deliveries "
+            f"WHERE analysis_id IN ({placeholders}) ORDER BY created_at DESC",
+            ids,
+        ).fetchall()
+        grouped: dict[str, list[EmailDelivery]] = {analysis_id: [] for analysis_id in ids}
+        for row in rows:
+            delivery = self._row_to_email_delivery(row)
+            grouped[delivery.analysis_id].append(delivery)
+        return grouped
+
+    def save_nps_scores(self, scores: Mapping[str, int]) -> None:
+        """Guarda notas NPS en la tabla lateral, usando la conexión principal."""
+        for score in scores.values():
+            if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= 10:
+                raise ValueError("La nota NPS debe ser un entero entre 0 y 10")
+        now = datetime.now(UTC).isoformat()
+        self._connection.executemany(
+            """
+            INSERT INTO nps_scores (analysis_id, score, created_at) VALUES (?, ?, ?)
+            ON CONFLICT(analysis_id) DO UPDATE SET
+                score=excluded.score, created_at=excluded.created_at
+            """,
+            [(analysis_id, score, now) for analysis_id, score in scores.items()],
+        )
+        self._connection.commit()
+
+    def all_nps_scores(self) -> dict[str, int]:
+        rows = self._connection.execute("SELECT analysis_id, score FROM nps_scores").fetchall()
+        return {analysis_id: int(score) for analysis_id, score in rows}
+
+    def prune_nps_scores(self, keep_ids: Iterable[str]) -> int:
+        """Elimina notas huérfanas; se usa en mantenimiento, no en un GET."""
+        keep = set(keep_ids)
+        orphans = [analysis_id for analysis_id in self.all_nps_scores() if analysis_id not in keep]
+        if orphans:
+            self._connection.executemany(
+                "DELETE FROM nps_scores WHERE analysis_id = ?",
+                [(analysis_id,) for analysis_id in orphans],
+            )
+            self._connection.commit()
+        return len(orphans)
+
     def stats(self, *, reviewed: bool | None = None) -> RepositoryStats:
         filters: list[str] = []
         params: list[object] = []
@@ -468,15 +526,30 @@ class AnalysisRepository:
     def delete_older_than(self, days: int) -> int:
         if days <= 0:
             raise ValueError("days debe ser positivo")
+        cutoff = f"-{days} days"
+        self._connection.execute(
+            "DELETE FROM nps_scores WHERE analysis_id IN "
+            "(SELECT id FROM analyses WHERE created_at < datetime('now', ?))",
+            (cutoff,),
+        )
+        self._connection.execute(
+            "DELETE FROM email_deliveries WHERE analysis_id IN "
+            "(SELECT id FROM analyses WHERE created_at < datetime('now', ?))",
+            (cutoff,),
+        )
         cursor = self._connection.execute(
             "DELETE FROM analyses WHERE created_at < datetime('now', ?)",
-            (f"-{days} days",),
+            (cutoff,),
         )
         self._connection.commit()
         return int(cursor.rowcount)
 
     def delete_reviewed(self) -> int:
         """Borra solo los análisis marcados como revisados y devuelve el total."""
+        self._connection.execute(
+            "DELETE FROM nps_scores WHERE analysis_id IN "
+            "(SELECT id FROM analyses WHERE reviewed = 1)"
+        )
         self._connection.execute(
             "DELETE FROM email_deliveries WHERE analysis_id IN "
             "(SELECT id FROM analyses WHERE reviewed = 1)"
@@ -486,6 +559,7 @@ class AnalysisRepository:
         return int(cursor.rowcount)
 
     def clear(self) -> None:
+        self._connection.execute("DELETE FROM nps_scores")
         self._connection.execute("DELETE FROM email_deliveries")
         self._connection.execute("DELETE FROM analyses")
         self._connection.commit()

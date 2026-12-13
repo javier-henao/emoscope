@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 
 from emoscope.config import Settings
 from emoscope.csv_ingest import CsvRow
@@ -124,6 +124,15 @@ class EmoScopeService:
 
     def email_deliveries(self, analysis_id: str) -> list[EmailDelivery]:
         return self.repository.list_email_deliveries(analysis_id)
+
+    def email_deliveries_for(self, analysis_ids: list[str]) -> dict[str, list[EmailDelivery]]:
+        return self.repository.email_deliveries_for(analysis_ids)
+
+    def save_nps_scores(self, scores: Mapping[str, int]) -> None:
+        self.repository.save_nps_scores(scores)
+
+    def nps_scores(self) -> dict[str, int]:
+        return self.repository.all_nps_scores()
 
     def stats(self, *, reviewed: bool | None = None) -> RepositoryStats:
         return self.repository.stats(reviewed=reviewed)
