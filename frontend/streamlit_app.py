@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import os
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 import streamlit as st
@@ -83,8 +84,23 @@ h1 { font-size: clamp(2.3rem, 5vw, 4.5rem) !important; line-height: 0.98 !import
 st.markdown(CSS, unsafe_allow_html=True)
 
 
+def web_url(path: str) -> str:
+    """Construye una URL de la UI Jinja, servida por la misma API."""
+    normalized = path if path.startswith("/") else f"/{path}"
+    return f"{API_URL}{normalized}"
+
+
+def mlflow_ui_url() -> str | None:
+    """Devuelve la URL http(s) de MLflow o None si la configuración no sirve."""
+    raw = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5050").strip().rstrip("/")
+    parsed = urlparse(raw)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    return raw
+
+
 def _error_message(exc: Exception) -> str:
-    """Convierte errores HTTP/red en un mensaje para la persona."""
+    """Convierte errores HTTP/red en un mensaje accionable para la persona."""
     if isinstance(exc, httpx.HTTPStatusError):
         try:
             payload = exc.response.json()
@@ -93,9 +109,19 @@ def _error_message(exc: Exception) -> str:
         except ValueError:
             pass
         return f"La API respondió {exc.response.status_code}."
+    if isinstance(exc, httpx.TimeoutException):
+        return (
+            f"La API no respondió a tiempo en {API_URL}. "
+            "Verifica que siga activa con `make run` y vuelve a intentar."
+        )
+    if isinstance(exc, httpx.ConnectError):
+        return (
+            f"No se pudo conectar con la API en {API_URL}. "
+            "Levántala con `make run` en otra terminal y comprueba el puerto."
+        )
     if isinstance(exc, httpx.RequestError):
-        return "No puedo hablar con la API. Verifica que `make run` esté activo."
-    return str(exc)
+        return f"Falló la conexión con la API en {API_URL}. Revisa que esté activa con `make run`."
+    return f"Ocurrió un error inesperado al hablar con la API ({type(exc).__name__})."
 
 
 def api_get(path: str) -> Any:
@@ -176,7 +202,23 @@ def result_card(result: dict[str, Any]) -> None:
     )
 
 
-def render_experiments() -> None:
+def render_navigation(mlflow_url: str | None) -> None:
+    """Muestra los accesos a las páginas Jinja y a MLflow."""
+    st.markdown("### Navegación")
+    st.markdown(
+        f"- [Inicio]({web_url('/')})\n"
+        f"- [Analizar]({web_url('/analizar')})\n"
+        f"- [Historial]({web_url('/historial')})\n"
+        f"- [Experimentos]({web_url('/experimentos')})\n"
+        f"- [Modelo]({web_url('/modelo')})"
+    )
+    if mlflow_url:
+        st.link_button("Abrir MLflow", mlflow_url)
+    else:
+        st.caption("Configura `MLFLOW_TRACKING_URI` con una URL http(s) para abrir MLflow.")
+
+
+def render_experiments(mlflow_url: str | None) -> None:
     """Muestra la comparación de runs que expone el contrato HTTP."""
     st.divider()
     st.markdown("## Evidencia de experimentos")
@@ -191,6 +233,14 @@ def render_experiments() -> None:
         return
     runs = data.get("runs", [])
     candidate = data.get("candidate")
+    if not runs:
+        st.info(
+            "Todavía no hay experimentos registrados. "
+            "Ejecuta `make experiments` y vuelve a cargar la página."
+        )
+        if mlflow_url:
+            st.link_button("Abrir MLflow", mlflow_url)
+        return
     candidate_name = candidate["run_name"] if candidate else ""
     rows = []
     for row in runs:
@@ -231,11 +281,15 @@ def render_experiments() -> None:
             f"precisión {candidate['metrics']['urgent_precision']:.3f}"
         )
         st.caption(candidate["justification"])
-    st.link_button("Abrir MLflow local", "http://127.0.0.1:5050")
+    if mlflow_url:
+        st.link_button("Abrir MLflow", mlflow_url)
+    else:
+        st.caption("Configura `MLFLOW_TRACKING_URI` con una URL http(s) para abrir MLflow.")
 
 
 def main() -> None:
     """Punto de entrada de Streamlit."""
+    mlflow_url = mlflow_ui_url()
     try:
         health = api_get("/api/v1/health")
     except Exception as exc:
@@ -247,6 +301,8 @@ def main() -> None:
     with st.sidebar:
         st.markdown("### EmoScope")
         st.caption("Mesa de triage para comentarios en español.")
+        render_navigation(mlflow_url)
+        st.divider()
         st.markdown(f"**API:** {API_URL}")
         if health:
             state = "en línea" if health["status"] == "ok" else "degradado"
@@ -266,6 +322,10 @@ def main() -> None:
 
     if not health:
         st.error(health_error)
+        st.info(
+            "La navegación sigue disponible. Para levantar la API ejecuta "
+            "`make run` en otra terminal y recarga esta página."
+        )
         st.stop()
 
     st.markdown(
@@ -279,10 +339,12 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
+    stats_error = ""
     try:
         stats = api_get("/api/v1/stats")
-    except Exception:
+    except Exception as exc:
         stats = {"total": 0, "urgent": 0}
+        stats_error = _error_message(exc)
 
     left, right = st.columns([1.2, 0.8], gap="large")
     with left:
@@ -318,6 +380,10 @@ def main() -> None:
 
     with right:
         signal_card(stats.get("total", 0), stats.get("urgent", 0))
+        if stats_error:
+            st.caption(stats_error)
+        elif not stats.get("total"):
+            st.caption("Todavía no hay análisis registrados.")
         if st.session_state.get("result"):
             result_card(st.session_state["result"])
 
@@ -359,9 +425,10 @@ def main() -> None:
                 hide_index=True,
             )
         else:
-            st.caption("Todavía no hay análisis.")
+            st.info("Todavía no hay análisis. Abre Analizar para crear el primero.")
+            st.markdown(f"[Ir a Analizar]({web_url('/analizar')})")
 
-    render_experiments()
+    render_experiments(mlflow_url)
 
 
 if __name__ == "__main__":

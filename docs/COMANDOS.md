@@ -98,6 +98,9 @@ EMOSCOPE_MLFLOW_PORT=5060 \
 make stack
 ```
 
+`make stack` pasa `EMOSCOPE_API_URL` y `MLFLOW_TRACKING_URI` a Streamlit para
+que la navegación respete los puertos personalizados.
+
 ## 4. API
 
 ```bash
@@ -221,11 +224,21 @@ La UI permite enviar un informe interno o una respuesta al cliente desde el
 detalle. No se guarda el correo completo ni el cuerpo; solo metadatos
 enmascarados. La guía, DNS y límites están en [`EMAIL.md`](./EMAIL.md).
 
-Streamlit consume `EMOSCOPE_API_URL` (por defecto `http://127.0.0.1:8000`):
+Streamlit consume `EMOSCOPE_API_URL` (por defecto `http://127.0.0.1:8000`) y
+`MLFLOW_TRACKING_URI` (por defecto `http://127.0.0.1:5050`). La barra lateral
+enlaza a Inicio, Analizar, Historial, Experimentos y Modelo de la UI Jinja, y a
+la UI de MLflow cuando la URL es `http(s)`:
 
 ```bash
-EMOSCOPE_API_URL=http://127.0.0.1:8000 make frontend
+EMOSCOPE_API_URL=http://127.0.0.1:8000 \
+MLFLOW_TRACKING_URI=http://127.0.0.1:5050 \
+make frontend
 ```
+
+Si la API está caída o la conexión expira, muestra un aviso en español con la
+URL afectada y el comando `make run`, sin traceback ni pantalla en blanco. Los
+estados sin análisis o sin experimentos tienen mensajes explícitos. La UI sigue
+consumiendo solo HTTP y `tests/test_frontend.py` lo verifica con `AppTest`.
 
 ## 6. Pruebas y calidad
 
@@ -428,11 +441,11 @@ guía completa está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).
 | `EMOSCOPE_EMAIL_HOURLY_LIMIT` | `20` | Envíos máximos por hora. |
 | `EMOSCOPE_EMAIL_RETENTION_DAYS` | `30` | Retención de metadatos de email. |
 | `EMOSCOPE_PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | URL usada en enlaces de email. |
-| `EMOSCOPE_API_URL` | `http://127.0.0.1:8000` | URL que usa Streamlit. |
+| `EMOSCOPE_API_URL` | `http://127.0.0.1:8000` | URL de API y UI Jinja que usa Streamlit. |
 | `EMOSCOPE_API_PORT` | `8000` | Puerto de API/UI Jinja con `make stack`. |
 | `EMOSCOPE_FRONTEND_PORT` | `8501` | Puerto de Streamlit con `make stack`. |
 | `EMOSCOPE_MLFLOW_PORT` | `5050` | Puerto de MLflow con `make stack`. |
-| `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5050` | Servidor MLflow. |
+| `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5050` | Servidor MLflow y enlace de Streamlit. |
 | `MLFLOW_DISABLE_AGENT_HINT` | `1` en targets | Silencia el hint de MLflow. |
 | `GGA_PROVIDER` | `opencode` | Proveedor de Guardian Angel. |
 
@@ -448,6 +461,7 @@ guía completa está en [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md).
 | MLflow no responde | `make mlflow` en otra terminal y revisa `MLFLOW_TRACKING_URI`. |
 | GGA no lee `.gga` | `brew install bash` y vuelve a ejecutar. |
 | Streamlit no ve la API | `curl :8000/health` y revisa `EMOSCOPE_API_URL`. |
+| Streamlit no abre MLflow | Revisa `MLFLOW_TRACKING_URI` y ejecuta `make mlflow`. |
 | Word no actualiza el índice | Abre el `.docx` y actualiza el campo TOC. |
 | Email no configurado o dominio no verificado | Revisa `.env` y ejecuta `make email-check`. |
 

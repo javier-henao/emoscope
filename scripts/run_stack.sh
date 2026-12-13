@@ -57,6 +57,7 @@ MLFLOW_TRACKING_URI="http://127.0.0.1:$MLFLOW_PORT" \
 pids+=("$!")
 
 EMOSCOPE_API_URL="http://127.0.0.1:$API_PORT" \
+MLFLOW_TRACKING_URI="http://127.0.0.1:$MLFLOW_PORT" \
   uv run --extra frontend streamlit run frontend/streamlit_app.py \
   --server.address 127.0.0.1 --server.port "$FRONTEND_PORT" --server.headless true \
   >"$RUN_DIR/frontend.log" 2>&1 &
