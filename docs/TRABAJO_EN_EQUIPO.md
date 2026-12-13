@@ -259,6 +259,7 @@ Cada una debe tener su issue con criterio de aceptación antes de abrir el PR.
 | `gh pr merge` rechaza | Revisar `gh pr checks <n>` y aprobación |
 | Rama no desaparece | Revisar `delete_branch_on_merge`; borrar con `git push origin --delete <rama>` |
 | CI falla | Ejecutar `make check` localmente y revisar `gh run view` |
+| Branch protection no disponible | GitHub Free no la permite en privado; usar GitHub Pro o aplicar la regla por proceso |
 | Docker falla | Probar `docker build` y revisar `.dockerignore` |
 | `make stack` no inicia | Revisar puertos y logs en `.run/` |
 | Conflicto con `main` | `git fetch origin && git rebase origin/main` |
