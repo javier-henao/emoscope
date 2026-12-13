@@ -1,0 +1,45 @@
+{
+  "label": "proxy de recomendación (no es NPS oficial)",
+  "wave": {
+    "name": "demo",
+    "collected_from": "2026-12-12",
+    "collected_to": "2026-12-12",
+    "source_kind": "sintetica"
+  },
+  "source_sha256": "d44b3c91d54407b28cd1130b3501c66325247d079d9f70dce4b35ad3e6ca096e",
+  "model_version": "demo-lexicon-0.1",
+  "promoter_min": 0.6,
+  "n": 24,
+  "real_index": -8,
+  "proxy_index": -8,
+  "gap": 0.0,
+  "gap_ci95": [
+    -37.3,
+    37.3
+  ],
+  "kappa": 0.4725,
+  "accuracy": 0.6667,
+  "confusion": {
+    "promoter": {
+      "promoter": 6,
+      "passive": 0,
+      "detractor": 2
+    },
+    "passive": {
+      "promoter": 2,
+      "passive": 2,
+      "detractor": 2
+    },
+    "detractor": {
+      "promoter": 2,
+      "passive": 0,
+      "detractor": 8
+    }
+  },
+  "real_distribution": {
+    "promoter": 8,
+    "passive": 6,
+    "detractor": 10
+  },
+  "small_sample": true
+}

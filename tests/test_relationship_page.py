@@ -175,6 +175,8 @@ class TestSurveyUpload:
         assert "Encuesta NPS (nota real)" in page
         assert "Riesgo oculto" in page
         assert "Estoy harto de llamar" in page  # nota 9 con texto de enojo
+        assert "IC 95 %" in page
+        assert "kappa" in page
         assert repository.stats().total >= 1
 
     def test_survey_scores_work_with_memory_database(self, settings, analyzer):

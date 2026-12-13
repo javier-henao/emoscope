@@ -50,5 +50,6 @@ Objetivo: kappa ≥ 0.60 (acuerdo sustancial, Landis y Koch, 1977). Con este mod
 - La muestra es sintética y pequeña; el léxico demo concentra la confianza
   positiva en 0,62-0,69, por eso umbrales ≥ 0,70 colapsan los promotores.
   Con RoBERTuito (`--mode transformers`) el barrido debe repetirse.
-- Validación externa pendiente: cargar una encuesta real `id,text,nps` en
-  `/relacionamiento` y reportar kappa entre la nota y el texto.
+- Validación externa: `scripts/validate_nps_survey.py` compara el proxy con
+  la nota de una encuesta `id,text,nps` (brecha con IC 95 %, kappa y matriz)
+  y deja un informe `survey-<ola>.md` por ola en esta carpeta.

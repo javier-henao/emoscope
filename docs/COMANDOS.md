@@ -308,6 +308,9 @@ uv run python scripts/build_m2_pdf.py
 uv run python scripts/build_m2_docx.py
 uv run python scripts/check_email.py
 uv run python scripts/evaluate_nps_proxy.py   # kappa del proxy de recomendación -> docs/experiments/nps-proxy/
+uv run python scripts/validate_nps_survey.py --survey data/encuesta.csv --wave 2026-Q4 \
+  --collected-from 2026-10-01 --collected-to 2026-12-31 --source-kind real
+  # proxy vs encuesta: brecha con IC 95 %, kappa y matriz -> docs/experiments/nps-proxy/survey-<ola>.md
 ```
 
 Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`.
