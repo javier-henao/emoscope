@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | ES-01 | Estandarizar el repositorio con `jan-project-standard` | `uv sync`, `make check` y pre-commit verdes; `CONSTITUTION.md`, CI, PR template y labels presentes. | 3 / 12 | Javier | — | `tests/test_docs.py`, CI |
 | ES-02 | Auditar Model Card y licencia | Ficha con datos, métricas, sesgos, hardware, versión y enlaces; aviso académico/no comercial. | 2 / 8 | Jorge | ES-01 | `docs/MODEL_CARD.md`, `tests/test_model_card.py` |
-| ES-03 | Adaptador de inferencia demo/transformers | Dos modos, etiquetas correctas, carga única, scores en [0,1] y benchmark p95. | 5 / 20 | Jorge | ES-02 | `tests/test_inference.py`, `docs/benchmark.md` |
+| ES-03 | Adaptador de inferencia demo/transformers | Dos modos, etiquetas correctas, carga única, scores en [0,1] y benchmark p95. | 5 / 20 | Jorge | ES-02 | `tests/test_inference.py`, `docs/BENCHMARK.md` |
 | ES-04 | API y contrato web | `/health`, `/api/analyze`, `/api/batch`, `/api/stats`; validación y OpenAPI; errores claros. | 5 / 20 | Javier | ES-01 | `tests/test_api.py` |
 | ES-05 | Regla de urgencia | Umbral documentado, motivo, pruebas y recall/precisión en muestra etiquetada. | 3 / 12 | Jorge | ES-03 | `tests/test_urgent.py` |
 | ES-06 | Ingesta CSV | Valida `id,text`, UTF-8, duplicados, límites, 500 filas y errores; enmascara PII. | 3 / 12 | Daniela | ES-04 | `tests/test_csv_ingest.py`, `tests/test_privacy.py` |

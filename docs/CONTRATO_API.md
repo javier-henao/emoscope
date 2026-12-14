@@ -220,10 +220,13 @@ GET /api/v1/health
   "contract_version": "v1",
   "model_mode": "demo",
   "model_loaded": true,
-  "models": ["pysentimiento/robertuito-emotion-analysis", "..."],
+  "models": ["demo-lexicon-0.1"],
   "commercial_use": false
 }
 ```
+
+En modo `demo`, `models` informa el analizador léxico activo; en modo
+`transformers` lista los dos modelos de `pysentimiento` configurados.
 
 | Código | Cuándo | Cuerpo |
 |---|---|---|

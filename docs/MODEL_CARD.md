@@ -67,10 +67,13 @@ tipo MIT/Apache, se debe cambiar de modelo antes de implementar.
 | **sensible-055** | **0,55** | **0,824** | **0,824** | **0,824** | 0,950 | 0,911 |
 | conservadora-085 | 0,85 | 0,000 | 0,000 | 0,000 | 0,950 | 0,911 |
 
-**Candidato:** `sensible-055`, registrado como `emoscope-analyzer` versión 1 con
-alias `candidate`. **No se promueve a producción**: el recall urgente 0,824 no
-alcanza el objetivo 0,85. El detalle, las matrices de confusión y los subgrupos
-están en [`docs/MLFLOW.md`](./MLFLOW.md) y [`docs/experiments/`](./experiments/).
+**Candidato y despliegue académico:** `sensible-055`, registrado como
+`emoscope-analyzer` versión 1 con alias `candidate` y `Production`. El alias
+`Production` se usa únicamente para el despliegue académico del servicio en modo
+`demo` (tags `validation=no-alcanza-recall` y `deployment=academic-demo`); **no
+es una promoción comercial validada**: el recall urgente 0,824 no alcanza el
+objetivo 0,85. El detalle, las matrices de confusión y los subgrupos están en
+[`docs/MLFLOW.md`](./MLFLOW.md) y [`docs/experiments/`](./experiments/).
 
 Estas métricas **no son comparables** con el macro F1 0,560/0,705 del modelo
 RoBERTuito: provienen del léxico demo sobre una muestra sintética. Sirven para
@@ -132,7 +135,9 @@ real**: hasta cargarla, el proxy es orientativo y no debe presentarse como NPS.
 - Dos pesos de ~435 MB = ~870 MB; el runtime de PyTorch/Transformers suma RAM.
 - Mínimo recomendado: **2 vCPU, 4 GB RAM, 2 GB de disco**.
 - Objetivo: latencia p95 <= 1,5 s por comentario en CPU; lote de 500 <= 60 s.
-- El benchmark se ejecuta en el ticket ES-03 y se registra en `docs/benchmark.md`.
+- El benchmark se ejecuta en el ticket ES-03 y se registra en `docs/BENCHMARK.md`.
+- El servicio público del Módulo 4 corre en modo `demo` sobre un Droplet de 2 GB;
+  RoBERTuito requiere `uv sync --extra ml`, pesos descargados y más RAM.
 
 ## 8. Reproducibilidad
 

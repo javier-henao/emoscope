@@ -65,6 +65,10 @@ class TestDeliverables:
         assert "pre-commit" in text
         assert "ty check" in text
         assert "pytest" in text
+        assert "ghcr.io/javier-henao/emoscope" in text
+        assert "docker-compose.prod.yml" in text
+        assert "deploy" in text.lower()
+        assert "workflow_dispatch" in text
 
 
 class TestTechnicalDocument:

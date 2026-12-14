@@ -6,6 +6,6 @@
   "urgent_recall": 0.2941,
   "urgent_precision": 1.0,
   "urgent_f1": 0.4545,
-  "latency_p50_ms": 0.007,
+  "latency_p50_ms": 0.008,
   "latency_p95_ms": 0.01
 }

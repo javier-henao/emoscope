@@ -2,14 +2,18 @@ from __future__ import annotations
 
 import codecs
 import csv
+import json
 import re
 from io import StringIO
+from pathlib import Path
 
 import pytest
 
 from emoscope.api.ui.router import mlflow_run_url
 from emoscope.domain import Analysis, Emotion, Sentiment
 from emoscope.history_export import EXPORT_COLUMNS
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _csrf_token(html: str) -> str:
@@ -160,10 +164,14 @@ class TestPageSeparation:
         assert 'href="http://127.0.0.1:5050"' in response.text
         assert 'target="_blank"' in response.text
         assert 'rel="noopener noreferrer"' in response.text
-        assert (
-            'href="http://127.0.0.1:5050/#/experiments/1/runs/'
-            'a2b8b1de22334b5280dcbbbb2743680e"' in response.text
+        candidate = json.loads(
+            (ROOT / "docs" / "experiments" / "candidate.json").read_text(encoding="utf-8")
         )
+        expected = (
+            "http://127.0.0.1:5050/#/experiments/"
+            f"{candidate['experiment_id']}/runs/{candidate['run_id']}"
+        )
+        assert f'href="{expected}"' in response.text
 
     def test_experiments_page_rejects_invalid_mlflow_url(self, client, monkeypatch):
         monkeypatch.setenv("MLFLOW_TRACKING_URI", "javascript:alert(1)")
@@ -198,7 +206,8 @@ class TestHealth:
         assert data["status"] == "ok"
         assert data["model_mode"] == "demo"
         assert data["commercial_use"] is False
-        assert "pysentimiento/robertuito-emotion-analysis" in data["models"]
+        assert "demo-lexicon-0.1" in data["models"]
+        assert "pysentimiento/robertuito-emotion-analysis" not in data["models"]
 
 
 class TestFormAnalysis:

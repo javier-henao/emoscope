@@ -299,6 +299,8 @@ EmoScope/
 | [`docs/BACKLOG_12_TICKETS.md`](./docs/BACKLOG_12_TICKETS.md) | 12 tickets, AC, Fibonacci/horas y trazabilidad |
 | [`docs/KANBAN.csv`](./docs/KANBAN.csv) | Tablero importable |
 | [`docs/BENCHMARK.md`](./docs/BENCHMARK.md) | Protocolo de latencia y lote |
+| [`RUNBOOK.md`](./RUNBOOK.md) | Despliegue en Droplet, CI/CD, logs, health check y rollback |
+| [`MODEL_CARD.md`](./MODEL_CARD.md) | Model Card en la raíz (copia canónica de `docs/MODEL_CARD.md`) |
 | [`docs/COMANDOS.md`](./docs/COMANDOS.md) | Comandos vivos para todo el proyecto |
 | [`docs/EMAIL.md`](./docs/EMAIL.md) | Resend, DNS, privacidad y diagnóstico de email |
 | [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md) | Acceso, ramas, PRs, revisión y nuevas implementaciones |

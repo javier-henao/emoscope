@@ -1,6 +1,7 @@
 {
   "run_name": "sensible-055",
-  "run_id": "a2b8b1de22334b5280dcbbbb2743680e",
+  "run_id": "49dcf013726b43609b10bd7eab4c1d30",
+  "experiment_id": "1",
   "thresholds": {
     "emotion": 0.55,
     "sentiment": 0.55
@@ -13,11 +14,10 @@
     "urgent_recall": 0.8235,
     "urgent_precision": 0.8235,
     "urgent_f1": 0.8235,
-    "latency_p50_ms": 0.009,
-    "latency_p95_ms": 0.012
+    "latency_p50_ms": 0.007,
+    "latency_p95_ms": 0.008
   },
   "meets_urgent_recall": false,
   "justification": "Se elige sensible-055 con umbrales 0.55/0.55: recall urgente 0.824, precisión 0.824, F1 urgente 0.824, p95 0.01 ms. No alcanza el recall objetivo 0,85; se documenta como limitación.",
-  "model_version": "2",
-  "experiment_id": "1"
+  "model_version": "1"
 }
