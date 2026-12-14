@@ -259,8 +259,14 @@ docker compose --env-file .env -f docker-compose.prod.yml restart emoscope
 - [ ] Cero credenciales o `.h5` en Git.
 - [ ] Demo ensayada con dato ciego y sin SSH.
 
-## 11. Evidencia de rollback (llenar al probar)
+## 11. Evidencia de rollback
 
-| Fecha | SHA desplegado | SHA anterior | Resultado `/health` | Responsable |
+| Fecha | SHA desplegado | SHA anterior (rollback) | Resultado `/health` | Responsable |
 |---|---|---|---|---|
-| pendiente | — | — | — | — |
+| 2026-12-14 | `ghcr.io/javier-henao/emoscope:083a718` | `ghcr.io/javier-henao/emoscope:2befbf4` | `200 OK`, `status: ok` local y público | Javier |
+
+Prueba realizada en el Droplet con `bash deploy_remote.sh rollback`: el contenedor
+se recreó con la imagen anterior, pasó el healthcheck y la URL pública siguió
+respondiendo. Después se restauró `083a718` con `workflow_dispatch` (run
+`49336778112`). El despliegue actual se verifica en
+`https://emoscope.javierhenao.com/health`.
