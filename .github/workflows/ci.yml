@@ -73,6 +73,11 @@ jobs:
           docker logs emoscope-ci
           exit 1
 
+      - name: Verificar evidencia de experimentos en la imagen
+        run: |
+          curl -fsS http://127.0.0.1:8000/api/v1/experiments | grep -q 'sensible-055'
+          curl -fsS http://127.0.0.1:8000/experimentos | grep -q 'sensible-055'
+
       - name: Verificar script make docker-check
         run: make docker-check
 

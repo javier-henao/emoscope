@@ -9,7 +9,9 @@
 htmlcov
 coverage.xml
 data
-docs
+docs/*
+!docs/experiments
+!docs/experiments/**
 tests
 scripts
 *.sqlite3
