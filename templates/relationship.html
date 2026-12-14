@@ -322,23 +322,26 @@
     <div class="rr-survey__grid">
       <figure class="rr-matrix3">
         <figcaption>Nota (filas) vs. texto (columnas)</figcaption>
-        <table>
-          <thead>
-            <tr><th scope="col"><span class="visually-hidden">Nota</span></th><th scope="col">Promotor</th><th scope="col">Pasivo</th><th scope="col">Detractor</th></tr>
-          </thead>
-          <tbody>
-            {% for real, real_label in [("promoter", "Promotor 9-10"), ("passive", "Pasivo 7-8"), ("detractor", "Detractor 0-6")] %}
-              <tr>
-                <th scope="row">{{ real_label }}</th>
-                {% for emo in ["promoter", "passive", "detractor"] %}
-                  {% set n = survey.matrix[real][emo] %}
-                  <td class="{% if real == emo %}is-match{% elif real != 'detractor' and emo == 'detractor' %}is-risk{% elif real == 'detractor' and emo == 'promoter' %}is-fan{% endif %}"
-                      style="--rr-a: {{ (n / survey.total * 100)|round(1) }}%">{{ n }}</td>
-                {% endfor %}
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col"><span class="visually-hidden">Nota</span></th><th scope="col">Promotor</th><th scope="col">Pasivo</th><th scope="col">Detractor</th></tr>
+            </thead>
+            <tbody>
+              {% for real, real_label in [("promoter", "Promotor 9-10"), ("passive", "Pasivo 7-8"), ("detractor", "Detractor 0-6")] %}
+                <tr>
+                  <th scope="row">{{ real_label }}</th>
+                  {% for emo in ["promoter", "passive", "detractor"] %}
+                    {% set n = survey.matrix[real][emo] %}
+                    {% set state = "Coincide" if real == emo else ("Riesgo oculto" if real != 'detractor' and emo == 'detractor' else ("Fan silencioso" if real == 'detractor' and emo == 'promoter' else "")) %}
+                    <td class="{% if real == emo %}is-match{% elif real != 'detractor' and emo == 'detractor' %}is-risk{% elif real == 'detractor' and emo == 'promoter' %}is-fan{% endif %}"
+                        style="--rr-a: {{ (n / survey.total * 100)|round(1) }}%">{% if state %}<span class="visually-hidden">{{ state }}: </span>{% endif %}{{ n }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </figure>
 
       <div class="rr-discrepancies">
