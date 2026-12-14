@@ -78,12 +78,14 @@ En **Settings → Secrets and variables → Actions**:
 | `DROPLET_HOST` | Secret | IP pública o nombre resoluble del Droplet |
 | `DROPLET_USER` | Secret | `root` (o usuario con permisos Docker) |
 | `DROPLET_SSH_KEY` | Secret | Contenido completo de la clave privada dedicada |
-| `GHCR_READ_TOKEN` | Secret | PAT clásico con scope **solo `read:packages`** |
+| `GHCR_READ_TOKEN` | Secret (opcional) | PAT clásico con scope **solo `read:packages`**; si no existe, el job de deploy usa el `GITHUB_TOKEN` integrado con permiso `packages: read` |
 | `DEPLOY_ENABLED` | Variable | `true` cuando el Droplet y los secretos estén listos; si no existe o es `false`, el job de deploy se omite |
 
-- El token `GHCR_READ_TOKEN` se crea en GitHub → Settings → Developer settings →
+- Si se usa `GHCR_READ_TOKEN`, se crea en GitHub → Settings → Developer settings →
   Personal access tokens → Tokens (classic), con expiración corta y solo
-  `read:packages`. No usar el token personal con permisos de escritura.
+  `read:packages`. No usar el token personal con permisos de escritura. Si no se
+  configura, el workflow usa `GITHUB_TOKEN` (válido solo durante el job) para el
+  login temporal en el Droplet.
 - El job de publicación usa `GITHUB_TOKEN` con `packages: write`; el paquete
   debe quedar privado en GitHub → Packages.
 - Nunca copiar tokens a este repositorio, a `Caddyfile`, a `docker-compose.prod.yml`

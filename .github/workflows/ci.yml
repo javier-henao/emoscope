@@ -98,6 +98,9 @@ jobs:
     needs: docker
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -127,11 +130,11 @@ jobs:
         env:
           DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
           DROPLET_USER: ${{ secrets.DROPLET_USER }}
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          GHCR_TOKEN: ${{ secrets.GHCR_READ_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_SHA:0:7}"
           IMAGE="ghcr.io/javier-henao/emoscope:${TAG}"
-          printf '%s' "$GHCR_READ_TOKEN" | ssh -i ~/.ssh/droplet "$DROPLET_USER@$DROPLET_HOST" \
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/droplet "$DROPLET_USER@$DROPLET_HOST" \
             "docker login ghcr.io -u javier-henao --password-stdin >/dev/null && cd /opt/emoscope && bash deploy_remote.sh deploy '$IMAGE'"
 
       - name: Verificar URL pública
