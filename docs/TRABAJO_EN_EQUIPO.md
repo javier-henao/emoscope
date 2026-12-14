@@ -224,15 +224,16 @@ Estado al cierre de la primera ola:
 
 | Persona | Rama | Objetivo | Estado |
 |---|---|---|---|
-| Daniela | `fix/ui-accessibility-320` | Auditoría de foco, teclado, contraste y móvil | Pendiente (issue #4) |
-| Daniela | `feat/streamlit-parity` | Alinear Streamlit con la navegación del producto | Pendiente (issue #5) |
+| Daniela | `fix/auditoria-accesibilidad` | Auditoría de foco, teclado, contraste y móvil | En revisión (#21) |
+| Daniela | `feat/streamlit-navegacion` | Alinear Streamlit con la navegación del producto | Fusionado (#20) |
 | Jorge | `feat/nps-survey-validation` | Implementación de la validación NPS; ola real pendiente | Fusionado (#17) |
 | Jorge | `perf/radar-aggregation` | Optimización de Fisher y benchmark del Radar | Fusionado (#18) |
 | Javier | `ci/coverage-gate` | Umbral de cobertura y reglas de calidad | Fusionado (#15) |
 | Javier | `chore/docker-smoke` | Verificación Docker y smoke test reproducible | Fusionado (#16) |
 
 Cada una debe tener su issue con criterio de aceptación antes de abrir el PR. Daniela
-sigue pendiente de aceptar la invitación de GitHub y abrir sus dos PRs.
+ya aceptó la invitación de GitHub; #20 está fusionado y #21 sigue en revisión. El
+issue #4 se mantiene abierto hasta que se fusione #21.
 
 ## 7. Seguridad y datos
 
