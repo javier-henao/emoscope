@@ -203,6 +203,11 @@ def analyses_legacy(
 def _health(request: Request) -> HealthResponse:
     settings = request.app.state.settings
     loaded = bool(getattr(request.app.state, "model_loaded", False))
+    models = (
+        [settings.model_version]
+        if settings.model_mode == "demo"
+        else [card.model_id for card in MODEL_CARDS]
+    )
     return HealthResponse(
         status="ok" if loaded else "degraded",
         app=settings.app_name,
@@ -210,7 +215,7 @@ def _health(request: Request) -> HealthResponse:
         contract_version=request.app.state.contract_version,
         model_mode=settings.model_mode,
         model_loaded=loaded,
-        models=[card.model_id for card in MODEL_CARDS],
+        models=models,
         commercial_use=any(card.commercial_use for card in MODEL_CARDS),
     )
 

@@ -206,7 +206,8 @@ class TestHealth:
         assert data["status"] == "ok"
         assert data["model_mode"] == "demo"
         assert data["commercial_use"] is False
-        assert "pysentimiento/robertuito-emotion-analysis" in data["models"]
+        assert "demo-lexicon-0.1" in data["models"]
+        assert "pysentimiento/robertuito-emotion-analysis" not in data["models"]
 
 
 class TestFormAnalysis:
