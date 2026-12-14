@@ -224,7 +224,7 @@ Estado al cierre de la primera ola:
 
 | Persona | Rama | Objetivo | Estado |
 |---|---|---|---|
-| Daniela | `fix/auditoria-accesibilidad` | Auditoría de foco, teclado, contraste y móvil | En revisión (#21) |
+| Daniela | `fix/auditoria-accesibilidad` | Auditoría de foco, teclado, contraste y móvil | Fusionado (#21) |
 | Daniela | `feat/streamlit-navegacion` | Alinear Streamlit con la navegación del producto | Fusionado (#20) |
 | Jorge | `feat/nps-survey-validation` | Implementación de la validación NPS; ola real pendiente | Fusionado (#17) |
 | Jorge | `perf/radar-aggregation` | Optimización de Fisher y benchmark del Radar | Fusionado (#18) |
@@ -232,8 +232,14 @@ Estado al cierre de la primera ola:
 | Javier | `chore/docker-smoke` | Verificación Docker y smoke test reproducible | Fusionado (#16) |
 
 Cada una debe tener su issue con criterio de aceptación antes de abrir el PR. Daniela
-ya aceptó la invitación de GitHub; #20 está fusionado y #21 sigue en revisión. El
-issue #4 se mantiene abierto hasta que se fusione #21.
+ya aceptó la invitación de GitHub; #20 y #21 están fusionados y el issue #4 quedó
+cerrado con 746 pruebas en verde.
+
+Cierre del Módulo 4: #22 integra el extra `frontend` en `make dev`; #23 agrega
+`RUNBOOK.md`, `docker-compose.prod.yml` con Caddy, publicación de imagen en GHCR,
+deploy por SSH con rollback y el alias `Production` académico documentado en
+`MODEL_CARD.md`. El servicio público se verifica en
+`https://emoscope.javierhenao.com/health`.
 
 ## 7. Seguridad y datos
 
