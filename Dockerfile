@@ -16,7 +16,8 @@ COPY --from=uv /uv /uvx /bin/
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
 
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --no-cache \
+    && rm -rf /root/.cache/uv /tmp/uv-*
 
 COPY templates ./templates
 COPY static ./static
