@@ -220,16 +220,20 @@ Un PR no está terminado hasta que:
 
 ## 6. Primera ola de PRs
 
-| Persona | Rama | Objetivo |
-|---|---|---|
-| Daniela | `fix/ui-accessibility-320` | Auditoría de foco, teclado, contraste y móvil |
-| Daniela | `feat/streamlit-parity` | Alinear Streamlit con la navegación del producto |
-| Jorge | `feat/nps-survey-validation` | Intervalo/kappa de la encuesta real y metadatos |
-| Jorge | `perf/radar-aggregation` | Agregaciones SQL y benchmark del Radar |
-| Javier | `ci/coverage-gate` | Umbral de cobertura y reglas de calidad |
-| Javier | `chore/docker-smoke` | Verificación Docker y smoke test reproducible |
+Estado al cierre de la primera ola:
 
-Cada una debe tener su issue con criterio de aceptación antes de abrir el PR.
+| Persona | Rama | Objetivo | Estado |
+|---|---|---|---|
+| Daniela | `fix/auditoria-accesibilidad` | Auditoría de foco, teclado, contraste y móvil | En revisión (#21) |
+| Daniela | `feat/streamlit-navegacion` | Alinear Streamlit con la navegación del producto | Fusionado (#20) |
+| Jorge | `feat/nps-survey-validation` | Implementación de la validación NPS; ola real pendiente | Fusionado (#17) |
+| Jorge | `perf/radar-aggregation` | Optimización de Fisher y benchmark del Radar | Fusionado (#18) |
+| Javier | `ci/coverage-gate` | Umbral de cobertura y reglas de calidad | Fusionado (#15) |
+| Javier | `chore/docker-smoke` | Verificación Docker y smoke test reproducible | Fusionado (#16) |
+
+Cada una debe tener su issue con criterio de aceptación antes de abrir el PR. Daniela
+ya aceptó la invitación de GitHub; #20 está fusionado y #21 sigue en revisión. El
+issue #4 se mantiene abierto hasta que se fusione #21.
 
 ## 7. Seguridad y datos
 
