@@ -22,9 +22,9 @@ targets, scripts, extras y rutas OpenAPI. Si falta algo, la auditoría falla.
 
 ```bash
 cp .env.example .env            # configuración local; .env no se versiona
-uv sync                         # entorno base (demo, tests, API)
-make install                    # alias de uv sync
-make dev                        # uv sync + hooks de pre-commit
+uv sync                         # entorno base (sin extras opcionales)
+make install                    # uv sync --all-groups --extra frontend (dev + pruebas)
+make dev                        # make install + hooks de pre-commit
 uv sync --extra ml              # Transformers + pesos de inferencia
 uv sync --extra frontend        # Streamlit + httpx
 uv sync --extra experiments     # MLflow + pandas
@@ -44,8 +44,8 @@ EMOSCOPE_MODEL_MODE=transformers make run
 |---|---|
 | `make help` | Lista todos los targets. |
 | `make commands` | Verifica que este documento cubra targets, scripts, extras y endpoints. |
-| `make install` | Sincroniza el entorno. |
-| `make dev` | Entorno + hooks de pre-commit. |
+| `make install` | Sincroniza el entorno con el extra `frontend` para pruebas y UI. |
+| `make dev` | Entorno con `frontend` + hooks de pre-commit. |
 | `make pre-commit-install` | Instala los hooks locales. |
 | `make pre-commit` | Ejecuta todos los hooks sobre el repositorio. |
 | `make lint` | Ruff lint. |

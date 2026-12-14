@@ -10,8 +10,8 @@ SHELL := /bin/bash
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-install: ## Sincroniza el entorno virtual e instala dependencias
-	uv sync
+install: ## Sincroniza el entorno virtual e instala dependencias (incluye frontend)
+	uv sync --all-groups --extra frontend
 
 dev: install pre-commit-install ## Prepara el entorno de desarrollo (sync + hooks)
 

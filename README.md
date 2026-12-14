@@ -111,8 +111,7 @@ Repositorio privado: <https://github.com/javier-henao/emoscope>.
 gh repo clone javier-henao/emoscope
 cd emoscope
 
-uv sync
-make dev          # instala hooks de pre-commit
+make dev          # uv sync --all-groups --extra frontend + hooks de pre-commit
 make run          # API en http://127.0.0.1:8000
 ```
 

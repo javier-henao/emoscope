@@ -42,8 +42,7 @@ La operación diaria en GitHub está en [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRA
 git clone git@github.com:javier-henao/emoscope.git
 cd emoscope
 
-uv sync
-uv run pre-commit install   # equivalente a: make dev
+make dev      # uv sync --all-groups --extra frontend + hooks de pre-commit
 make check
 ```
 
