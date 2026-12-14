@@ -16,6 +16,7 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`../MODEL_CARD.md`](../MODEL_CARD.md) | Copia del Model Card en la raíz para el checklist de despliegue. |
 | [`COMANDOS.md`](./COMANDOS.md) | Comandos vivos; se actualiza en cada cambio. |
 | [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md) | Acceso, ramas, PRs, revisión y nuevas implementaciones. |
+| [`REPASO_SUSTENTACION.md`](./REPASO_SUSTENTACION.md) | Guía de repaso para la sustentación: arquitectura, servicios, demo y respuestas. |
 | [`EMAIL.md`](./EMAIL.md) | Resend, DNS, privacidad, límites y diagnóstico de email. |
 | [`CONTRATO_API.md`](./CONTRATO_API.md) | Contrato HTTP v1, errores, ejemplos y arquitectura. |
 | [`openapi.json`](./openapi.json) | Esquema OpenAPI generado con `make contract`. |

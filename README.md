@@ -304,6 +304,7 @@ EmoScope/
 | [`docs/COMANDOS.md`](./docs/COMANDOS.md) | Comandos vivos para todo el proyecto |
 | [`docs/EMAIL.md`](./docs/EMAIL.md) | Resend, DNS, privacidad y diagnóstico de email |
 | [`docs/TRABAJO_EN_EQUIPO.md`](./docs/TRABAJO_EN_EQUIPO.md) | Acceso, ramas, PRs, revisión y nuevas implementaciones |
+| [`docs/REPASO_SUSTENTACION.md`](./docs/REPASO_SUSTENTACION.md) | Guía de repaso: arquitectura, servicios, demo, preguntas y respuestas |
 | [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md) | Contrato HTTP v1, errores y ejemplos |
 | [`docs/openapi.json`](./docs/openapi.json) | Esquema OpenAPI generado |
 | [`docs/AUDITORIA.md`](./docs/AUDITORIA.md) | Auditoría del estándar, contrato y UI |
