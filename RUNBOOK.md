@@ -231,6 +231,9 @@ docker compose --env-file .env -f docker-compose.prod.yml restart emoscope
 - No exponer `/docs` ni la API sin HTTPS; no abrir 8000/5050/8501 a Internet.
 - No subir `.env`, bases SQLite, `mlruns/`, pesos ni comentarios reales al
   repositorio.
+- Email opcional en producción: definir `EMOSCOPE_EMAIL_ENABLED=true` y
+  `EMOSCOPE_RESEND_API_KEY` en `/opt/emoscope/.env` (permisos 600); el compose
+  de producción los pasa al contenedor. Nunca versionar la API key.
 - Si se filtra un secreto: rotarlo, revocarlo, limpiar el historial y avisar al
   equipo.
 

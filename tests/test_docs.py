@@ -209,12 +209,16 @@ class TestPackaging:
         assert "HEALTHCHECK" in text
         assert "uv sync --frozen --no-dev" in text
         assert "uvicorn" in text
+        assert "COPY docs/experiments ./docs/experiments" in text
 
     def test_compose_has_volume_and_healthcheck(self):
         text = read(ROOT / "docker-compose.yml")
         assert "emoscope-data:/app/data" in text
         assert "healthcheck" in text
         assert "8000:8000" in text
+        prod = read(ROOT / "docker-compose.prod.yml")
+        assert "EMOSCOPE_RESEND_API_KEY" in prod
+        assert "EMOSCOPE_EMAIL_ENABLED" in prod
 
     def test_make_targets(self):
         text = read(ROOT / "Makefile")

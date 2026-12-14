@@ -21,6 +21,7 @@ RUN uv sync --frozen --no-dev --no-cache \
 
 COPY templates ./templates
 COPY static ./static
+COPY docs/experiments ./docs/experiments
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /app/data \
