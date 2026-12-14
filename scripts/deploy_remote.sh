@@ -39,6 +39,9 @@ set_env() {
   else
     printf '%s=%s\n' "$key" "$value" >>"$ENV_FILE"
   fi
+  # El proceso ya cargó .env con `set -a`; actualizar también el entorno
+  # evita que Compose use el valor anterior (el entorno tiene prioridad).
+  export "${key}=${value}"
 }
 
 health_ok() {
