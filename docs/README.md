@@ -12,6 +12,8 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`BACKLOG_12_TICKETS.md`](./BACKLOG_12_TICKETS.md) | 12 tickets, criterios de aceptación, Fibonacci/horas y trazabilidad. |
 | [`KANBAN.csv`](./KANBAN.csv) | Tablero importable (Backlog, To do, In progress, Done). |
 | [`BENCHMARK.md`](./BENCHMARK.md) | Protocolo de latencia y lote; resultados pendientes de ES-03. |
+| [`../RUNBOOK.md`](../RUNBOOK.md) | Despliegue en Droplet, rollback, logs y operación (Módulo 4). |
+| [`../MODEL_CARD.md`](../MODEL_CARD.md) | Copia del Model Card en la raíz para el checklist de despliegue. |
 | [`COMANDOS.md`](./COMANDOS.md) | Comandos vivos; se actualiza en cada cambio. |
 | [`TRABAJO_EN_EQUIPO.md`](./TRABAJO_EN_EQUIPO.md) | Acceso, ramas, PRs, revisión y nuevas implementaciones. |
 | [`EMAIL.md`](./EMAIL.md) | Resend, DNS, privacidad, límites y diagnóstico de email. |

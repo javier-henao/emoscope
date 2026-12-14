@@ -1,19 +1,19 @@
 id,text,true_sentiment,pred_sentiment,true_emotion,pred_emotion,true_urgent,pred_urgent,latency_ms,channel,customer_type
-E001,"Excelente atención, gracias por responder tan rápido.",POS,POS,joy,joy,False,False,0.046,web,nuevo
-E002,Estoy muy feliz con el servicio; el equipo fue maravilloso.,POS,POS,joy,joy,False,False,0.014,app,recurrente
-E003,"Gracias, quedé encantado con la solución.",POS,POS,joy,joy,False,False,0.01,tienda,nuevo
+E001,"Excelente atención, gracias por responder tan rápido.",POS,POS,joy,joy,False,False,0.041,web,nuevo
+E002,Estoy muy feliz con el servicio; el equipo fue maravilloso.,POS,POS,joy,joy,False,False,0.015,app,recurrente
+E003,"Gracias, quedé encantado con la solución.",POS,POS,joy,joy,False,False,0.012,tienda,nuevo
 E004,El producto es genial y llegó perfecto.,POS,POS,joy,joy,False,False,0.01,web,recurrente
 E005,"Excelente experiencia, los recomiendo.",POS,POS,joy,joy,False,False,0.008,app,nuevo
-E006,"Muy buen servicio, estoy feliz.",POS,POS,joy,joy,False,False,0.007,tienda,recurrente
+E006,"Muy buen servicio, estoy feliz.",POS,POS,joy,joy,False,False,0.008,tienda,recurrente
 E007,"Fue increíble, una excelente solución.",POS,POS,surprise,joy,False,False,0.01,web,nuevo
 E008,"No esperaba una respuesta tan rápida, excelente sorpresa.",POS,POS,surprise,surprise,False,False,0.009,app,recurrente
-E009,Me sorprendió gratamente la excelente atención.,POS,POS,surprise,joy,False,False,0.008,tienda,nuevo
-E010,"Qué sorpresa, el equipo dio una excelente solución.",POS,POS,surprise,joy,False,False,0.008,web,recurrente
+E009,Me sorprendió gratamente la excelente atención.,POS,POS,surprise,joy,False,False,0.009,tienda,nuevo
+E010,"Qué sorpresa, el equipo dio una excelente solución.",POS,POS,surprise,joy,False,False,0.009,web,recurrente
 E011,"Buen servicio, cumplió lo prometido.",POS,POS,others,others,False,False,0.01,app,nuevo
-E012,El envío fue bueno y puntual.,POS,POS,others,others,False,False,0.007,tienda,recurrente
+E012,El envío fue bueno y puntual.,POS,POS,others,others,False,False,0.009,tienda,recurrente
 E013,La atención fue buena.,POS,POS,others,others,False,False,0.007,web,nuevo
-E014,"Producto recomendado, buena calidad.",POS,POS,others,others,False,False,0.007,app,recurrente
-E015,"Todo salió bien, buena experiencia.",POS,POS,others,others,False,False,0.007,tienda,nuevo
+E014,"Producto recomendado, buena calidad.",POS,POS,others,others,False,False,0.008,app,recurrente
+E015,"Todo salió bien, buena experiencia.",POS,POS,others,others,False,False,0.008,tienda,nuevo
 E016,"Cumplieron con lo prometido, buen trabajo.",POS,POS,others,others,False,False,0.008,web,recurrente
 E017,"Feliz con la compra, gracias.",POS,POS,joy,joy,False,False,0.007,app,nuevo
 E018,"Maravilloso, quedé encantado.",POS,POS,joy,joy,False,False,0.007,tienda,recurrente
@@ -34,7 +34,7 @@ E032,Necesito la factura del mes pasado.,NEU,NEU,others,others,False,False,0.007
 E033,El formulario ya está diligenciado.,NEU,NEU,others,others,False,False,0.007,tienda,nuevo
 E034,El pedido llegó en dos cajas.,NEU,NEU,others,others,False,False,0.007,web,recurrente
 E035,Consulté el estado en la página.,NEU,NEU,others,others,False,False,0.007,app,nuevo
-E036,El horario de atención es de ocho a seis.,NEU,NEU,others,others,False,False,0.007,tienda,recurrente
+E036,El horario de atención es de ocho a seis.,NEU,NEU,others,others,False,False,0.008,tienda,recurrente
 E037,"Qué sorpresa, el pedido llegó antes.",NEU,NEU,surprise,surprise,False,False,0.008,web,nuevo
 E038,No esperaba el cambio de fecha.,NEU,NEU,surprise,surprise,False,False,0.007,app,recurrente
 E039,El paquete llegó puntual.,NEU,NEU,others,others,False,False,0.007,tienda,nuevo
@@ -43,8 +43,8 @@ E041,"Pésimo servicio, estoy enojado y nadie atiende.",NEG,NEG,anger,anger,True
 E042,"Estoy furioso, la atención es inaceptable.",NEG,NEG,anger,anger,True,True,0.008,app,recurrente
 E043,Una queja formal: el equipo fue pésimo.,NEG,NEG,anger,anger,True,True,0.008,tienda,nuevo
 E044,"Estoy molesto, nadie atiende la caja.",NEG,NEG,anger,anger,True,True,0.008,web,recurrente
-E045,"Harto de esperar, servicio inaceptable.",NEG,NEG,anger,anger,True,True,0.007,app,nuevo
-E046,"Pésimo, sigo esperando respuesta.",NEG,NEG,anger,anger,True,False,0.007,tienda,recurrente
+E045,"Harto de esperar, servicio inaceptable.",NEG,NEG,anger,anger,True,True,0.008,app,nuevo
+E046,"Pésimo, sigo esperando respuesta.",NEG,NEG,anger,anger,True,False,0.008,tienda,recurrente
 E047,Estoy enojado por la demora.,NEG,NEG,anger,anger,True,False,0.007,web,nuevo
 E048,"La peor atención, una queja tras otra.",NEG,NEG,anger,anger,True,False,0.008,app,recurrente
 E049,Estoy triste y decepcionado con el servicio.,NEG,NEG,sadness,sadness,True,False,0.008,tienda,nuevo

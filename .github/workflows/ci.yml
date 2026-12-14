@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,7 +28,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Sincronizar entorno
-        run: uv sync --all-groups --extra frontend
+        run: uv sync --locked --all-groups --extra frontend
 
       - name: Pre-commit (higiene + Ruff + uv-lock)
         run: uv run pre-commit run --all-files --show-diff-on-failure
@@ -48,7 +49,11 @@ jobs:
 
   docker:
     name: Docker
+    needs: quality
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -70,3 +75,71 @@ jobs:
 
       - name: Verificar script make docker-check
         run: make docker-check
+
+      - name: Validar compose de producción
+        env:
+          EMOSCOPE_IMAGE: emoscope:ci
+          DOMAIN: emoscope.example.test
+        run: docker compose -f docker-compose.prod.yml config -q
+
+      - name: Publicar imagen en GHCR
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ghcr.io/javier-henao/emoscope
+        run: |
+          TAG="${GITHUB_SHA:0:7}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag emoscope:ci "$IMAGE:$TAG"
+          docker push "$IMAGE:$TAG"
+          docker logout ghcr.io
+
+  deploy:
+    name: Deploy
+    needs: docker
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configurar acceso SSH
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+        run: |
+          test -n "$DROPLET_HOST"
+          test -n "$DROPLET_SSH_KEY"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DROPLET_SSH_KEY" > ~/.ssh/droplet
+          chmod 600 ~/.ssh/droplet
+          ssh-keyscan -H "$DROPLET_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Copiar archivos de despliegue
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+        run: |
+          ssh -i ~/.ssh/droplet "$DROPLET_USER@$DROPLET_HOST" 'mkdir -p /opt/emoscope'
+          scp -i ~/.ssh/droplet docker-compose.prod.yml Caddyfile "$DROPLET_USER@$DROPLET_HOST:/opt/emoscope/"
+          scp -i ~/.ssh/droplet scripts/deploy_remote.sh "$DROPLET_USER@$DROPLET_HOST:/opt/emoscope/deploy_remote.sh"
+
+      - name: Desplegar imagen en Droplet
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          TAG="${GITHUB_SHA:0:7}"
+          IMAGE="ghcr.io/javier-henao/emoscope:${TAG}"
+          printf '%s' "$GHCR_READ_TOKEN" | ssh -i ~/.ssh/droplet "$DROPLET_USER@$DROPLET_HOST" \
+            "docker login ghcr.io -u javier-henao --password-stdin >/dev/null && cd /opt/emoscope && bash deploy_remote.sh deploy '$IMAGE'"
+
+      - name: Verificar URL pública
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl -fsS https://emoscope.javierhenao.com/health; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1

@@ -308,11 +308,18 @@ def main() -> None:
                 version = getattr(model_info, "registered_model_version", None)
                 if version:
                     client.set_registered_model_alias(REGISTERED_MODEL, "candidate", version)
+                    client.set_registered_model_alias(REGISTERED_MODEL, "Production", version)
                     client.set_model_version_tag(
                         REGISTERED_MODEL,
                         str(version),
                         "validation",
                         "recall-objetivo" if meets_recall else "no-alcanza-recall",
+                    )
+                    client.set_model_version_tag(
+                        REGISTERED_MODEL,
+                        str(version),
+                        "deployment",
+                        "academic-demo",
                     )
                     candidate["model_version"] = str(version)
                     (output / "candidate.json").write_text(

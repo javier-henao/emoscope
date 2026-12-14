@@ -1,0 +1,48 @@
+name: emoscope-prod
+
+services:
+  emoscope:
+    image: ${EMOSCOPE_IMAGE:?Define EMOSCOPE_IMAGE con ghcr.io/javier-henao/emoscope:<sha-corto>}
+    restart: unless-stopped
+    environment:
+      EMOSCOPE_MODEL_MODE: ${EMOSCOPE_MODEL_MODE:-demo}
+      EMOSCOPE_DATABASE_PATH: /app/data/emoscope.sqlite3
+      EMOSCOPE_RETENTION_DAYS: "90"
+      EMOSCOPE_PUBLIC_BASE_URL: ${EMOSCOPE_PUBLIC_BASE_URL:-https://emoscope.javierhenao.com}
+    ports:
+      - "127.0.0.1:${EMOSCOPE_PORT:-8000}:8000"
+    volumes:
+      - emoscope-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      emoscope:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-emoscope.javierhenao.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  emoscope-data:
+  caddy-data:
+  caddy-config:

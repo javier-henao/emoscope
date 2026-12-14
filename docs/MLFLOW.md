@@ -77,8 +77,10 @@ demo es el mismo; lo que se compara es la política de priorización.
 **Justificación escrita:** se elige `sensible-055` porque maximiza el F1 de
 urgencia (0,824) y equilibra recall/precisión; el baseline solo detecta 29,4 %
 de las urgencias y la configuración conservadora no detecta ninguna. El candidato
-**no alcanza** el recall objetivo 0,85: queda como limitación documentada y no se
-promueve a producción.
+**no alcanza** el recall objetivo 0,85: queda como limitación documentada. El
+alias `Production` se asigna solo para el despliegue académico del servicio en
+modo `demo`, con los tags `validation=no-alcanza-recall` y
+`deployment=academic-demo`; no es una promoción comercial validada.
 
 ## 4. Subgrupos
 
@@ -100,8 +102,8 @@ recall. Es una limitación del léxico demo, no una evidencia de equidad.
 El run candidato registra un modelo `pyfunc` llamado `emoscope-analyzer`:
 
 - **Versión:** 1.
-- **Alias:** `candidate` (no `production`).
-- **Tag:** `validation=no-alcanza-recall`.
+- **Alias:** `candidate` y `Production` (este último solo para el despliegue académico en modo `demo`).
+- **Tags:** `validation=no-alcanza-recall`, `deployment=academic-demo`.
 - **Entrada:** DataFrame con columna `text`.
 - **Salida:** sentimiento, emoción, scores, urgencia y motivo.
 

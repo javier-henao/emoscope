@@ -1,0 +1,4 @@
+{$DOMAIN:emoscope.javierhenao.com} {
+	encode zstd gzip
+	reverse_proxy emoscope:8000
+}

@@ -358,6 +358,23 @@ docker compose down
 puerto `8001`, espera `/health` y lo elimina siempre al terminar. Variables:
 `EMOSCOPE_DOCKER_IMAGE`, `EMOSCOPE_DOCKER_CONTAINER` y `EMOSCOPE_DOCKER_PORT`.
 
+### Despliegue en Droplet (Módulo 4)
+
+El flujo completo está en [`../RUNBOOK.md`](../RUNBOOK.md):
+`docker-compose.prod.yml` (API + Caddy con TLS), `Caddyfile` y
+`scripts/deploy_remote.sh`. GitHub Actions publica la imagen en GHCR con el SHA
+corto y despliega por SSH cuando la variable `DEPLOY_ENABLED` es `true`.
+
+```bash
+bash scripts/deploy_remote.sh deploy ghcr.io/javier-henao/emoscope:<sha-corto>
+bash scripts/deploy_remote.sh rollback
+```
+
+Variables de producción: `DOMAIN` (por defecto `emoscope.javierhenao.com`),
+`EMOSCOPE_IMAGE`, `EMOSCOPE_MODEL_MODE`, `EMOSCOPE_PORT` y
+`EMOSCOPE_PUBLIC_BASE_URL`. Los secretos de GitHub son `DROPLET_HOST`,
+`DROPLET_USER`, `DROPLET_SSH_KEY` y `GHCR_READ_TOKEN`; nunca se versionan.
+
 El Dockerfile usa usuario no-root, healthcheck y volumen `emoscope-data` para
 SQLite. La imagen no incluye los extras `ml`, `frontend` ni `experiments`.
 
