@@ -170,7 +170,7 @@ def test_navigation_links_to_jinja_ui_and_mlflow(monkeypatch: pytest.MonkeyPatch
 
     assert not at.exception
     sidebar = "\n".join(str(item.value) for item in at.sidebar.markdown)
-    for suffix in ("/", "/analizar", "/historial", "/experimentos", "/modelo"):
+    for suffix in ("/", "/analizar", "/historial", "/experimentos", "/modelo", "/docs"):
         assert f"http://api.test{suffix}" in sidebar
     assert any(button.url == "http://mlflow.test" for button in at.link_button)
 

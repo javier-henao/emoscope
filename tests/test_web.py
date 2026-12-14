@@ -40,6 +40,8 @@ class TestTemplates:
         assert 'href="/historial"' in text
         assert 'href="/experimentos"' in text
         assert 'href="/modelo"' in text
+        assert 'href="/docs"' in text
+        assert ">API</a>" in text
         assert 'for="theme-select"' in text
         assert 'id="theme-select"' in text
         assert 'aria-label="Tema de la interfaz"' in text

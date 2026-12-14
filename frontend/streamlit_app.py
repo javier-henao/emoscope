@@ -210,7 +210,8 @@ def render_navigation(mlflow_url: str | None) -> None:
         f"- [Analizar]({web_url('/analizar')})\n"
         f"- [Historial]({web_url('/historial')})\n"
         f"- [Experimentos]({web_url('/experimentos')})\n"
-        f"- [Modelo]({web_url('/modelo')})"
+        f"- [Modelo]({web_url('/modelo')})\n"
+        f"- [API / Swagger]({web_url('/docs')})"
     )
     if mlflow_url:
         st.link_button("Abrir MLflow", mlflow_url)
