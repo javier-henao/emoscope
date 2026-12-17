@@ -7,6 +7,8 @@ Documentación de EmoScope para el M2 y la implementación del MVP.
 | [`M2_EmoScope_Documento_Tecnico.pdf`](./M2_EmoScope_Documento_Tecnico.pdf) | Entrega M2: portada, índice, 7 capítulos, figuras/tablas, Gantt/CPM y referencias. |
 | [`M2_EmoScope_Documento_Tecnico.docx`](./M2_EmoScope_Documento_Tecnico.docx) | Versión Word editable con portada institucional UAO, índice, estilos y tablas. |
 | [`M2_EmoScope_Documento_Tecnico.md`](./M2_EmoScope_Documento_Tecnico.md) | Fuente editable del PDF. |
+| [`INFORME_FINAL_EMOSCOPE.docx`](./INFORME_FINAL_EMOSCOPE.docx) | Informe final del proyecto en Word con branding UAO, capturas, Hugging Face, pruebas y anexos. |
+| [`INFORME_FINAL_EMOSCOPE.md`](./INFORME_FINAL_EMOSCOPE.md) | Fuente editable del informe final. |
 | [`MODEL_CARD.md`](./MODEL_CARD.md) | Modelos, métricas, licencia, sesgos, hardware y versiones. |
 | [`CRONOGRAMA.md`](./CRONOGRAMA.md) | Sprints, Gantt y ruta crítica (CPM). |
 | [`BACKLOG_12_TICKETS.md`](./BACKLOG_12_TICKETS.md) | 12 tickets, criterios de aceptación, Fibonacci/horas y trazabilidad. |

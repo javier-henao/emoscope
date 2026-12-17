@@ -5,7 +5,7 @@
 SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract email-check run frontend mlflow stack docker-check experiments guardian guardian-install engram pdf docx uao-cover build clean pr-merge
+.PHONY: help install dev pre-commit-install pre-commit lint format format-check typecheck test test-cov check audit commands contract email-check run frontend mlflow stack docker-check experiments guardian guardian-install engram pdf docx uao-cover informe-cover informe build clean pr-merge
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -94,6 +94,12 @@ docx: uao-cover ## Regenera el documento técnico M2 en Word (.docx)
 
 uao-cover: ## Regenera la portada institucional UAO
 	uv run python scripts/build_uao_cover.py
+
+informe-cover: ## Genera la portada UAO del informe final
+	uv run python scripts/build_informe_cover.py
+
+informe: informe-cover ## Genera el informe final Word con branding UAO
+	uv run python scripts/build_informe_docx.py
 
 build: ## Construye el paquete (sdist + wheel)
 	uv build

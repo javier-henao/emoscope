@@ -318,9 +318,11 @@ MLFLOW_TRACKING_URI=http://127.0.0.1:5050 \
 ## 9. Documentos PDF y Word
 
 ```bash
-make uao-cover   # portada institucional
-make pdf         # PDF M2
-make docx        # Word M2 (índice se actualiza en Word)
+make uao-cover    # portada institucional M2
+make pdf          # PDF M2
+make docx         # Word M2 (índice se actualiza en Word)
+make informe-cover # portada UAO del informe final
+make informe      # informe final Word con branding UAO
 ```
 
 Scripts:
@@ -330,6 +332,8 @@ uv run python scripts/build_figures.py
 uv run python scripts/build_uao_cover.py
 uv run python scripts/build_m2_pdf.py
 uv run python scripts/build_m2_docx.py
+uv run python scripts/build_informe_cover.py
+uv run python scripts/build_informe_docx.py
 uv run python scripts/check_email.py
 uv run python scripts/evaluate_nps_proxy.py   # kappa del proxy de recomendación -> docs/experiments/nps-proxy/
 uv run python scripts/validate_nps_survey.py --survey data/encuesta.csv --wave 2026-Q4 \
@@ -337,7 +341,8 @@ uv run python scripts/validate_nps_survey.py --survey data/encuesta.csv --wave 2
   # proxy vs encuesta: brecha con IC 95 %, kappa y matriz -> docs/experiments/nps-proxy/survey-<ola>.md
 ```
 
-Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`.
+Salidas: `docs/M2_EmoScope_Documento_Tecnico.pdf` y `.docx`; y
+`docs/INFORME_FINAL_EMOSCOPE.docx` para el informe final del proyecto.
 
 ## 10. Docker
 
